@@ -1,4 +1,7 @@
 ﻿<Solution>
+  <Project Path="ASL.Tests.Editor.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="ASL.Runtime.csproj" />
+  <Project Path="ASL.Editor.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
 </Solution>
