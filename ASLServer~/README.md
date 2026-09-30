@@ -1,0 +1,63 @@
+# ASL Server
+
+Python WebSocket server that runs the ASL (American Sign Language) recognition
+models (alphabet + words) for the Unity game. It receives JPEG frames over a
+local WebSocket connection, runs pose/hand landmark extraction (MediaPipe) and
+a Keras/torch sequence model, and streams back predictions. Only binds to
+`127.0.0.1` — it is never exposed to the network.
+
+Setup guide for the whole feature (install, run in Unity, build, troubleshooting):
+[`Docs/ASL_SETUP.md`](../Docs/ASL_SETUP.md).
+
+## Dev run
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest
+python -m asl_server.server --port 8765
+python tools/smoke_client.py ws://127.0.0.1:8765
+```
+
+`requirements-dev.txt` installs `requirements.txt` plus `pytest` and
+`pyinstaller`. `tools/smoke_client.py` is a manual check: it connects, prints
+the `hello` message (protocol version + label counts), sends one blank frame,
+and prints the result.
+
+## Packaging
+
+```powershell
+./build.ps1
+```
+
+This runs PyInstaller (`asl_server.spec`) and produces the onedir build at
+`dist/asl_server/` (including `asl_server.exe`), roughly **887 MB**. The
+Unity build hook copies that folder into `<Game>_Data/StreamingAssets/ASLServer`
+so the packaged game can launch it without a Python install.
+
+## Unity launch modes
+
+`AslServerLauncher` (`Assets/_GAME/ASLRecognition/Runtime/AslServerLauncher.cs`)
+starts this server for Unity in one of three modes (`AslSettings`):
+
+- **PythonScript** — runs `python -m asl_server.server` from source. Editor-only
+  (fast iteration); falls back to `BundledExe` in players.
+- **BundledExe** — runs the PyInstaller output above (Editor or player).
+- **External** — assumes a server is already running on a fixed port; Unity
+  does not launch or manage the process.
+
+## Notes
+
+- The first launch of the bundled exe can be slow (tens of seconds) while
+  antivirus scans the unpacked bundle; the client's connect retry loop
+  recovers once the server starts accepting connections — this is expected,
+  not a failure.
+- The onedir exe may be flagged/quarantined by some antivirus products; add
+  an exclusion for `dist/asl_server/` (or the packaged game's
+  `StreamingAssets/ASLServer`) if that happens.
+- The server only binds `127.0.0.1`; it never listens on an external
+  interface.
+- `KERAS_BACKEND` is forced to `torch` by the Unity launcher
+  (`AslServerLauncher.Start`) so an external `KERAS_BACKEND` set on the
+  user's machine (tensorflow/jax) can't break model loading. Running the
+  server directly from the command line still relies on the `setdefault`
+  in `asl_server/__init__.py`.

@@ -1,0 +1,8 @@
+mediapipe==0.10.14
+keras==3.14.1
+# Pinned to the version the bundled exe was built/tested with (CPU wheel, "+cpu" suffix stripped).
+torch==2.12.0
+numpy==1.26.4
+opencv-python>=4.10
+h5py>=3.10
+websockets>=14,<18

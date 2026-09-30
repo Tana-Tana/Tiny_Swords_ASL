@@ -105,3 +105,9 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# ASL server (Python) build output
+/ASLServer~/build/
+/ASLServer~/dist/
+/ASLServer~/**/__pycache__/
+/ASLServer~/.pytest_cache/
