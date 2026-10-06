@@ -19,7 +19,7 @@ MonoBehaviour:
   editorBundledExePath: ASLServer~/dist/asl_server/asl_server.exe
   bundledExeRelativePath: ASLServer/asl_server.exe
   externalPort: 8765
-  startupTimeoutSec: 60
+  startupTimeoutSec: 180
   responseTimeoutSec: 5
   cameraDeviceName: 
   requestedWidth: 640

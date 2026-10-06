@@ -3,15 +3,16 @@ import asyncio
 import ctypes
 import functools
 import os
+import platform
 import sys
+import time
 import traceback
 
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
-from . import protocol
-from .engine import AslSession
-from .models import AslModels
+# protocol/engine/models import mediapipe, keras and torch (10-40s). They are imported inside
+# main() so the "Importing libraries" line reaches Unity before that wait starts.
 
 
 def is_process_alive(pid):
@@ -37,6 +38,9 @@ def is_process_alive(pid):
 
 
 async def _handle(connection, models):
+    from . import protocol
+    from .engine import AslSession
+
     session = AslSession(models)
     try:
         await connection.send(protocol.hello_message(models))
@@ -91,7 +95,13 @@ def main(argv=None):
     parser.add_argument("--parent-pid", type=int, default=None)
     args = parser.parse_args(argv)
 
-    print("Loading models...", flush=True)
+    # Unity's AslServerLauncher matches the start of these lines; keep them in sync.
+    print(f"Importing libraries (Python {platform.python_version()} at {sys.executable})...", flush=True)
+    started = time.perf_counter()
+    from . import protocol  # noqa: F401  (imports engine: mediapipe + opencv)
+    from .models import AslModels
+
+    print(f"Loading models... (imports took {time.perf_counter() - started:.1f}s)", flush=True)
     models = AslModels.load()
     try:
         asyncio.run(run_server(args.host, args.port, models, parent_pid=args.parent_pid))

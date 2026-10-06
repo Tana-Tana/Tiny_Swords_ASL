@@ -8,12 +8,29 @@ using Debug = UnityEngine.Debug;
 
 namespace AslRecognition
 {
+    /// <summary>Startup progress the server reports on stdout, in order.</summary>
+    public enum ServerStartupStage
+    {
+        None,
+        ImportingLibraries,
+        LoadingModels,
+        Ready
+    }
+
     /// <summary>Starts/stops the Python recognition server process.</summary>
     public sealed class AslServerLauncher : IDisposable
     {
         private Process _process;
+        // Written by the stdout reader thread, read on the main thread.
+        private volatile ServerStartupStage _stage;
 
         public int Port { get; private set; }
+
+        /// <summary>False in External mode: nothing is launched, so there is no stdout to watch.</summary>
+        public bool ReportsStartupStage { get; private set; }
+
+        /// <summary>Latest stage seen on the launched server's stdout.</summary>
+        public ServerStartupStage Stage => _stage;
 
         /// <summary>True once a launched process has died. Always false in External mode.</summary>
         public bool HasExited
@@ -28,7 +45,9 @@ namespace AslRecognition
         public void Start(AslSettings settings)
         {
             Stop();
+            _stage = ServerStartupStage.None;
             var mode = settings.EffectiveLaunchMode;
+            ReportsStartupStage = mode != ServerLaunchMode.External;
             if (mode == ServerLaunchMode.External)
             {
                 Port = settings.externalPort;
@@ -72,7 +91,13 @@ namespace AslRecognition
 
             _process = new Process { StartInfo = psi };
             // Debug.Log is thread-safe; these handlers run on thread-pool threads.
-            _process.OutputDataReceived += (_, e) => { if (e.Data != null) Debug.Log("[ASLServer] " + e.Data); };
+            _process.OutputDataReceived += (_, e) =>
+            {
+                if (e.Data == null) return;
+                Debug.Log("[ASLServer] " + e.Data);
+                var stage = AslProtocol.ParseStartupLine(e.Data);
+                if (stage > _stage) _stage = stage;
+            };
             _process.ErrorDataReceived += (_, e) => { if (e.Data != null) Debug.Log("[ASLServer:stderr] " + e.Data); };
             _process.Start();
             _process.BeginOutputReadLine();

@@ -27,7 +27,8 @@ namespace AslRecognition
         [Tooltip("BundledExe in players. Relative to StreamingAssets.")]
         public string bundledExeRelativePath = "ASLServer/asl_server.exe";
         public int externalPort = 8765;
-        [Min(5f)] public float startupTimeoutSec = 60f;
+        [Tooltip("Launched servers: max wait for the ready line (cold starts can take over a minute). External: max connect time.")]
+        [Min(5f)] public float startupTimeoutSec = 180f;
         [Min(1f)] public float responseTimeoutSec = 5f;
 
         [Header("Camera")]

@@ -35,6 +35,8 @@ namespace AslRecognition
 
         // If HasFrame stays false for this long while Connected, report it instead of silently stalling.
         private const float NoFrameTimeoutSec = 5f;
+        // Once the server printed its ready line it is already listening; connecting should be immediate.
+        private const float ConnectAfterReadyTimeoutSec = 10f;
 
         private AslServerLauncher _launcher;
         private WebSocketAslBackend _backend;
@@ -120,9 +122,19 @@ namespace AslRecognition
                 _launcher = new AslServerLauncher();
                 _launcher.Start(settings);
 
-                SetState(AslConnectionState.Connecting, "Loading models...");
+                float connectTimeout = settings.startupTimeoutSec;
+                if (_launcher.ReportsStartupStage)
+                {
+                    // Importing mediapipe/keras/torch takes ~10s warm and can exceed 60s on a cold start
+                    // (antivirus, busy CPU), so wait for the server's ready line instead of a fixed
+                    // connect window. Only a dead process or the overall timeout ends the wait.
+                    if (!await WaitForServerReadyAsync(ct)) return;
+                    connectTimeout = ConnectAfterReadyTimeoutSec;
+                }
+
+                SetState(AslConnectionState.Connecting, "Connecting...");
                 var uri = new Uri($"ws://127.0.0.1:{_launcher.Port}/");
-                float deadline = Time.realtimeSinceStartup + settings.startupTimeoutSec;
+                float deadline = Time.realtimeSinceStartup + connectTimeout;
                 int attempt = 0;
                 string lastConnectError = null;
 
@@ -155,7 +167,7 @@ namespace AslRecognition
 
                     if (Time.realtimeSinceStartup > deadline)
                     {
-                        Fail($"Could not connect to model server within {settings.startupTimeoutSec:0}s " +
+                        Fail($"Could not connect to model server within {connectTimeout:0}s " +
                              $"(last error: {lastConnectError})");
                         return;
                     }
@@ -176,6 +188,35 @@ namespace AslRecognition
             {
                 Debug.LogException(e);
                 Fail(e.Message);
+            }
+        }
+
+        // Returns false after calling Fail(). Throws OperationCanceledException if stopped meanwhile.
+        private async Task<bool> WaitForServerReadyAsync(CancellationToken ct)
+        {
+            float started = Time.realtimeSinceStartup;
+            float deadline = started + settings.startupTimeoutSec;
+            while (true)
+            {
+                ct.ThrowIfCancellationRequested();
+                var stage = _launcher.Stage;
+                if (stage == ServerStartupStage.Ready) return true;
+                if (_launcher.HasExited)
+                {
+                    Fail("Model server exited during startup (see Console)");
+                    return false;
+                }
+                if (Time.realtimeSinceStartup > deadline)
+                {
+                    Fail($"Model server did not finish starting within {settings.startupTimeoutSec:0}s " +
+                         $"(last stage: {stage}, see [ASLServer] lines in Console)");
+                    return false;
+                }
+
+                int elapsed = (int)(Time.realtimeSinceStartup - started);
+                string step = stage == ServerStartupStage.LoadingModels ? "Loading models" : "Starting model server";
+                SetState(AslConnectionState.Starting, $"{step}... {elapsed}s");
+                await Task.Delay(250, ct);
             }
         }
 

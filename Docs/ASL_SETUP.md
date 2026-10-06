@@ -51,8 +51,9 @@ Người **chỉ chơi bản game đã build** thì không cần Python: server 
    `Assets/_GAME/ASLRecognition/Prefabs/ASLRecognizerUI.prefab` vào scene.
 6. Nếu scene **chưa có EventSystem**: chọn *GameObject > UI > Event System*. Không có
    EventSystem thì các nút Alphabet/Words/Retry sẽ không bấm được.
-7. Bấm **Play**. Panel ở góc phải dưới chuyển từ vàng ("Loading models...") sang xanh
-   ("Connected … fps … ms"), mất khoảng 20–30 giây lần đầu.
+7. Bấm **Play**. Panel ở góc phải dưới hiện vàng ("Starting model server... 5s", rồi
+   "Loading models... 12s") và chuyển sang xanh ("Connected … fps … ms"), thường mất khoảng
+   10–30 giây. Lần chạy đầu sau khi bật máy có thể lâu hơn 1 phút.
 8. Làm ký hiệu trước webcam. Mỗi ký hiệu ổn định được ghi vào Console dạng
    `[ASL] Alphabet: B (0.97)` và thêm vào danh sách "Recognized" trên panel.
 
@@ -134,7 +135,8 @@ Muốn ẩn panel nhưng vẫn nhận diện: gọi `AslRecognizerView.SetPanelV
 
 | Triệu chứng | Kiểm tra |
 |---|---|
-| `Could not connect to model server within 60s (last error: …)` | Xem các dòng `[ASLServer]` và `[ASL] Connect attempt` trong Console. Chạy thử bước 1.4 ngoài Unity. Kiểm tra đường dẫn Python (mục 1). Lần đầu chạy bản exe, antivirus có thể quét lâu: bấm **Retry**. |
+| `Model server did not finish starting within 180s (last stage: …)` | Server chưa in `ASL_SERVER_READY`. Xem các dòng `[ASLServer]` trong Console: dòng đầu cho biết Python nào đang chạy và import mất bao lâu. Chạy thử bước 1.4 ngoài Unity. Kiểm tra đường dẫn Python (mục 1). Lần đầu chạy bản exe, antivirus có thể quét lâu: bấm **Retry**, hoặc tăng `startupTimeoutSec` trong `AslSettings.asset`. |
+| `Could not connect to model server within …s (last error: …)` | Server đã sẵn sàng nhưng Unity không kết nối được (hoặc mode External chưa bật server). Xem dòng `[ASL] Connect attempt` trong Console. |
 | `Model server exited during startup` | Thiếu thư viện Python: chạy lại `pip install -r requirements.txt`. Xem dòng `[ASLServer:stderr]` trong Console. |
 | `Webcam is not delivering frames …` | Webcam đang bị app khác dùng (Zoom, Teams, OBS…), hoặc Windows chặn: *Settings > Privacy & security > Camera* > bật "Let desktop apps access your camera". |
 | `No webcam found` | Không có webcam, hoặc driver lỗi. |

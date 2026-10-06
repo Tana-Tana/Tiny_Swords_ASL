@@ -83,6 +83,11 @@ namespace AslRecognition
                 // Invariant formatting: OS locale (e.g. vi-VN) must not change these strings.
                 statusText.text = FormattableString.Invariant($"Connected  {recognizer.MeasuredFps:0} fps  {latency:0} ms");
             }
+            else if (recognizer.State == AslConnectionState.Starting || recognizer.State == AslConnectionState.Connecting)
+            {
+                // The startup message changes (stage, elapsed seconds) without a state change event.
+                statusText.text = recognizer.StatusMessage;
+            }
         }
 
         private void HandlePrediction(AslPrediction p)

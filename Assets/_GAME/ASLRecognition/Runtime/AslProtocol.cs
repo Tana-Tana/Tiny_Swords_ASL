@@ -11,6 +11,16 @@ namespace AslRecognition
     {
         public const int Version = 1;
 
+        /// <summary>Maps a server stdout line to a startup stage. Prefixes match main() in server.py.</summary>
+        public static ServerStartupStage ParseStartupLine(string line)
+        {
+            if (string.IsNullOrEmpty(line)) return ServerStartupStage.None;
+            if (line.StartsWith("ASL_SERVER_READY port=", StringComparison.Ordinal)) return ServerStartupStage.Ready;
+            if (line.StartsWith("Loading models", StringComparison.Ordinal)) return ServerStartupStage.LoadingModels;
+            if (line.StartsWith("Importing libraries", StringComparison.Ordinal)) return ServerStartupStage.ImportingLibraries;
+            return ServerStartupStage.None;
+        }
+
         public static string SetModeCommand(AslMode mode) =>
             new JObject { ["type"] = "set_mode", ["mode"] = mode.ToWire() }.ToString(Formatting.None);
 

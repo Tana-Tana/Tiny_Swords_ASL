@@ -85,5 +85,16 @@ namespace AslRecognition.Tests
         {
             Assert.Throws<FormatException>(() => AslProtocol.Parse(json));
         }
+
+        [TestCase("Importing libraries (Python 3.11.4 at C:\\Python311\\python.exe)...", ServerStartupStage.ImportingLibraries)]
+        [TestCase("Loading models... (imports took 7.7s)", ServerStartupStage.LoadingModels)]
+        [TestCase("ASL_SERVER_READY port=50493", ServerStartupStage.Ready)]
+        [TestCase("Parent process 1 exited, shutting down.", ServerStartupStage.None)]
+        [TestCase("", ServerStartupStage.None)]
+        [TestCase(null, ServerStartupStage.None)]
+        public void ParseStartupLine(string line, ServerStartupStage expected)
+        {
+            Assert.AreEqual(expected, AslProtocol.ParseStartupLine(line));
+        }
     }
 }
