@@ -132,7 +132,7 @@ namespace AslRecognition
                 float connectTimeout = settings.startupTimeoutSec;
                 if (_launcher.ReportsStartupStage)
                 {
-                    // Importing mediapipe/keras/torch takes ~10s warm and can exceed 60s on a cold start
+                    // Importing mediapipe/onnxruntime takes seconds warm and can exceed 60s on a cold start
                     // (antivirus, busy CPU), so wait for the server's ready line instead of a fixed
                     // connect window. Only a dead process or the overall timeout ends the wait.
                     if (!await WaitForServerReadyAsync(ct)) return;

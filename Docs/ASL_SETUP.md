@@ -10,13 +10,13 @@ Có **hai tiến trình** nói chuyện với nhau qua WebSocket trên chính m�
 ```
 Unity                                        Python (ASLServer~)
 WebCamTexture ─► hiển thị lên UI
-      └─► ảnh JPEG ──WebSocket──► MediaPipe ─► model Keras (CNN)
+      └─► ảnh JPEG ──WebSocket──► MediaPipe ─► model ONNX (onnxruntime)
 UI + log ◄── lọc ký hiệu ổn định ◄── JSON {nhãn, độ tin cậy, landmark}
 ```
 
 - **Unity** (`Assets/_GAME/ASLRecognition/`): mở webcam, gửi ảnh, hiển thị kết quả,
   phát event `OnSignRecognized`.
-- **Server Python** (`ASLServer~/`): chạy MediaPipe và 2 model: `alphabet_cnn.keras` cho
+- **Server Python** (`ASLServer~/`): chạy MediaPipe và 2 model: `alphabet_cnn.onnx` cho
   29 nhãn A–Z/del/nothing/space, và **Words v4** (`models/words_v4/`, 6 model ONNX) cho 100 từ
   + lớp `NONE` ("không phải từ nào"). Model và file nhãn **đã có sẵn trong repo**; không cần
   thư mục dữ liệu hay project train gốc. Words v4 được train một phần trên ASL Citizen
@@ -43,12 +43,12 @@ Người **chỉ chơi bản game đã build** thì không cần Python: server 
    cd <repo>\ASLServer~
    python -m pip install -r requirements.txt
    ```
-   Bộ này tải khoảng 1 GB (torch, mediapipe, opencv). Torch dùng bản CPU, không cần GPU.
+   Bộ này gồm mediapipe, opencv và onnxruntime; chạy bằng CPU, không cần GPU.
 4. Kiểm tra server chạy được **ngoài Unity**:
    ```powershell
    python -m asl_server.server --port 8765
    ```
-   Chờ tới khi thấy dòng `ASL_SERVER_READY port=8765` (khoảng 20–30 giây), rồi `Ctrl+C` để tắt.
+   Chờ tới khi thấy dòng `ASL_SERVER_READY port=8765` (vài giây; lần đầu sau khi bật máy có thể 10–20 giây), rồi `Ctrl+C` để tắt.
 5. Trong Unity: mở một scene (ví dụ `Assets/_GAME/Scenes/TestCam.unity`) và kéo prefab
    `Assets/_GAME/ASLRecognition/Prefabs/ASLRecognizerUI.prefab` vào scene.
 6. Nếu scene **chưa có EventSystem**: chọn *GameObject > UI > Event System*. Không có
@@ -85,7 +85,7 @@ không tắt được server thật khi dừng Play.
    python -m pip install -r requirements-dev.txt
    powershell -ExecutionPolicy Bypass -File build.ps1
    ```
-   Kết quả nằm ở `ASLServer~/dist/asl_server/` (khoảng 900 MB, **không** được đưa lên git).
+   Kết quả nằm ở `ASLServer~/dist/asl_server/` (khoảng 400 MB, **không** được đưa lên git).
 2. Build game như bình thường (*File > Build Profiles > Windows*). Build hook tự chép server
    vào `<TênGame>_Data/StreamingAssets/ASLServer/`.
    Nếu quên bước 1, build sẽ dừng với lỗi *"ASL server bundle not found … Run ASLServer~/build.ps1 first"*.
@@ -196,8 +196,9 @@ Muốn ẩn panel nhưng vẫn nhận diện: gọi `AslRecognizerView.SetPanelV
 
 ```
 ASLServer~/                     Server Python (Unity bỏ qua thư mục có "~")
-  asl_server/                   code: features, layers, models, engine, protocol, server
-  models/, labels/              2 model .keras + nhãn (đi theo repo)
+  asl_server/                   code: features, models, engine, protocol, server, words_v4
+  models/, labels/              model ONNX + nhãn (đi theo repo); alphabet_cnn.keras là bản gốc để xuất ONNX
+  tools/                        script xuất ONNX, sinh fixture, đo tốc độ
   tests/                        pytest (python -m pytest)
   build.ps1, asl_server.spec    đóng gói PyInstaller -> dist/ (không lên git)
   README.md                     ghi chú kỹ thuật của server

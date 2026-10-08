@@ -11,7 +11,7 @@ import traceback
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
-# protocol/engine/models import mediapipe, keras and torch (10-40s). They are imported inside
+# protocol/engine/models import mediapipe and onnxruntime (several seconds). They are imported inside
 # main() so the "Importing libraries" line reaches Unity before that wait starts.
 
 

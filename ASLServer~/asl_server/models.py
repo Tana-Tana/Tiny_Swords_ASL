@@ -2,16 +2,22 @@ import threading
 
 # onnxruntime first: on Windows it can clash with DLLs loaded by other packages (see D:\Do_An words_v4/README.md).
 from .words_v4.ensemble import WordsEnsemble  # isort: skip
-import keras
 import numpy as np
+import onnxruntime as ort
 
 from .resources import load_labels, resource_path
 from .words_v4.features import F as WORDS_FEATURES
 
 
+def _alphabet_session(path):
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 1  # ~190k parameters, one sample per frame
+    return ort.InferenceSession(path, options, providers=["CPUExecutionProvider"])
+
+
 class AslModels:
     """Loaded models, shared by all sessions. Thread-safe predict.
-    Alphabet: Keras CNN (torch backend). Words: words_v4 ONNX ensemble."""
+    Alphabet: CNN exported from alphabet_cnn.keras by tools/export_alphabet_onnx.py. Words: words_v4 ONNX ensemble."""
 
     def __init__(self, alphabet_model, alphabet_labels, words):
         self._alphabet = alphabet_model
@@ -23,7 +29,7 @@ class AslModels:
     @classmethod
     def load(cls):
         models = cls(
-            keras.models.load_model(resource_path("models", "alphabet_cnn.keras")),
+            _alphabet_session(resource_path("models", "alphabet_cnn.onnx")),
             load_labels("alphabet"),
             WordsEnsemble(resource_path("models", "words_v4")),
         )
@@ -32,10 +38,8 @@ class AslModels:
 
     def predict_alphabet(self, pts):
         x = np.asarray(pts, dtype=np.float32).reshape(1, 21, 3)
-        # Direct call is much faster than model.predict() for single samples.
         with self._lock:
-            out = self._alphabet(x, training=False)
-        return keras.ops.convert_to_numpy(out)[0]
+            return self._alphabet.run(None, {self._alphabet.get_inputs()[0].name: x})[0][0]
 
     def predict_words(self, feats):
         """feats (T, 808) from words_v4.features.raw_to_feats -> temperature-scaled logits (101,)."""

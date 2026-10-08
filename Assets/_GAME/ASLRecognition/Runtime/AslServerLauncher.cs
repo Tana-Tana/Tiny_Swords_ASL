@@ -85,9 +85,6 @@ namespace AslRecognition
 
             psi.EnvironmentVariables["PYTHONUNBUFFERED"] = "1";
             psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
-            // Force the torch backend regardless of any KERAS_BACKEND set on the user's machine
-            // (asl_server/__init__.py uses setdefault, so an external tensorflow/jax value would win).
-            psi.EnvironmentVariables["KERAS_BACKEND"] = "torch";
 
             _process = new Process { StartInfo = psi };
             // Debug.Log is thread-safe; these handlers run on thread-pool threads.

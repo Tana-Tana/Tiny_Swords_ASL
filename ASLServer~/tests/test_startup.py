@@ -17,7 +17,7 @@ def test_server_reports_startup_stages_in_order():
     """Unity's launcher waits on these stdout lines instead of a blind connect timeout."""
     dead = subprocess.Popen([sys.executable, "-c", "pass"])
     dead.wait()
-    env = dict(os.environ, PYTHONUNBUFFERED="1", KERAS_BACKEND="torch")
+    env = dict(os.environ, PYTHONUNBUFFERED="1")
     # The parent pid is already dead, so the watchdog shuts the server down right after it is ready.
     proc = subprocess.run(
         [sys.executable, "-m", "asl_server.server", "--port", "0", "--parent-pid", str(dead.pid)],
