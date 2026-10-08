@@ -1,26 +1,30 @@
-"""Per-connection frame pipeline. Reproduces D:\\Do_An\\src\\demo.py exactly,
-except that only the detector of the active mode runs."""
+"""Per-connection frame pipeline. Only the detector of the active mode runs.
+Alphabet reproduces D:\\Do_An\\src\\demo.py; Words reproduces D:\\Do_An\\words_v4\\infer\\realtime_words.py."""
 import time
-from collections import deque
 
 import cv2
 import mediapipe as mp
 import numpy as np
 
-from .features import (HAND_COUNT, POSE_COUNT, SEQUENCE_LENGTH,
-                       build_word_frame, normalize_alphabet_hand)
+from .features import normalize_alphabet_hand
+from .segmenting import LOWER_FRAMES, GameSegmenter
+from .words_v4.features import raw_to_feats
+from .words_v4.layout import to_layout
 
 MODES = ("alphabet", "words")
+TOP_K = 3
+# While a sign is being recorded, score the frames so far every this many frames (from min_frames on),
+# so the game can accept a word before the segment ends. ~18 ms per score.
+EARLY_EVERY = 4
+# Print a timing summary every this many frames (shows up as [ASLServer] lines in the Unity Console).
+STATS_EVERY = 100
+# words_v4/config.yaml extract.holistic: the settings the training landmarks were extracted with.
+HOLISTIC_CONFIG = {"model_complexity": 1, "refine_face_landmarks": False, "static_image_mode": False}
 
 
-def _points(landmarks, count):
-    if landmarks is None:
-        return np.zeros((count, 3), dtype=np.float32)
-    return np.array([[lm.x, lm.y, lm.z] for lm in landmarks.landmark], dtype=np.float32)
-
-
-def _xy(landmarks):
-    return [[round(lm.x, 4), round(lm.y, 4)] for lm in landmarks.landmark]
+def _xy(landmarks, mirror=False):
+    """Display points for Unity: normalized, origin top-left, on the mirrored (selfie) frame."""
+    return [[round(1.0 - lm.x if mirror else lm.x, 4), round(lm.y, 4)] for lm in landmarks.landmark]
 
 
 def _result(mode, label, confidence, hand_present, buffer_fill, hands, pose):
@@ -36,10 +40,17 @@ def _result(mode, label, confidence, hand_present, buffer_fill, hands, pose):
 
 
 class AslSession:
-    def __init__(self, models):
+    def __init__(self, models, lower_frames=LOWER_FRAMES, early_every=EARLY_EVERY):
+        """lower_frames=None and early_every=None reproduce realtime_words.py exactly."""
         self._models = models
         self._mode = "alphabet"
-        self._buffer = deque(maxlen=SEQUENCE_LENGTH)
+        self._segmenter = GameSegmenter(lower_frames=lower_frames)
+        self._early_every = early_every
+        self._segment_id = 0
+        self._was_active = False
+        self._timing = {}
+        self._stats = []
+        self._last_end = None
         self._hands = None
         self._holistic = None
 
@@ -51,29 +62,49 @@ class AslSession:
         if mode not in MODES:
             raise ValueError(f"unknown mode: {mode}")
         self._mode = mode
-        self._buffer.clear()
+        self._segmenter.reset()
+        self._was_active = False
 
     def process_jpeg(self, data):
+        start = time.perf_counter()
         frame = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
         if frame is None:
             raise ValueError("invalid JPEG frame")
+        self._timing["decode"] = (time.perf_counter() - start) * 1000.0
         return self.process_bgr(frame)
 
     def process_bgr(self, frame):
         start = time.perf_counter()
-        frame = cv2.flip(frame, 1)  # demo.py processes the mirrored (selfie) frame
-        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         if self._mode == "alphabet":
-            result = self._process_alphabet(rgb)
+            # demo.py processes the mirrored (selfie) frame
+            result = self._process_alphabet(cv2.cvtColor(cv2.flip(frame, 1), cv2.COLOR_BGR2RGB))
         else:
-            result = self._process_words(rgb)
-        result["latency_ms"] = round((time.perf_counter() - start) * 1000.0, 1)
+            # words_v4 was trained on, and realtime_words.py feeds, the original (unmirrored) frame
+            result = self._process_words(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        end = time.perf_counter()
+        result["latency_ms"] = round((end - start) * 1000.0, 1)
+        self._record_stats(frame.shape, start, end)
         return result
+
+    def _record_stats(self, shape, start, end):
+        t = self._timing
+        idle = (start - self._last_end) * 1000.0 if self._last_end is not None else np.nan
+        self._last_end = end
+        self._stats.append((t.pop("decode", np.nan), t.pop("detector", np.nan), (end - start) * 1000.0, idle))
+        if len(self._stats) < STATS_EVERY:
+            return
+        decode, detector, total, idle = np.nanmedian(np.array(self._stats, dtype=float), axis=0)
+        self._stats.clear()
+        # idle = time between finishing a frame and starting the next one (Unity encode + send + wait).
+        print(f"[stats] {self._mode} {shape[1]}x{shape[0]}, median of {STATS_EVERY} frames: decode {decode:.1f} ms, "
+              f"mediapipe {detector:.1f} ms, total {total:.1f} ms, idle between frames {idle:.1f} ms", flush=True)
 
     def _process_alphabet(self, rgb):
         if self._hands is None:
             self._hands = mp.solutions.hands.Hands(max_num_hands=1, min_detection_confidence=0.5)
+        t = time.perf_counter()
         res = self._hands.process(rgb)
+        self._timing["detector"] = (time.perf_counter() - t) * 1000.0
         if not res.multi_hand_landmarks:
             # No hand -> 'nothing' directly, without running the model (as in demo.py)
             return _result("alphabet", "nothing", 1.0, False, 0, [], None)
@@ -89,25 +120,52 @@ class AslSession:
 
     def _process_words(self, rgb):
         if self._holistic is None:
-            self._holistic = mp.solutions.holistic.Holistic(
-                min_detection_confidence=0.5, min_tracking_confidence=0.5)
+            self._holistic = mp.solutions.holistic.Holistic(**HOLISTIC_CONFIG)
+        t = time.perf_counter()
         res = self._holistic.process(rgb)
-        self._buffer.append(build_word_frame(
-            _points(res.pose_landmarks, POSE_COUNT),
-            _points(res.left_hand_landmarks, HAND_COUNT),
-            _points(res.right_hand_landmarks, HAND_COUNT),
-        ))
+        self._timing["detector"] = (time.perf_counter() - t) * 1000.0
+        # Pixel coordinates of this frame (the realtime script resizes to 640x360 first; Unity sends the
+        # camera's own aspect, which keeps the geometry undistorted).
+        h, w = rgb.shape[:2]
+        pts, hip_y = to_layout(res, w, h)
+        hands = [_xy(lm, mirror=True) for lm in (res.left_hand_landmarks, res.right_hand_landmarks) if lm]
+        pose = _xy(res.pose_landmarks, mirror=True) if res.pose_landmarks else None
+        return self._words_step(pts, hip_y, hands, pose)
 
-        hands = [_xy(h) for h in (res.left_hand_landmarks, res.right_hand_landmarks) if h]
-        pose = _xy(res.pose_landmarks) if res.pose_landmarks else None
-        fill = len(self._buffer)
-        if fill < SEQUENCE_LENGTH:
-            return _result("words", None, 0.0, bool(hands), fill, hands, pose)
+    def _words_step(self, pts, hip_y, hands, pose):
+        """One frame through the segmenter; runs the ensemble when a segment ends, and early on the
+        frames recorded so far every EARLY_EVERY frames (word["partial"] = True)."""
+        seg = self._segmenter
+        segment = seg.push(pts, hip_y)
+        active = seg.state == "ACTIVE"
+        if active and not self._was_active:
+            self._segment_id += 1
+        self._was_active = active
 
-        probs = self._models.predict_words(np.stack(self._buffer))
-        idx = int(np.argmax(probs))
-        return _result("words", self._models.words_labels[idx], probs[idx],
-                       bool(hands), fill, hands, pose)
+        word = None
+        if segment is not None:
+            word = self._score(segment, partial=False)
+        elif active and self._early_every and len(seg.frames) >= seg.min_frames                 and (len(seg.frames) - seg.min_frames) % self._early_every == 0 and seg.motion >= seg.min_motion:
+            word = self._score(np.stack(seg.frames), partial=True)
+        label, confidence = (word["top"][0][0], word["top"][0][1]) if word else (None, 0.0)
+        result = _result("words", label, confidence, bool(hands),
+                         len(self._segmenter.frames) if active else 0, hands, pose)
+        result["segment_active"] = active
+        result["word"] = word
+        return result
+
+    def _score(self, frames, partial):
+        # No resampling to 30 fps: realtime_words.py found it lowers confidence on real webcam clips.
+        logits = self._models.predict_words(raw_to_feats(frames, None))
+        probs = np.exp(logits - logits.max())
+        probs /= probs.sum()
+        top = np.argsort(-probs)[:TOP_K]
+        labels = self._models.words_labels
+        return {"logits": [round(float(v), 5) for v in logits],
+                "top": [[labels[i], round(float(probs[i]), 4)] for i in top],
+                "frames": int(len(frames)),
+                "partial": partial,
+                "segment": self._segment_id}
 
     def close(self):
         for detector in (self._hands, self._holistic):

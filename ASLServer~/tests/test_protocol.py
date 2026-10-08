@@ -5,16 +5,27 @@ import pytest
 from asl_server import protocol
 
 
+class _FakeWords:
+    labels = ["HELLO", "YES", "NONE"]
+    none_label = "NONE"
+    labels_version = 3
+    thresholds = {"HELLO": 0.0, "YES": 0.25}
+    confusers = {"HELLO": ["YES"], "YES": []}
+
+
 class _FakeModels:
     alphabet_labels = ["A", "B"]
-    words_labels = ["Hello"]
+    words_labels = _FakeWords.labels
+    words = _FakeWords()
 
 
 def test_hello_message():
     msg = json.loads(protocol.hello_message(_FakeModels()))
-    assert msg == {"type": "hello", "protocol": 1,
-                   "labels": {"alphabet": ["A", "B"], "words": ["Hello"]},
-                   "sequence_length": 30}
+    assert msg == {"type": "hello", "protocol": 2,
+                   "labels": {"alphabet": ["A", "B"], "words": ["HELLO", "YES", "NONE"]},
+                   "words": {"none_label": "NONE", "labels_version": 3, "max_segment_frames": 64,
+                             "thresholds": {"HELLO": 0.0, "YES": 0.25},
+                             "confusers": {"HELLO": ["YES"], "YES": []}}}
 
 
 def test_result_message_adds_type():

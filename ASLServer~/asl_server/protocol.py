@@ -1,18 +1,24 @@
 import json
 
 from .engine import MODES
-from .features import SEQUENCE_LENGTH
+from .words_v4.segmenter import DEFAULTS as SEGMENTER_DEFAULTS
 
-PROTOCOL_VERSION = 1
+# v2: words_v4 — per-segment word results, calibration for target verification in the hello.
+PROTOCOL_VERSION = 2
 
 
 def hello_message(models):
+    words = models.words
     return json.dumps({
         "type": "hello",
         "protocol": PROTOCOL_VERSION,
         "labels": {"alphabet": list(models.alphabet_labels),
                    "words": list(models.words_labels)},
-        "sequence_length": SEQUENCE_LENGTH,
+        "words": {"none_label": words.none_label,
+                  "labels_version": words.labels_version,
+                  "max_segment_frames": SEGMENTER_DEFAULTS["max_frames"],
+                  "thresholds": dict(words.thresholds),
+                  "confusers": {k: list(v) for k, v in words.confusers.items()}},
     })
 
 

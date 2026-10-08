@@ -32,7 +32,6 @@ MonoBehaviour:
     stableFrames: 8
     ignoredLabels:
     - nothing
-  words:
-    minConfidence: 0.6
-    stableFrames: 6
-    ignoredLabels: []
+  wordsMinConfidence: 0.5
+  wordsEarlyMinConfidence: 0.9
+  wordsEarlyAcceptProbability: 0.8

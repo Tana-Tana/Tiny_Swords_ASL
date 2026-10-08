@@ -109,10 +109,6 @@ namespace AslRecognition.Tests
             Assert.AreEqual(0.8f, a.minConfidence);
             Assert.AreEqual(8, a.stableFrames);
             CollectionAssert.AreEqual(new[] { "nothing" }, a.ignoredLabels);
-            var w = StabilizerSettings.WordsDefaults();
-            Assert.AreEqual(0.6f, w.minConfidence);
-            Assert.AreEqual(6, w.stableFrames);
-            CollectionAssert.IsEmpty(w.ignoredLabels);
         }
     }
 }

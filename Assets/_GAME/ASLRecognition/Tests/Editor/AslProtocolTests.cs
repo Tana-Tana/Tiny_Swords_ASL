@@ -18,12 +18,29 @@ namespace AslRecognition.Tests
         public void Parse_Hello()
         {
             var msg = AslProtocol.Parse(
-                "{\"type\":\"hello\",\"protocol\":1,\"labels\":{\"alphabet\":[\"A\",\"B\"],\"words\":[\"Hello\"]},\"sequence_length\":30}");
+                "{\"type\":\"hello\",\"protocol\":2,\"labels\":{\"alphabet\":[\"A\",\"B\"],\"words\":[\"HELLO\",\"YES\",\"NONE\"]}," +
+                "\"words\":{\"none_label\":\"NONE\",\"labels_version\":3,\"max_segment_frames\":64," +
+                "\"thresholds\":{\"HELLO\":0.0,\"YES\":0.25},\"confusers\":{\"HELLO\":[\"YES\"],\"YES\":[]}}}");
             Assert.AreEqual(AslMessageType.Hello, msg.Type);
-            Assert.AreEqual(1, msg.Hello.Protocol);
+            Assert.AreEqual(2, msg.Hello.Protocol);
             CollectionAssert.AreEqual(new[] { "A", "B" }, msg.Hello.AlphabetLabels);
-            CollectionAssert.AreEqual(new[] { "Hello" }, msg.Hello.WordsLabels);
-            Assert.AreEqual(30, msg.Hello.SequenceLength);
+            CollectionAssert.AreEqual(new[] { "HELLO", "YES", "NONE" }, msg.Hello.WordsLabels);
+            var words = msg.Hello.Words;
+            Assert.AreEqual("NONE", words.NoneLabel);
+            Assert.AreEqual(3, words.LabelsVersion);
+            Assert.AreEqual(64, words.MaxSegmentFrames);
+            Assert.AreEqual(0.25f, words.Thresholds["YES"], 1e-6f);
+            CollectionAssert.AreEqual(new[] { "YES" }, words.Confusers["HELLO"]);
+            CollectionAssert.IsEmpty(words.Confusers["YES"]);
+        }
+
+        [Test]
+        public void Parse_HelloWithoutWordsCalibration()
+        {
+            var hello = AslProtocol.Parse(
+                "{\"type\":\"hello\",\"protocol\":1,\"labels\":{\"alphabet\":[\"A\"],\"words\":[\"Hello\"]}}").Hello;
+            Assert.AreEqual(1, hello.Protocol);
+            Assert.IsNull(hello.Words);
         }
 
         [Test]
@@ -50,13 +67,46 @@ namespace AslRecognition.Tests
         {
             var msg = AslProtocol.Parse(
                 "{\"type\":\"result\",\"mode\":\"words\",\"label\":null,\"confidence\":0.0,\"hand_present\":false," +
-                "\"buffer_fill\":12,\"hands\":[],\"pose\":[[0.5,0.5]],\"latency_ms\":40}");
+                "\"buffer_fill\":12,\"hands\":[],\"pose\":[[0.5,0.5]],\"latency_ms\":40," +
+                "\"segment_active\":true,\"word\":null}");
             var p = msg.Prediction;
             Assert.AreEqual(AslMode.Words, p.Mode);
             Assert.IsNull(p.Label);
             Assert.AreEqual(12, p.BufferFill);
             Assert.AreEqual(0, p.Hands.Count);
             Assert.AreEqual(1, p.Pose.Length);
+            Assert.IsTrue(p.SegmentActive);
+            Assert.IsNull(p.Word);
+        }
+
+        [Test]
+        public void Parse_WordsResult_WithWordSegment()
+        {
+            var p = AslProtocol.Parse(
+                "{\"type\":\"result\",\"mode\":\"words\",\"label\":\"HELLO\",\"confidence\":0.9,\"hand_present\":true," +
+                "\"buffer_fill\":0,\"segment_active\":false,\"word\":{\"logits\":[2.5,-1.0,0.25]," +
+                "\"top\":[[\"HELLO\",0.9],[\"NONE\",0.07],[\"YES\",0.03]],\"frames\":41}}").Prediction;
+            Assert.IsFalse(p.SegmentActive);
+            Assert.AreEqual(41, p.Word.FrameCount);
+            CollectionAssert.AreEqual(new[] { 2.5f, -1f, 0.25f }, p.Word.Logits);
+            Assert.AreEqual(3, p.Word.Top.Count);
+            Assert.AreEqual("HELLO", p.Word.Best.Label);
+            Assert.AreEqual(0.9f, p.Word.Best.Probability, 1e-6f);
+            Assert.AreEqual("YES", p.Word.Top[2].Label);
+            Assert.IsFalse(p.Word.IsPartial);
+            Assert.AreEqual(0, p.Word.SegmentId);
+        }
+
+        [Test]
+        public void Parse_WordsResult_PartialWordSegment()
+        {
+            var p = AslProtocol.Parse(
+                "{\"type\":\"result\",\"mode\":\"words\",\"label\":\"NO\",\"confidence\":0.7,\"segment_active\":true," +
+                "\"buffer_fill\":14,\"word\":{\"logits\":[1.0],\"top\":[[\"NO\",0.7]],\"frames\":14,\"partial\":true,\"segment\":7}}").Prediction;
+            Assert.IsTrue(p.SegmentActive);
+            Assert.IsTrue(p.Word.IsPartial);
+            Assert.AreEqual(7, p.Word.SegmentId);
+            Assert.AreEqual(14, p.Word.FrameCount);
         }
 
         [Test]

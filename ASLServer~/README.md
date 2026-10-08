@@ -2,9 +2,29 @@
 
 Python WebSocket server that runs the ASL (American Sign Language) recognition
 models (alphabet + words) for the Unity game. It receives JPEG frames over a
-local WebSocket connection, runs pose/hand landmark extraction (MediaPipe) and
-a Keras/torch sequence model, and streams back predictions. Only binds to
-`127.0.0.1` — it is never exposed to the network.
+local WebSocket connection, runs landmark extraction (MediaPipe) and the models,
+and streams back predictions. Only binds to `127.0.0.1` — it is never exposed
+to the network.
+
+- **Alphabet**: `models/alphabet_cnn.keras` (Keras, torch backend), per frame.
+- **Words v4**: `models/words_v4/` — 6 ONNX models (onnxruntime) + `labels.json`
+  (100 words + `NONE`) + `calibration.json` (temperature, per-word thresholds,
+  confusers). Holistic landmarks → `SignSegmenter` cuts one sign (hands raised →
+  lowered/still) → features → ensemble, scored once per segment. Unity verifies a
+  target word with that calibration (protocol v2 hello).
+
+## Updating Words v4 from the training repo
+
+The words pipeline is copied from `D:\Do_An` (commit noted at the top of each
+file in `asl_server/words_v4/`). To take a new version:
+
+1. Copy `D:\Do_An\models\words_v4\{signnet_*.onnx,labels.json,calibration.json}`
+   to `models/words_v4/`, and re-copy `landmarks.py`, `data/features.py`,
+   `infer/segmenter.py` (and `to_layout` from `infer/realtime_words.py` into
+   `words_v4/layout.py`) if they changed. Keep only the `landmarks` import adjusted.
+2. `python tools/make_words_v4_fixture.py` — regenerates
+   `tests/fixtures/words_v4_golden.npz` from the original code (read-only).
+3. `python -m pytest`, then `./build.ps1`.
 
 Setup guide for the whole feature (install, run in Unity, build, troubleshooting):
 [`Docs/ASL_SETUP.md`](../Docs/ASL_SETUP.md).
@@ -30,7 +50,7 @@ and prints the result.
 ```
 
 This runs PyInstaller (`asl_server.spec`) and produces the onedir build at
-`dist/asl_server/` (including `asl_server.exe`), roughly **887 MB**. The
+`dist/asl_server/` (including `asl_server.exe`), roughly **940 MB**. The
 Unity build hook copies that folder into `<Game>_Data/StreamingAssets/ASLServer`
 so the packaged game can launch it without a Python install.
 

@@ -14,11 +14,6 @@ namespace AslRecognition
         {
             minConfidence = 0.8f, stableFrames = 8, ignoredLabels = new[] { "nothing" }
         };
-
-        public static StabilizerSettings WordsDefaults() => new StabilizerSettings
-        {
-            minConfidence = 0.6f, stableFrames = 6, ignoredLabels = Array.Empty<string>()
-        };
     }
 
     /// <summary>

@@ -37,6 +37,34 @@ def is_process_alive(pid):
         kernel32.CloseHandle(handle)
 
 
+def boost_process():
+    """Windows: keep the server off the efficiency path while the game window has focus.
+
+    Measured 2026-10-08 (i5-13500H, hybrid P/E cores): Holistic took ~55 ms per frame standalone but
+    ~130 ms while Unity was in Play mode. Disables power throttling (EcoQoS) and raises the priority
+    class to above normal. Returns a short description for the log."""
+    if sys.platform != "win32":
+        return "unchanged (not Windows)"
+
+    class _ThrottlingState(ctypes.Structure):
+        _fields_ = [("Version", ctypes.c_ulong), ("ControlMask", ctypes.c_ulong), ("StateMask", ctypes.c_ulong)]
+
+    kernel32 = ctypes.windll.kernel32
+    kernel32.GetCurrentProcess.restype = ctypes.c_void_p
+    process = ctypes.c_void_p(kernel32.GetCurrentProcess())
+    PROCESS_POWER_THROTTLING_EXECUTION_SPEED = 0x1
+    PROCESS_POWER_THROTTLING_CURRENT_VERSION = 1
+    PROCESS_POWER_THROTTLING = 4            # PROCESS_INFORMATION_CLASS.ProcessPowerThrottling
+    ABOVE_NORMAL_PRIORITY_CLASS = 0x8000
+    # ControlMask = EXECUTION_SPEED, StateMask = 0: "never throttle execution speed".
+    state = _ThrottlingState(PROCESS_POWER_THROTTLING_CURRENT_VERSION, PROCESS_POWER_THROTTLING_EXECUTION_SPEED, 0)
+    throttling_off = bool(kernel32.SetProcessInformation(process, PROCESS_POWER_THROTTLING,
+                                                         ctypes.byref(state), ctypes.sizeof(state)))
+    above_normal = bool(kernel32.SetPriorityClass(process, ABOVE_NORMAL_PRIORITY_CLASS))
+    return (f"power throttling {'off' if throttling_off else 'unchanged'}, "
+            f"priority {'above normal' if above_normal else 'unchanged'}")
+
+
 async def _handle(connection, models):
     from . import protocol
     from .engine import AslSession
@@ -97,6 +125,7 @@ def main(argv=None):
 
     # Unity's AslServerLauncher matches the start of these lines; keep them in sync.
     print(f"Importing libraries (Python {platform.python_version()} at {sys.executable})...", flush=True)
+    print(f"Process: {boost_process()}", flush=True)
     started = time.perf_counter()
     from . import protocol  # noqa: F401  (imports engine: mediapipe + opencv)
     from .models import AslModels

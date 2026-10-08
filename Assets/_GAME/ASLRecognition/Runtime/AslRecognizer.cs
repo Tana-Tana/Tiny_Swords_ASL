@@ -9,6 +9,8 @@ namespace AslRecognition
     /// <summary>
     /// Facade for gameplay code: owns webcam, server process and backend, and raises
     /// <see cref="OnSignRecognized"/> for each stable sign. All events fire on the main thread.
+    /// Words mode: each signed segment raises <see cref="OnWordSegment"/>; gameplay checks it against the
+    /// expected word with <see cref="VerifyWord"/>.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class AslRecognizer : MonoBehaviour
@@ -19,7 +21,12 @@ namespace AslRecognition
 
         public UnityEvent<string> onSignRecognizedLabel = new UnityEvent<string>();
 
+        /// <summary>Alphabet: each stable letter. Words: free recognition, at most once per recording
+        /// (see <see cref="AslWordSignFilter"/>) — can be wrong; gameplay should prefer <see cref="VerifyWord"/>.</summary>
         public event Action<AslSign> OnSignRecognized;
+        /// <summary>Words: a score of the sign being recorded — early ones while signing (IsPartial), then the
+        /// final one when the hands are lowered. Ignore further scores of a SegmentId once it was accepted.</summary>
+        public event Action<AslWordSegment> OnWordSegment;
         public event Action<AslPrediction> OnPrediction;
         public event Action<AslConnectionState> OnStateChanged;
         public event Action<AslMode> OnModeChanged;
@@ -42,7 +49,7 @@ namespace AslRecognition
         private WebSocketAslBackend _backend;
         private WebcamFeed _webcam;
         private SignStabilizer _alphabetStabilizer;
-        private SignStabilizer _wordsStabilizer;
+        private AslWordSignFilter _wordFilter;
         private CancellationTokenSource _startCts;
         private float _nextSendTime;
         private int _fpsCount;
@@ -69,7 +76,7 @@ namespace AslRecognition
             if (mode == Mode) return;
             Mode = mode;
             _alphabetStabilizer?.Reset();
-            _wordsStabilizer?.Reset();
+            _wordFilter?.Reset();
             LatestPrediction = null;
             _backend?.SetMode(mode);
             OnModeChanged?.Invoke(mode);
@@ -87,7 +94,7 @@ namespace AslRecognition
             }
 
             _alphabetStabilizer = new SignStabilizer(settings.alphabet);
-            _wordsStabilizer = new SignStabilizer(settings.words);
+            _wordFilter = new AslWordSignFilter(settings.wordsMinConfidence, settings.wordsEarlyMinConfidence);
 
             _webcam = new WebcamFeed();
             if (!_webcam.TryStart(settings.cameraDeviceName, settings.requestedWidth, settings.requestedHeight,
@@ -281,14 +288,44 @@ namespace AslRecognition
             TrackFps();
             OnPrediction?.Invoke(prediction);
 
-            var stabilizer = Mode == AslMode.Alphabet ? _alphabetStabilizer : _wordsStabilizer;
-            if (!stabilizer.Push(prediction.Label, prediction.Confidence, prediction.HandPresent,
-                    out var label, out var confidence))
+            if (Mode == AslMode.Words)
+            {
+                // The server's segmenter already turns the stream into discrete signs.
+                var word = prediction.Word;
+                if (word == null) return;
+                OnWordSegment?.Invoke(word);
+                if (_wordFilter.Push(word, Hello?.Words?.NoneLabel, out var wordLabel, out var wordConfidence))
+                    RaiseSign(wordLabel, wordConfidence);
                 return;
+            }
 
-            var sign = new AslSign(label, confidence, Mode, Time.time);
-            OnSignRecognized?.Invoke(sign);
+            if (_alphabetStabilizer.Push(prediction.Label, prediction.Confidence, prediction.HandPresent,
+                    out var label, out var confidence))
+                RaiseSign(label, confidence);
+        }
+
+        private void RaiseSign(string label, float confidence)
+        {
+            OnSignRecognized?.Invoke(new AslSign(label, confidence, Mode, Time.time));
             onSignRecognizedLabel.Invoke(label);
+        }
+
+        /// <summary>
+        /// Checks a Words score against the word the player was asked to sign. Final scores: top-3 + per-word
+        /// calibrated threshold (≤ 2% false accepts on validation data). Early scores (IsPartial): the target must
+        /// be the best label with probability ≥ <see cref="AslSettings.wordsEarlyAcceptProbability"/>.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Not connected to a protocol 2 server yet.</exception>
+        /// <exception cref="ArgumentException"><paramref name="target"/> is not one of <see cref="AslHello.WordsLabels"/>.</exception>
+        public AslWordVerification VerifyWord(string target, AslWordSegment segment)
+        {
+            if (segment == null) throw new ArgumentNullException(nameof(segment));
+            if (Hello?.Words == null)
+                throw new InvalidOperationException("Words calibration not received from the model server yet");
+            return segment.IsPartial
+                ? AslWordVerifier.VerifyEarly(target, segment.Logits, Hello.WordsLabels, Hello.Words,
+                    settings.wordsEarlyAcceptProbability)
+                : AslWordVerifier.Verify(target, segment.Logits, Hello.WordsLabels, Hello.Words);
         }
 
         private void TrackFps()
@@ -320,7 +357,7 @@ namespace AslRecognition
             _webcam?.Dispose();
             _webcam = null;
             _alphabetStabilizer?.Reset();
-            _wordsStabilizer?.Reset();
+            _wordFilter?.Reset();
             LatestPrediction = null;
             MeasuredFps = 0f;
         }

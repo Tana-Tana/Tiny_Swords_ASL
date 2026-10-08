@@ -1,3 +1,5 @@
+import pytest
+
 from asl_server.resources import load_labels
 
 
@@ -8,14 +10,8 @@ def test_alphabet_labels():
     assert labels[26:] == ["del", "nothing", "space"]
 
 
-def test_words_labels_match_training_order():
-    labels = load_labels("words")
-    assert len(labels) == 120
-    assert labels == sorted(labels)
-    assert labels[0] == "Airplane" and labels[-1] == "Yourself"
-
-
-def test_unknown_mode_raises():
-    import pytest
+@pytest.mark.parametrize("mode", ["numbers", "words"])
+def test_unknown_mode_raises(mode):
+    # Words labels live with the ONNX ensemble in models/words_v4/labels.json.
     with pytest.raises(ValueError):
-        load_labels("numbers")
+        load_labels(mode)

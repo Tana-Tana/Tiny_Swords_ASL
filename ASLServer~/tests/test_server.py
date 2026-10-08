@@ -48,9 +48,10 @@ def _recv(ws):
 def test_hello_on_connect(server_url):
     with connect(server_url) as ws:
         hello = _recv(ws)
-        assert hello["type"] == "hello" and hello["protocol"] == 1
+        assert hello["type"] == "hello" and hello["protocol"] == 2
         assert len(hello["labels"]["alphabet"]) == 29
-        assert len(hello["labels"]["words"]) == 120
+        assert len(hello["labels"]["words"]) == 101
+        assert hello["words"]["none_label"] == hello["labels"]["words"][-1] == "NONE"
 
 
 def test_frame_returns_result(server_url):
@@ -67,7 +68,7 @@ def test_set_mode_words(server_url):
         ws.send(json.dumps({"type": "set_mode", "mode": "words"}))
         ws.send(BLACK_JPEG)
         r = _recv(ws)
-        assert r["mode"] == "words" and r["buffer_fill"] == 1
+        assert r["mode"] == "words" and r["segment_active"] is False and r["word"] is None
 
 
 def test_bad_frame_returns_error_and_keeps_connection(server_url):
@@ -118,3 +119,12 @@ def test_is_process_alive():
     child = subprocess.Popen([sys.executable, "-c", "pass"])
     child.wait()
     assert not is_process_alive(child.pid)
+
+
+def test_boost_process_reports_what_it_did():
+    from asl_server.server import boost_process
+    text = boost_process()
+    if sys.platform == "win32":
+        assert text == "power throttling off, priority above normal"
+    else:
+        assert text == "unchanged (not Windows)"

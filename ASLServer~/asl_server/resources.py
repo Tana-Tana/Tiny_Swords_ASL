@@ -2,7 +2,8 @@ import json
 import os
 import sys
 
-_MODES = ("alphabet", "words")
+# Words labels ship with the ONNX ensemble (models/words_v4/labels.json), see words_v4/ensemble.py.
+_MODES = ("alphabet",)
 
 
 def resource_path(*parts):

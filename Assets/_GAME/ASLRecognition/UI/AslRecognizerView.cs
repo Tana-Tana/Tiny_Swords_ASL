@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,7 +32,11 @@ namespace AslRecognition
         [SerializeField] private Button retryButton;
         [SerializeField, Min(1)] private int maxHistory = 20;
 
+        private const string WordsHint = "Raise your hands, sign one word, then lower them";
+
         private readonly Queue<TMP_Text> _historyItems = new Queue<TMP_Text>();
+        private string _lastWordText;
+        private string _earlyWordText;
 
         public void SetPanelVisible(bool visible) => panel.SetActive(visible);
 
@@ -93,12 +98,26 @@ namespace AslRecognition
         private void HandlePrediction(AslPrediction p)
         {
             overlay.Show(p);
-            if (p.Label == null)
-                predictionText.text = FormattableString.Invariant($"Collecting {p.BufferFill}/{recognizer.Hello?.SequenceLength ?? 30}");
+            if (p.Mode == AslMode.Words)
+                predictionText.text = DescribeWords(p);
             else if (!p.HandPresent)
                 predictionText.text = "No hand";
             else
                 predictionText.text = FormattableString.Invariant($"{p.Label}  {p.Confidence:P0}");
+        }
+
+        private string DescribeWords(AslPrediction p)
+        {
+            if (p.Word != null && p.Word.IsPartial)
+                _earlyWordText = p.Word.Best.ToString();
+            else if (p.Word != null)
+                _lastWordText = string.Join("   ", p.Word.Top.Select(c => FormattableString.Invariant($"{c.Label} {c.Probability:P0}")));
+            if (!p.SegmentActive)
+                _earlyWordText = null;
+            if (p.SegmentActive)
+                return FormattableString.Invariant(
+                    $"Signing... {p.BufferFill}/{recognizer.Hello?.Words?.MaxSegmentFrames ?? 64}   {_earlyWordText}");
+            return _lastWordText ?? WordsHint;
         }
 
         private void HandleSign(AslSign sign)
@@ -137,7 +156,8 @@ namespace AslRecognition
             ((Image)alphabetButton.targetGraphic).color = mode == AslMode.Alphabet ? SelectedTabColor : IdleTabColor;
             ((Image)wordsButton.targetGraphic).color = mode == AslMode.Words ? SelectedTabColor : IdleTabColor;
             overlay.Show(null);
-            predictionText.text = "...";
+            _lastWordText = _earlyWordText = null;
+            predictionText.text = mode == AslMode.Words ? WordsHint : "...";
         }
     }
 }

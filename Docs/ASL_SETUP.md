@@ -16,9 +16,11 @@ UI + log ◄── lọc ký hiệu ổn định ◄── JSON {nhãn, độ ti
 
 - **Unity** (`Assets/_GAME/ASLRecognition/`): mở webcam, gửi ảnh, hiển thị kết quả,
   phát event `OnSignRecognized`.
-- **Server Python** (`ASLServer~/`): chạy MediaPipe và 2 model (`alphabet_cnn.keras` cho
-  29 nhãn A–Z/del/nothing/space, `words_cnn.keras` cho 120 từ). Model và file nhãn **đã có
-  sẵn trong repo**; không cần thư mục dữ liệu hay project train gốc.
+- **Server Python** (`ASLServer~/`): chạy MediaPipe và 2 model: `alphabet_cnn.keras` cho
+  29 nhãn A–Z/del/nothing/space, và **Words v4** (`models/words_v4/`, 6 model ONNX) cho 100 từ
+  + lớp `NONE` ("không phải từ nào"). Model và file nhãn **đã có sẵn trong repo**; không cần
+  thư mục dữ liệu hay project train gốc. Words v4 được train một phần trên ASL Citizen
+  (Microsoft Research), giấy phép **chỉ dùng phi thương mại**.
 - Unity **tự bật và tự tắt** server; bạn không phải chạy tay.
 
 ## Yêu cầu
@@ -107,14 +109,47 @@ public class MyGameplay : MonoBehaviour
 
     private void HandleSign(AslSign sign)
     {
-        // sign.Label: "A".."Z", "del", "space" (Alphabet) hoặc 1 trong 120 từ (Words)
+        // sign.Label: "A".."Z", "del", "space" (Alphabet) hoặc 1 trong 100 từ (Words, nhận diện tự do)
         // sign.Confidence, sign.Mode
     }
 }
 ```
 
+### Gameplay: xác minh người chơi ký đúng từ được yêu cầu (Words)
+
+Nhận diện tự do (`OnSignRecognized` ở mode Words) dễ nhầm. Gameplay nên dùng xác minh:
+
+```csharp
+int acceptedSegment = -1;
+asl.SetMode(AslMode.Words);
+asl.OnWordSegment += segment =>
+{
+    // Một lần ký (giơ tay → ký → hạ tay) cho nhiều kết quả: vài kết quả chấm sớm trong lúc ký
+    // (IsPartial), rồi một kết quả cuối khi hạ tay. Tất cả cùng SegmentId.
+    if (segment.SegmentId == acceptedSegment) return;
+    AslWordVerification v = asl.VerifyWord("HELLO", segment);
+    if (v.Accepted) { acceptedSegment = segment.SegmentId; /* đúng */ }
+    else if (!segment.IsPartial) { /* sai hoặc chưa rõ: cho ký lại */ }
+};
+```
+
+- Chấm sớm: khi đã ghi ≥ 10 frame, cứ 4 frame server chấm thử một lần. `VerifyWord` chỉ chấp nhận kết quả
+  chấm sớm khi từ mục tiêu **đứng đầu** với xác suất ≥ `wordsEarlyAcceptProbability` (0.8). Kết quả cuối dùng
+  luật đầy đủ bên dưới.
+- Hạ tay xuống dưới khoảng giữa vai và hông khoảng 3 frame thì đoạn kết thúc, kể cả khi tay vẫn
+  nằm trong khung hình.
+
+- `target` phải là một trong `asl.Hello.WordsLabels` (viết hoa, ví dụ `"THANK-YOU"`), không phải `"NONE"`.
+- Quy tắc (theo `D:\Do_An\words_v4\infer\UDP_CONTRACT.md`):
+  - Từ mục tiêu phải nằm trong top 3.
+  - Sau đó so xác suất của nó với các từ dễ nhầm và `NONE`, so với ngưỡng riêng của từ đó
+    (ngưỡng được chọn để chấp nhận nhầm ≤ 2% trên tập val).
+  - 70/100 từ có ngưỡng 0, tức chỉ cần lọt top 3.
+- `segment.Top` là 3 nhãn khả năng cao nhất, để hiển thị/debug.
+
 Các API khác:
 - `asl.SetMode(AslMode.Words)`: chuyển chế độ.
+- Event `OnWordSegment` + `VerifyWord(target, segment)`: mode Words, xem ở trên.
 - `asl.Restart()`: khởi động lại.
 - Event `OnPrediction`: kết quả thô từng frame.
 - Event `OnStateChanged`: trạng thái kết nối.
@@ -124,12 +159,22 @@ Muốn ẩn panel nhưng vẫn nhận diện: gọi `AslRecognizerView.SetPanelV
 
 ### Khi nào một ký hiệu được "log"
 
-- Cùng một nhãn phải ra **liên tiếp nhiều frame** với độ tin cậy đủ cao: Alphabet cần
-  8 frame và ≥ 0.8, Words cần 6 frame và ≥ 0.6.
-- Giữ nguyên tay thì **không** log lặp. Hạ tay xuống hoặc đổi sang ký hiệu khác thì mới log tiếp.
-- Mode Words gom 30 frame (khoảng 1,5–3 giây) trước khi bắt đầu đoán. Nên làm trọn động tác
-  trong khoảng đó rồi hạ tay.
-- Các ngưỡng chỉnh ở `AslSettings.asset`, mục *Stable sign detection*.
+- **Alphabet:**
+  - Cùng một chữ phải ra **liên tiếp 8 frame** với độ tin cậy ≥ 0.8.
+  - Giữ nguyên tay thì **không** log lặp; hạ tay hoặc đổi chữ thì mới log tiếp.
+  - Chỉnh ở `AslSettings.asset`, mục *Stable sign detection*.
+- **Words:** server tự cắt đoạn.
+  - **Giơ tay** lên cao hơn khoảng giữa vai và hông thì bắt đầu ghi (panel hiện "Signing...").
+  - Trong lúc ký, server chấm sớm (panel hiện từ đang dẫn đầu cạnh "Signing...").
+  - **Ký một từ rồi hạ tay** (hoặc dừng tay): đoạn kết thúc và được chấm lần cuối.
+  - Đừng giữ tay trên cao quá 3 giây, vì đoạn dài hay ra `NONE`.
+  - Camera nên thấy đầu, vai và hai tay.
+- **Words tự do:** mỗi lần ký log tối đa một từ:
+  - Log sớm nếu 2 lần chấm sớm liên tiếp ra cùng một từ (không phải `NONE`) với xác suất ≥
+    `wordsEarlyMinConfidence` (0.9).
+  - Nếu không, khi kết thúc đoạn sẽ log nhãn tốt nhất nếu nó không phải `NONE` và ≥ `wordsMinConfidence` (0.5).
+- Console log top 3 của mọi đoạn và mọi lần chấm sớm (`AslSignConsoleLogger > Log Word Segments /
+  Log Early Scores`).
 
 ## 5. Xử lý sự cố
 
@@ -142,7 +187,9 @@ Muốn ẩn panel nhưng vẫn nhận diện: gọi `AslRecognizerView.SetPanelV
 | `No webcam found` | Không có webcam, hoặc driver lỗi. |
 | Nút bấm không phản hồi | Scene thiếu EventSystem (mục 1.6). |
 | Chữ trên panel hiện ô vuông | Thiếu TextMesh Pro Essential Resources (repo đã có `Assets/TextMesh Pro`; nếu mất: *Window > TextMeshPro > Import TMP Essential Resources*). |
-| Log nhầm nhiều (nhất là mode Words) | Tăng `minConfidence` / `stableFrames` trong `AslSettings.asset`. |
+| Alphabet log nhầm nhiều | Tăng `minConfidence` / `stableFrames` trong `AslSettings.asset`. |
+| Words toàn ra `NONE` | Ký từng từ rồi hạ tay, không giữ tay lâu. Xem video mẫu trong `D:\Do_An\asl_link_tutorial.json`: ký khác dạng thì model không nhận. |
+| Words tự do log nhầm | Tăng `wordsMinConfidence`, hoặc dùng `VerifyWord` cho gameplay. |
 | Antivirus chặn `asl_server.exe` | Thêm ngoại lệ cho `ASLServer~/dist/asl_server/` hoặc thư mục `StreamingAssets/ASLServer` của game. |
 
 ## 6. Cấu trúc thư mục

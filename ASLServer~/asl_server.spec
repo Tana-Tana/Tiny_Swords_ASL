@@ -2,7 +2,8 @@
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 datas = collect_data_files("mediapipe") + [("models", "models"), ("labels", "labels")]
-hiddenimports = collect_submodules("keras") + ["asl_server.layers"]
+# models/ includes words_v4/ (ONNX ensemble + labels.json + calibration.json).
+hiddenimports = collect_submodules("keras")
 
 a = Analysis(
     ["run_server.py"],

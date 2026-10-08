@@ -1,4 +1,7 @@
 mediapipe==0.10.14
+# Words v4 ONNX ensemble. Tested with 1.30.0; newer onnxruntime wheels pull protobuf>=5, which breaks mediapipe.
+onnxruntime==1.30.0
+protobuf>=4.25.3,<5
 keras==3.14.1
 # Pinned to the version the bundled exe was built/tested with (CPU wheel, "+cpu" suffix stripped).
 torch==2.12.0

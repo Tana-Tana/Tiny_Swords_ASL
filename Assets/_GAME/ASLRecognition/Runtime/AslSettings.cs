@@ -42,7 +42,17 @@ namespace AslRecognition
 
         [Header("Stable sign detection")]
         public StabilizerSettings alphabet = StabilizerSettings.AlphabetDefaults();
-        public StabilizerSettings words = StabilizerSettings.WordsDefaults();
+
+        [Header("Words")]
+        [Tooltip("Free recognition: log a word segment's best label (never NONE) if its probability reaches this. " +
+                 "Gameplay should check a target word with AslRecognizer.VerifyWord instead.")]
+        [Range(0f, 1f)] public float wordsMinConfidence = 0.5f;
+        [Tooltip("Free recognition while still signing: two consecutive early scores must agree on a word with " +
+                 "at least this probability.")]
+        [Range(0f, 1f)] public float wordsEarlyMinConfidence = 0.9f;
+        [Tooltip("VerifyWord on an early score (still signing): the target must be the best word with at least " +
+                 "this probability. Final scores use the calibrated per-word thresholds.")]
+        [Range(0f, 1f)] public float wordsEarlyAcceptProbability = AslWordVerifier.EarlyMinProbability;
 
         public ServerLaunchMode EffectiveLaunchMode
         {

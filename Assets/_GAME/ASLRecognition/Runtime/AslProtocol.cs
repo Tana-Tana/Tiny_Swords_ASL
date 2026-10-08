@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -6,10 +7,10 @@ using UnityEngine;
 
 namespace AslRecognition
 {
-    /// <summary>Wire format v1 shared with ASLServer~/asl_server/protocol.py.</summary>
+    /// <summary>Wire format v2 shared with ASLServer~/asl_server/protocol.py.</summary>
     public static class AslProtocol
     {
-        public const int Version = 1;
+        public const int Version = 2;
 
         /// <summary>Maps a server stdout line to a startup stage. Prefixes match main() in server.py.</summary>
         public static ServerStartupStage ParseStartupLine(string line)
@@ -44,7 +45,7 @@ namespace AslRecognition
                         (int)obj["protocol"],
                         labels["alphabet"].Values<string>().ToArray(),
                         labels["words"].Values<string>().ToArray(),
-                        (int?)obj["sequence_length"] ?? 30));
+                        obj["words"] is JObject words ? ParseWordsCalibration(words) : null));
                 case "result":
                     return AslServerMessage.ForResult(ParsePrediction(obj));
                 case "error":
@@ -72,8 +73,31 @@ namespace AslRecognition
                 (int?)obj["buffer_fill"] ?? 0,
                 hands,
                 pose,
-                (float?)obj["latency_ms"] ?? 0f);
+                (float?)obj["latency_ms"] ?? 0f,
+                (bool?)obj["segment_active"] ?? false,
+                obj["word"] is JObject word ? ParseWordSegment(word) : null);
         }
+
+        private static AslWordsCalibration ParseWordsCalibration(JObject words) =>
+            new AslWordsCalibration(
+                (string)words["none_label"],
+                (int?)words["labels_version"] ?? 0,
+                (int?)words["max_segment_frames"] ?? 64,
+                words["thresholds"] is JObject thresholds
+                    ? thresholds.Properties().ToDictionary(p => p.Name, p => (float)p.Value)
+                    : new Dictionary<string, float>(),
+                words["confusers"] is JObject confusers
+                    ? confusers.Properties().ToDictionary(
+                        p => p.Name, p => (IReadOnlyList<string>)p.Value.Values<string>().ToArray())
+                    : new Dictionary<string, IReadOnlyList<string>>());
+
+        private static AslWordSegment ParseWordSegment(JObject word) =>
+            new AslWordSegment(
+                word["logits"].Values<float>().ToArray(),
+                word["top"].Select(c => new AslWordCandidate((string)c[0], (float)c[1])).ToArray(),
+                (int?)word["frames"] ?? 0,
+                (bool?)word["partial"] ?? false,
+                (int?)word["segment"] ?? 0);
 
         private static Vector2[] ParsePoints(JToken points) =>
             points.Select(p => new Vector2((float)p[0], (float)p[1])).ToArray();
