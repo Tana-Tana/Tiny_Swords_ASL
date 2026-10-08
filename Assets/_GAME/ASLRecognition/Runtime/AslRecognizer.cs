@@ -245,6 +245,7 @@ namespace AslRecognition
             while (_backend.TryDequeue(out var message))
                 Handle(message);
 
+            _webcam.Poll();
             if (_webcam.HasFrame)
             {
                 _lastFrameTime = Time.unscaledTime;
@@ -255,7 +256,8 @@ namespace AslRecognition
                 return;
             }
 
-            if (_backend.CanSendFrame && Time.unscaledTime >= _nextSendTime && _webcam.HasFrame)
+            // Only new camera frames: resending one would count twice in the server's frame-based segmenter.
+            if (_backend.CanSendFrame && Time.unscaledTime >= _nextSendTime && _webcam.HasNewFrame)
             {
                 _backend.SendFrame(_webcam.EncodeJpeg(settings.jpegQuality));
                 _nextSendTime = Time.unscaledTime + 1f / settings.targetSendFps;
