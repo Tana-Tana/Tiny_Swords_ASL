@@ -26,6 +26,7 @@ MonoBehaviour:
   requestedHeight: 480
   requestedFps: 30
   targetSendFps: 20
+  maxFramesInFlight: 2
   jpegQuality: 75
   alphabet:
     minConfidence: 0.8

@@ -14,16 +14,22 @@ namespace AslRecognition
     {
         private readonly ConcurrentQueue<AslServerMessage> _inbox = new ConcurrentQueue<AslServerMessage>();
         private readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1, 1);
-        private readonly Stopwatch _sinceSend = new Stopwatch();
+        private readonly Stopwatch _clock = Stopwatch.StartNew();
+        private readonly AslFrameFlow _flow;
         private ClientWebSocket _socket;
         private CancellationTokenSource _cts;
-        private volatile bool _awaiting;
         private volatile string _lastError;
         private volatile bool _receiveLoopEnded;
 
+        /// <param name="maxFramesInFlight">Frames sent without a result yet; 2 keeps the server busy.</param>
+        public WebSocketAslBackend(int maxFramesInFlight = 2)
+        {
+            _flow = new AslFrameFlow(maxFramesInFlight);
+        }
+
         public bool IsConnected => _socket != null && !_receiveLoopEnded && _socket.State == WebSocketState.Open;
-        public bool IsAwaitingResult => _awaiting;
-        public double SecondsAwaitingResult => _awaiting ? _sinceSend.Elapsed.TotalSeconds : 0d;
+        public bool CanSendFrame => IsConnected && _flow.CanBegin;
+        public double SecondsAwaitingResult => _flow.OldestAgeSeconds(_clock.Elapsed.TotalSeconds);
         public string LastError => _lastError;
 
         /// <summary>Returns false (never throws) if the server is not accepting connections yet.</summary>
@@ -65,9 +71,7 @@ namespace AslRecognition
 
         public void SendFrame(byte[] jpeg)
         {
-            if (!IsConnected || _awaiting || jpeg == null) return;
-            _awaiting = true;
-            _sinceSend.Restart();
+            if (!IsConnected || jpeg == null || !_flow.TryBegin(_clock.Elapsed.TotalSeconds)) return;
             _ = SendAsync(new ArraySegment<byte>(jpeg), WebSocketMessageType.Binary);
         }
 
@@ -78,9 +82,10 @@ namespace AslRecognition
             // Capture socket and cts in case Dispose() runs before this continuation executes.
             var socket = _socket;
             var cts = _cts;
+            bool isFrame = type == WebSocketMessageType.Binary;
             if (socket == null || cts == null)
             {
-                _awaiting = false;
+                if (isFrame) _flow.Abort();
                 return;
             }
 
@@ -94,13 +99,13 @@ namespace AslRecognition
                                       e is ObjectDisposedException || e is IOException)
             {
                 _lastError = "Send failed: " + e.Message;
-                _awaiting = false;
+                if (isFrame) _flow.Abort();
             }
             catch (Exception e)
             {
                 Debug.LogWarning("[ASL] Send failed: " + e.Message);
                 _lastError = "Send failed: " + e.Message;
-                _awaiting = false;
+                if (isFrame) _flow.Abort();
             }
             finally
             {
@@ -143,7 +148,7 @@ namespace AslRecognition
             finally
             {
                 _receiveLoopEnded = true;
-                _awaiting = false;
+                _flow.Reset();
             }
         }
 
@@ -162,7 +167,8 @@ namespace AslRecognition
                 return;
             }
 
-            if (parsed.Type != AslMessageType.Hello) _awaiting = false;
+            // Results and errors answer frames in order; the hello does not.
+            if (parsed.Type != AslMessageType.Hello) _flow.Complete();
             _inbox.Enqueue(parsed);
         }
 

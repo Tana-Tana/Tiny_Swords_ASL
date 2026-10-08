@@ -154,7 +154,7 @@ namespace AslRecognition
                         return;
                     }
 
-                    var backend = new WebSocketAslBackend();
+                    var backend = new WebSocketAslBackend(settings.maxFramesInFlight);
                     if (await backend.TryConnectAsync(uri, ct))
                     {
                         if (ct.IsCancellationRequested)
@@ -255,7 +255,7 @@ namespace AslRecognition
                 return;
             }
 
-            if (!_backend.IsAwaitingResult && Time.unscaledTime >= _nextSendTime && _webcam.HasFrame)
+            if (_backend.CanSendFrame && Time.unscaledTime >= _nextSendTime && _webcam.HasFrame)
             {
                 _backend.SendFrame(_webcam.EncodeJpeg(settings.jpegQuality));
                 _nextSendTime = Time.unscaledTime + 1f / settings.targetSendFps;

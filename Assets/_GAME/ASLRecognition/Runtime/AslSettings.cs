@@ -38,6 +38,9 @@ namespace AslRecognition
         public int requestedHeight = 480;
         public int requestedFps = 30;
         [Range(1, 30)] public int targetSendFps = 20;
+        [Tooltip("Frames sent before their result arrives. 2 lets the server start the next frame right away " +
+                 "instead of idling while Unity encodes and sends (~15 ms per frame). 1 = strict request/response.")]
+        [Range(1, 4)] public int maxFramesInFlight = 2;
         [Range(30, 100)] public int jpegQuality = 75;
 
         [Header("Stable sign detection")]
