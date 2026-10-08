@@ -121,6 +121,64 @@ def test_is_process_alive():
     assert not is_process_alive(child.pid)
 
 
+windows_only = pytest.mark.skipif(sys.platform != "win32", reason="kernel32 is Windows only")
+
+
+@windows_only
+def test_kernel32_prototypes_are_declared():
+    """Without restype ctypes treats a HANDLE as a 32-bit int, so a 64-bit handle could be truncated."""
+    import ctypes
+    from ctypes import wintypes
+    from asl_server.server import _kernel32
+
+    k = _kernel32()
+    assert k is not ctypes.windll.kernel32
+    expected = {
+        "OpenProcess": (wintypes.HANDLE, [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]),
+        "GetExitCodeProcess": (wintypes.BOOL, [wintypes.HANDLE, wintypes.LPDWORD]),
+        "CloseHandle": (wintypes.BOOL, [wintypes.HANDLE]),
+        "GetCurrentProcess": (wintypes.HANDLE, []),
+        "SetProcessInformation": (wintypes.BOOL, [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]),
+        "SetPriorityClass": (wintypes.BOOL, [wintypes.HANDLE, wintypes.DWORD]),
+    }
+    for name, (restype, argtypes) in expected.items():
+        fn = getattr(k, name)
+        assert fn.restype is restype, name
+        assert list(fn.argtypes) == argtypes, name
+
+
+@windows_only
+def test_server_leaves_the_shared_kernel32_alone():
+    """Prototypes set on ctypes.windll.kernel32 would leak into every other library using it."""
+    import ctypes
+    from asl_server.server import boost_process
+
+    shared = ctypes.windll.kernel32
+    names = ["OpenProcess", "GetExitCodeProcess", "CloseHandle",
+             "GetCurrentProcess", "SetProcessInformation", "SetPriorityClass"]
+    saved = {n: (getattr(shared, n).restype, getattr(shared, n).argtypes) for n in names}
+    try:
+        for n in names:
+            getattr(shared, n).restype = ctypes.c_int
+            getattr(shared, n).argtypes = None
+        is_process_alive(os.getpid())
+        boost_process()
+        for n in names:
+            assert getattr(shared, n).restype is ctypes.c_int, n
+            assert getattr(shared, n).argtypes is None, n
+    finally:
+        for n, (restype, argtypes) in saved.items():
+            getattr(shared, n).restype = restype
+            getattr(shared, n).argtypes = argtypes
+
+
+@pytest.mark.parametrize("pid", [0, 0xFFFFFFF0])
+def test_is_process_alive_is_false_for_pids_that_cannot_be_opened(pid):
+    # 0 is the System Idle Process (OpenProcess refuses it); 0xFFFFFFF0 is a valid DWORD that is never a
+    # live pid but does not fit the C int ctypes assumes without argtypes.
+    assert is_process_alive(pid) is False
+
+
 def test_boost_process_reports_what_it_did():
     from asl_server.server import boost_process
     text = boost_process()

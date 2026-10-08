@@ -15,6 +15,30 @@ from websockets.exceptions import ConnectionClosed
 # main() so the "Importing libraries" line reaches Unity before that wait starts.
 
 
+@functools.cache
+def _kernel32():
+    """kernel32 with the prototypes this module calls. Without restype ctypes reads a HANDLE as a 32-bit
+    int. A private WinDLL, because prototypes set on the shared ctypes.windll.kernel32 apply to every
+    library that uses it."""
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    prototypes = {
+        "OpenProcess": (wintypes.HANDLE, [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]),
+        "GetExitCodeProcess": (wintypes.BOOL, [wintypes.HANDLE, wintypes.LPDWORD]),
+        "CloseHandle": (wintypes.BOOL, [wintypes.HANDLE]),
+        "GetCurrentProcess": (wintypes.HANDLE, []),
+        # The second parameter is the PROCESS_INFORMATION_CLASS enum (C int).
+        "SetProcessInformation": (wintypes.BOOL, [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD]),
+        "SetPriorityClass": (wintypes.BOOL, [wintypes.HANDLE, wintypes.DWORD]),
+    }
+    for name, (restype, argtypes) in prototypes.items():
+        fn = getattr(kernel32, name)
+        fn.restype = restype
+        fn.argtypes = argtypes
+    return kernel32
+
+
 def is_process_alive(pid):
     if sys.platform != "win32":
         try:
@@ -24,12 +48,13 @@ def is_process_alive(pid):
             return False
     PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
     STILL_ACTIVE = 259
-    kernel32 = ctypes.windll.kernel32
+    kernel32 = _kernel32()
     handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
     if not handle:
         return False
     try:
-        code = ctypes.c_ulong()
+        from ctypes import wintypes
+        code = wintypes.DWORD()
         if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
             return False
         return code.value == STILL_ACTIVE
@@ -49,9 +74,8 @@ def boost_process():
     class _ThrottlingState(ctypes.Structure):
         _fields_ = [("Version", ctypes.c_ulong), ("ControlMask", ctypes.c_ulong), ("StateMask", ctypes.c_ulong)]
 
-    kernel32 = ctypes.windll.kernel32
-    kernel32.GetCurrentProcess.restype = ctypes.c_void_p
-    process = ctypes.c_void_p(kernel32.GetCurrentProcess())
+    kernel32 = _kernel32()
+    process = kernel32.GetCurrentProcess()
     PROCESS_POWER_THROTTLING_EXECUTION_SPEED = 0x1
     PROCESS_POWER_THROTTLING_CURRENT_VERSION = 1
     PROCESS_POWER_THROTTLING = 4            # PROCESS_INFORMATION_CLASS.ProcessPowerThrottling
