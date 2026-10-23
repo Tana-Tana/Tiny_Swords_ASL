@@ -1,6 +1,7 @@
 using System.Collections;
 using Assets.HeroEditor4D.Common.Scripts.CharacterScripts;
 using Assets.HeroEditor4D.Common.Scripts.Enums;
+using SignQuest;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -111,7 +112,8 @@ public class Player : MonoBehaviour
     {
         var keyboard = Keyboard.current;
 
-        if (keyboard == null)
+        // Popup đang mở (GameplayInput bị khoá) thì đứng yên.
+        if (keyboard == null || GameplayInput.Blocked)
         {
             input = Vector2.zero;
             return;
@@ -132,7 +134,7 @@ public class Player : MonoBehaviour
     {
         var keyboard = Keyboard.current;
 
-        if (keyboard == null || isAttacking) return;
+        if (keyboard == null || isAttacking || GameplayInput.Blocked) return;
 
         if (keyboard.oKey.wasPressedThisFrame)
         {

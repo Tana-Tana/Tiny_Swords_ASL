@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trạm Luyện Tập</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&amp;family=Pixelify+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; font-family: 'Be Vietnam Pro', sans-serif; color: #2B1D12; background: #2E3A5A">
+
+<div style="position: absolute; left: 24px; top: 16px; right: 24px; height: 44px; display: flex; align-items: center; gap: 14px; color: #F4E7C9">
+<a href="Dictionary.dc.html" style="height: 36px; padding: 0 12px; background: #1E2840; border: 2px solid #F4E7C9; border-radius: 8px; color: #F4E7C9; font-size: 12px; font-weight: 600; text-decoration: none; display: flex; align-items: center">← Sổ</a>
+<div style="font-family: 'Pixelify Sans', monospace; font-size: 22px; font-weight: 700; color: #F2C25B">{{title}}</div>
+<div style="font-size: 12px">{{subtitle}}</div>
+<div style="flex: 1"></div>
+<div style="font-size: 12px; background: #1E2840; border: 2px solid #4A5A7A; border-radius: 999px; padding: 4px 12px">Hôm nay EXP 90/150 · coin 24/40</div>
+<button aria-label="Đóng" style="width: 36px; height: 36px; background: #1E2840; border: 2px solid #F4E7C9; border-radius: 8px; color: #F4E7C9; font-size: 16px">✕</button>
+</div>
+
+<sc-if value="{{isSession}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 24px; right: 24px; top: 66px; display: flex; gap: 6px; font-size: 11px; font-weight: 600; color: #F4E7C9">
+<div style="flex: 2; display: flex; flex-direction: column; gap: 3px"><div style="display: flex; gap: 3px"><span style="flex: 1; height: 7px; background: #3E7D3A; border-radius: 2px"></span><span style="flex: 1; height: 7px; background: #3E7D3A; border-radius: 2px"></span></div><span>Khởi động</span></div>
+<div style="flex: 4; display: flex; flex-direction: column; gap: 3px"><div style="display: flex; gap: 3px"><span style="flex: 1; height: 7px; background: #3E7D3A; border-radius: 2px"></span><span style="flex: 1; height: 7px; background: #B3261E; border-radius: 2px"></span><span style="flex: 1; height: 7px; background: #F2C25B; border-radius: 2px"></span><span style="flex: 1; height: 7px; background: #4A5A7A; border-radius: 2px"></span></div><span style="color: #F2C25B">Ôn điểm yếu · lượt 5/10</span></div>
+<div style="flex: 2; display: flex; flex-direction: column; gap: 3px"><div style="display: flex; gap: 3px"><span style="flex: 1; height: 7px; background: #4A5A7A; border-radius: 2px"></span><span style="flex: 1; height: 7px; background: #4A5A7A; border-radius: 2px"></span></div><span>Ôn đến hạn</span></div>
+<div style="flex: 2; display: flex; flex-direction: column; gap: 3px"><div style="display: flex; gap: 3px"><span style="flex: 1; height: 7px; background: #4A5A7A; border-radius: 2px"></span><span style="flex: 1; height: 7px; background: #4A5A7A; border-radius: 2px"></span></div><span>Kiểm tra nhanh</span></div>
+</div>
+</sc-if>
+
+<div style="position: absolute; left: 24px; top: 104px; bottom: 24px; right: 24px; display: flex; gap: 14px">
+
+<div style="width: 300px; display: flex; flex-direction: column; gap: 10px">
+<div style="background: #F4E7C9; border: 4px solid #3B2A1E; border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; align-items: center">
+<div style="font-family: 'Pixelify Sans', monospace; font-size: 72px; font-weight: 700; line-height: 1; width: 64px; text-align: center">T</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; gap: 6px"><span style="font-size: 10px; font-weight: 800; background: #2B1D12; color: #F4E7C9; padding: 2px 6px; border-radius: 4px">CHỮ CÁI</span><span style="font-size: 10px; font-weight: 800; background: #C98A5A; padding: 2px 6px; border-radius: 4px">ĐỒNG</span></div>
+<div style="font-size: 12px">Học ở Học Viện Lâu đài</div>
+<div style="font-size: 11px; color: #B3261E; font-weight: 800">Hay nhầm thành S (2 lần)</div>
+</div>
+</div>
+<div style="height: 236px; background: #11161F; border: 3px solid #F4E7C9; border-radius: 12px; position: relative; display: flex; align-items: center; justify-content: center; color: #8A97B0; font-size: 12px; text-align: center; padding: 16px; box-sizing: border-box">[Video mẫu T.mp4 · 2–3 s, lặp]
+<div style="position: absolute; left: 10px; top: 8px; font-size: 10px; font-weight: 800; color: #F2C25B">VIDEO MẪU</div>
+<div style="position: absolute; right: 10px; top: 8px; font-size: 10px; font-weight: 600; color: #F4E7C9">ẩn ở “Kiểm tra nhanh”</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<button style="height: 40px; background: #F2C25B; border: 2px solid #2B1D12; border-radius: 8px; font-family: inherit; font-weight: 800; font-size: 12px; color: #2B1D12">0,5×</button>
+<button style="height: 40px; background: #1E2840; border: 2px solid #F4E7C9; border-radius: 8px; font-family: inherit; font-weight: 600; font-size: 12px; color: #F4E7C9">1×</button>
+<button style="height: 40px; background: #1E2840; border: 2px solid #F4E7C9; border-radius: 8px; font-family: inherit; font-weight: 600; font-size: 11px; color: #F4E7C9">Mirror</button>
+<button style="height: 40px; background: #1E2840; border: 2px solid #F4E7C9; border-radius: 8px; font-family: inherit; font-weight: 600; font-size: 11px; color: #F4E7C9">45°</button>
+</div>
+<div style="background: #FFF4DC; border: 2px dashed #B07A12; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 11px; font-weight: 800; color: #7A4F00">GỢI Ý MỨC 3 · sai 3 lần</div>
+<div style="font-size: 12px; line-height: 1.45">Ngón cái nhô lên <b>giữa</b> ngón trỏ và ngón giữa. Với S, ngón cái vắt ngang <b>trước</b> các ngón.</div>
+</div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<div style="flex: 1; background: #11161F; border: 4px solid #8FD3DC; border-radius: 14px; position: relative; overflow: hidden">
+<svg width="100%" height="100%" viewBox="0 0 320 280" preserveAspectRatio="xMidYMid meet" style="display: block">
+<ellipse cx="150" cy="100" rx="44" ry="52" fill="#1E2535"></ellipse>
+<path d="M40 280 C55 195 110 170 150 170 C190 170 245 195 260 280 Z" fill="#1E2535"></path>
+<g transform="translate(150,100) scale(0.6)" fill="none" stroke="#8FD3DC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="100,180 80,160 84,128 96,112"></polyline>
+<polyline points="100,180 90,130 72,118 80,104"></polyline>
+<polyline points="100,180 104,128 90,116 94,104"></polyline>
+<polyline points="100,180 118,132 108,120 110,110"></polyline>
+<polyline points="100,180 128,140 122,130 124,122"></polyline>
+</g>
+</svg>
+<div style="position: absolute; left: 12px; top: 10px; font-size: 11px; font-weight: 800; color: #8FD3DC">CAM · mirror · 30 fps</div>
+<div style="position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 10px; align-items: center">
+<div style="background: rgba(244, 231, 201, 0.96); border-radius: 10px; padding: 8px 14px; display: flex; align-items: center; gap: 10px">
+<span style="font-size: 11px; font-weight: 600">Giữ tay</span>
+<div style="width: 120px; height: 10px; background: #D8C7A2; border-radius: 4px; overflow: hidden"><div style="width: 70%; height: 100%; background: #23707A"></div></div>
+<span style="font-size: 11px">0,28 / 0,4 s</span>
+</div>
+<div style="margin-left: auto; background: rgba(244, 231, 201, 0.96); border-radius: 10px; padding: 6px 14px; display: flex; gap: 8px; align-items: baseline">
+<span style="font-family: 'Pixelify Sans', monospace; font-size: 24px; font-weight: 700">T</span>
+<span style="font-size: 11px">top-2: S 0,08</span>
+</div>
+</div>
+</div>
+<div style="background: #F4E7C9; border: 4px solid #3B2A1E; border-radius: 14px; padding: 10px 14px; display: flex; gap: 14px; align-items: center">
+<div style="display: flex; flex-direction: column; align-items: center; width: 66px">
+<div style="font-size: 10px; font-weight: 800; color: #6B4A2E">LẦN TRƯỚC</div>
+<div style="font-family: 'Pixelify Sans', monospace; font-size: 30px; font-weight: 700; color: #B3261E; line-height: 1">S</div>
+</div>
+<div style="flex: 1; font-size: 13px; line-height: 1.4">Model thấy <b>S</b>: ngón cái đang vắt ngang. Đẩy ngón cái lên giữa hai ngón đầu.</div>
+<button style="height: 40px; padding: 0 12px; background: #FFFFFF; border: 2px solid #3B2A1E; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 600">Model nhận sai?</button>
+<button style="height: 40px; padding: 0 12px; background: #FFFFFF; border: 2px solid #3B2A1E; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 600">Bỏ qua</button>
+</div>
+</div>
+
+<div style="width: 270px; display: flex; flex-direction: column; gap: 10px">
+<div style="background: #F4E7C9; border: 4px solid #3B2A1E; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 11px; font-weight: 800; color: #6B4A2E">CÁCH KÝ</div>
+<div style="font-size: 12px"><b>Hình tay:</b> nắm tay, ngón cái kẹp giữa trỏ và giữa</div>
+<div style="font-size: 12px"><b>Chuyển động:</b> không, giữ yên</div>
+<div style="font-size: 11px; font-weight: 800; color: #6B4A2E; margin-top: 4px">DỄ NHẦM VỚI</div>
+<div style="display: flex; gap: 6px; font-family: 'Pixelify Sans', monospace; font-size: 18px; font-weight: 700">
+<span style="background: #FFFFFF; border: 2px solid #B3261E; border-radius: 6px; padding: 0 8px">S</span>
+<span style="background: #FFFFFF; border: 2px solid #3B2A1E; border-radius: 6px; padding: 0 8px">A</span>
+<span style="background: #FFFFFF; border: 2px solid #3B2A1E; border-radius: 6px; padding: 0 8px">M</span>
+<span style="background: #FFFFFF; border: 2px solid #3B2A1E; border-radius: 6px; padding: 0 8px">N</span>
+</div>
+</div>
+<div style="background: #F4E7C9; border: 4px solid #3B2A1E; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 11px; font-weight: 800; color: #6B4A2E">TỚI BẠC</span><span style="font-size: 11px">M = 61</span></div>
+<div style="display: flex; gap: 8px; align-items: center; font-size: 11px"><span style="width: 62px">Lượt đúng</span><div style="flex: 1; height: 7px; background: #D8C7A2; border-radius: 3px; overflow: hidden"><div style="width: 47%; height: 100%; background: #23707A"></div></div><span style="width: 38px; text-align: right">7/15</span></div>
+<div style="display: flex; gap: 8px; align-items: center; font-size: 11px"><span style="width: 62px">Chính xác</span><div style="flex: 1; height: 7px; background: #D8C7A2; border-radius: 3px; overflow: hidden"><div style="width: 83%; height: 100%; background: #B07A12"></div></div><span style="width: 38px; text-align: right">58/70</span></div>
+<div style="font-size: 11px; font-weight: 800; color: #6B4A2E; margin-top: 4px">10 LẦN GẦN NHẤT</div>
+<div style="display: flex; gap: 3px">
+<span style="flex: 1; height: 16px; border-radius: 3px; background: #3E7D3A"></span><span style="flex: 1; height: 16px; border-radius: 3px; background: #B3261E"></span><span style="flex: 1; height: 16px; border-radius: 3px; background: #3E7D3A"></span><span style="flex: 1; height: 16px; border-radius: 3px; background: #9AA3B0"></span><span style="flex: 1; height: 16px; border-radius: 3px; background: #B3261E"></span><span style="flex: 1; height: 16px; border-radius: 3px; background: #3E7D3A"></span><span style="flex: 1; height: 16px; border-radius: 3px; background: #3E7D3A"></span><span style="flex: 1; height: 16px; border-radius: 3px; background: #B3261E"></span><span style="flex: 1; height: 16px; border-radius: 3px; background: #3E7D3A"></span><span style="flex: 1; height: 16px; border-radius: 3px; background: #B3261E"></span>
+</div>
+<div style="display: flex; gap: 10px; font-size: 10px; color: #5A4632"><span><span style="color: #3E7D3A">■</span> đúng</span><span><span style="color: #B3261E">■</span> sai</span><span><span style="color: #9AA3B0">■</span> không chắc</span></div>
+</div>
+<div style="background: #F4E7C9; border: 4px solid #3B2A1E; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1">
+<div style="font-size: 11px; font-weight: 800; color: #6B4A2E">GẶP TRONG GAME</div>
+<div style="font-size: 12px; background: #EADBB7; border-radius: 6px; padding: 5px 8px">Quái: goblin trại (35, 27)</div>
+<div style="font-size: 12px; background: #EADBB7; border-radius: 6px; padding: 5px 8px">Rương Chữ sau nhà (31, 39)</div>
+<div style="font-size: 12px; background: #EADBB7; border-radius: 6px; padding: 5px 8px">Cửa rune D1</div>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"source":{"editor":"enum","options":["tram","so"],"default":"tram"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const session = (this.props.source ?? 'tram') === 'tram';
+    return session
+      ? { isSession: true, title: 'TRẠM LUYỆN TẬP', subtitle: 'Làng (33, 37) · lượt luyện hôm nay, chỉ lấy từ Sổ' }
+      : { isSession: false, title: 'LUYỆN 1 KÝ HIỆU', subtitle: 'Mở từ Sổ · luyện tự do, không giới hạn lượt' };
+  }
+}
+</script>
+</body>
+</html>
