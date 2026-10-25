@@ -73,12 +73,15 @@ public static class TinySwordsMapGenerator
     [MenuItem("Tools/Tiny Swords/Generate Island Map")]
     public static void GenerateMenu()
     {
+        // thử tối đa 10 seed, lấy seed đầu tiên đạt đủ 4 tầng
         var seed = System.Environment.TickCount & 0x7fffffff;
+        for (var i = 0; i < 10 && !Plan(seed); i++) seed = (seed * 1103515245 + 12345) & 0x7fffffff;
         EditorPrefs.SetInt(SeedPref, seed);
         Generate(seed);
     }
 
-    public static string Generate(int seed)
+    // chỉ tính toán (không đụng scene); trả về true nếu đủ cả 4 tầng
+    private static bool Plan(int seed)
     {
         rng = new Random(seed);
         top = NewLevels(); cliff = NewLevels(); stairTop = NewLevels(); stairBot = NewLevels(); reserved = NewLevels();
@@ -88,6 +91,12 @@ public static class TinySwordsMapGenerator
         PlaceZoneElevations();
         EnsureAllLevels();
         removedPlateaus = RemoveUnreachable();
+        return Alive.Any(p => p.Level == MaxLevel);
+    }
+
+    public static string Generate(int seed)
+    {
+        Plan(seed);
 
         var summary = BuildScene(seed);
         SavePreview();
@@ -171,20 +180,30 @@ public static class TinySwordsMapGenerator
         // đảo tí hon trang trí giữa biển (không nối, chỉ để ngắm): 1x1, dải hẹp, cụm nhỏ
         distLand = Distance(land, false);
         var islets = 0;
-        for (var tries = 0; tries < 5000 && islets < 30; tries++)
+        for (var tries = 0; tries < 12000 && islets < 70; tries++)
         {
-            int x = rng.Next(12, N - 12), y = rng.Next(12, N - 12);
+            int x = rng.Next(10, N - 10), y = rng.Next(10, N - 10);
             if (land[x, y] || distLand[x, y] < 3) continue;
-            int w = R(1, 3), h = R(1, 2);
-            if (rng.NextDouble() < 0.35) { w = 1; h = 1; }
-            if (rng.NextDouble() < 0.15) { w = R(3, 4); h = 1; }
-            var ok = true;
-            for (var ix = x - 2; ix <= x + w + 1 && ok; ix++)
-            for (var iy = y - 2; iy <= y + h + 1 && ok; iy++)
-                ok = In(ix, iy) && !land[ix, iy] && Edge(new Vector2Int(ix, iy)) > 8;
+
+            var cells = new List<Vector2Int>();
+            switch (rng.Next(6))
+            {
+                case 0: cells.Add(new Vector2Int(x, y)); break;                                               // 1x1
+                case 1: cells.AddRange(new[] { new Vector2Int(x, y), new Vector2Int(x + 1, y) }); break;        // 1x2
+                case 2: cells.AddRange(new[] { new Vector2Int(x, y), new Vector2Int(x, y + 1) }); break;
+                case 3:                                                                                        // 2x2
+                    cells.AddRange(new[] { new Vector2Int(x, y), new Vector2Int(x + 1, y), new Vector2Int(x, y + 1), new Vector2Int(x + 1, y + 1) });
+                    break;
+                case 4: for (var i = 0; i < R(3, 4); i++) cells.Add(new Vector2Int(x + i, y)); break;          // dải
+                default:                                                                                       // chữ L
+                    cells.AddRange(new[] { new Vector2Int(x, y), new Vector2Int(x + 1, y), new Vector2Int(x, y + 1) });
+                    if (rng.NextDouble() < 0.5) cells.Add(new Vector2Int(x + 2, y));
+                    break;
+            }
+
+            var ok = cells.All(c => In(c.x, c.y) && Edge(c) > 7 && !NearLand(c, 2, null));
             if (!ok) continue;
-            for (var ix = x; ix < x + w; ix++)
-            for (var iy = y; iy < y + h; iy++) land[ix, iy] = true;
+            foreach (var c in cells) land[c.x, c.y] = true;
             islets++;
         }
 
@@ -199,12 +218,13 @@ public static class TinySwordsMapGenerator
     // đảo chính: khối lớn, có 2–3 hồ bên trong và một kênh nước ăn từ biển vào hồ
     private static HashSet<Vector2Int> MakeMainIsland(Vector2Int c)
     {
-        int w = R(44, 50), h = R(36, 40);
+        int w = R(50, 56), h = R(40, 44);
         var s = MakeShape(c, w, h, Shape.Block);
         var lakes = new List<Vector2Int>();
         for (var t = 0; t < 200 && lakes.Count < R(2, 3); t++)
         {
-            var lc = new Vector2Int(c.x + R(-w / 2 + 10, w / 2 - 10), c.y + R(-h / 2 + 9, h / 2 - 9));
+            var lc = new Vector2Int(c.x + R(-w / 2 + 9, w / 2 - 9), c.y + R(-h / 2 + 8, h / 2 - 8));
+            if (Mathf.Abs(lc.x - c.x) < 13 && Mathf.Abs(lc.y - c.y) < 10) continue;   // chừa lõi giữa cho đỉnh núi
             if (lakes.Any(o => (o - lc).magnitude < 14)) continue;
             foreach (var cell in MakeShape(lc, R(5, 8), R(4, 6), Shape.Round)) s.Remove(cell);
             lakes.Add(lc);
@@ -288,11 +308,13 @@ public static class TinySwordsMapGenerator
         for (var variant = 0; variant < 6; variant++)
         {
             var path = CarvePath(pa, pb, variant % 2 == 0);
-            var wide = rng.NextDouble() < 0.4;
-            var cells = new HashSet<Vector2Int>(path);
-            if (wide)
-                for (var i = 1; i < path.Count; i++)
-                    cells.Add(path[i] + (path[i].y == path[i - 1].y ? Up : Right));
+            var thick = rng.NextDouble() < 0.3 ? 3 : 2;
+            var offset = thick == 3 ? -1 : 0;
+            var cells = new HashSet<Vector2Int>();
+            foreach (var pc in path)
+                for (var dx = 0; dx < thick; dx++)
+                for (var dy = 0; dy < thick; dy++)
+                    cells.Add(new Vector2Int(pc.x + dx + offset, pc.y + dy + offset));
 
             bool Own(Vector2Int p) => za.Cells.Contains(p) || zb.Cells.Contains(p) || cells.Contains(p);
             var ok = cells.All(c => In(c.x, c.y) && Edge(c) > 6 && (za.Cells.Contains(c) || zb.Cells.Contains(c) || !NearLand(c, clearance, Own)));
@@ -439,7 +461,7 @@ public static class TinySwordsMapGenerator
                 if (z.Main)
                 {
                     // đảo chính: đỉnh 4 tầng to, cộng thêm vài khối tầng 2 nhỏ quanh đó
-                    if (!PeakChain(p1, 15, 12, 8, 7) && !PeakChain(p1)) PeakChain(p1, 10, 8, 6, 5);
+                    if (!PeakChain(p1)) PeakChain(p1, 9, 8, 5, 4);
                     PlaceChildShrinking(p1, 2, 0.25f, 4, 3);
                     PlaceChildShrinking(p1, 2, 0.2f, 3, 2);
                 }
@@ -469,7 +491,9 @@ public static class TinySwordsMapGenerator
             foreach (var c in z.Cells)
             {
                 var n = Mathf.PerlinNoise(c.x * 0.09f + o, c.y * 0.09f + o);
-                var margin = (n < 0.45f ? 0 : n < 0.65f ? 2 : 3) + extra;
+                var baseMargin = n < 0.45f ? 0 : n < 0.65f ? 2 : 3;
+                if (z.Main && baseMargin == 0) baseMargin = 2;   // đảo chính: luôn có vòng đất thấp quanh bờ nối mọi dải nối với bậc thang
+                var margin = baseMargin == 0 && extra == 0 ? 0 : Mathf.Max(2, baseMargin + extra);
                 if (distSea[c.x, c.y] > margin && distBridge[c.x, c.y] >= 4) t.Add(c);
             }
             if (corridor)
@@ -491,6 +515,7 @@ public static class TinySwordsMapGenerator
                     if (z.Cells.Contains(c) && distBridge[c.x, c.y] >= 4) quantized.Add(c);
             }
             t = quantized;
+            EnforceWalkways(t, c => z.Cells.Contains(c) && distBridge[c.x, c.y] >= 4);
 
             foreach (var part in Components(t).Where(p => p.Count >= 12).OrderByDescending(p => p.Count))
             {
@@ -505,6 +530,47 @@ public static class TinySwordsMapGenerator
         }
         return result;
     }
+
+    // dải đất thấp giữa mép cỏ/vách và nước không được rộng đúng 1 ô
+    private static bool WaterNarrow(HashSet<Vector2Int> t, Vector2Int c)
+    {
+        bool L(Vector2Int x) => Get(land, x);
+        foreach (var d in new[] { Up, Left, Right })
+            if (!t.Contains(c + d) && L(c + d) && !L(c + d * 2)) return true;
+        // phía nam: ô ngay dưới là vách, đường đi bắt đầu từ ô thứ 2
+        return !t.Contains(c + Down) && L(c + Down) && L(c + Down * 2) && !L(c + Down * 3);
+    }
+
+    // khe hẹp giữa hai phần mặt cỏ (1 ô; phía nam 2 ô vì vách chiếm 1)
+    private static IEnumerable<Vector2Int> GapCells(HashSet<Vector2Int> t, Vector2Int c)
+    {
+        foreach (var d in new[] { Up, Left, Right, Down })
+            if (!t.Contains(c + d) && t.Contains(c + d * 2)) yield return c + d;
+        if (!t.Contains(c + Down) && !t.Contains(c + Down * 2) && t.Contains(c + Down * 3))
+        {
+            yield return c + Down;
+            yield return c + Down * 2;
+        }
+    }
+
+    // gỡ ô cỏ sát dải đất 1 ô (không lan dây chuyền), rồi lấp các khe hẹp bằng ô được phép
+    private static void EnforceWalkways(HashSet<Vector2Int> t, System.Func<Vector2Int, bool> allowed)
+    {
+        for (var iter = 0; iter < 6; iter++)
+        {
+            var bad = t.Where(c => WaterNarrow(t, c)).ToList();
+            if (bad.Count == 0) break;
+            foreach (var c in bad) t.Remove(c);
+        }
+        for (var iter = 0; iter < 4; iter++)
+        {
+            var fill = t.SelectMany(c => GapCells(t, c)).Where(allowed).Distinct().ToList();
+            if (fill.Count == 0) break;
+            foreach (var c in fill) t.Add(c);
+        }
+    }
+
+    private static bool WalkwaysOk(HashSet<Vector2Int> shape) => !shape.Any(c => WaterNarrow(shape, c));
 
     private static List<HashSet<Vector2Int>> Components(HashSet<Vector2Int> s)
     {
@@ -581,10 +647,10 @@ public static class TinySwordsMapGenerator
     // chuỗi đỉnh núi: tầng 2 và 3 đủ rộng để tầng 4 xếp vừa
     private static bool PeakChain(Plateau l1, int l2W = 12, int l2H = 10, int l3W = 7, int l3H = 6)
     {
-        var l2 = PlaceChildShrinking(l1, 2, 0.75f, l2W, l2H, Shape.Rect);
+        var l2 = TryPlaceTerrace(l1, 2) ?? PlaceChildShrinking(l1, 2, 0.75f, l2W, l2H, Shape.Rect);
         if (l2 == null) return false;
-        var l3 = PlaceChildShrinking(l2, 3, 0.7f, l3W, l3H, Shape.Rect) ?? PlaceChildShrinking(l2, 3, 0.5f, 3, 2);
-        return l3 != null && PlaceChildShrinking(l3, 4, 0.55f, 3, 2, Shape.Rect) != null;
+        var l3 = TryPlaceTerrace(l2, 3) ?? PlaceChildShrinking(l2, 3, 0.7f, l3W, l3H, Shape.Rect) ?? PlaceChildShrinking(l2, 3, 0.5f, 3, 2);
+        return l3 != null && (TryPlaceTerrace(l3, 4) ?? PlaceChildShrinking(l3, 4, 0.55f, 3, 2, Shape.Rect)) != null;
     }
 
     private static Plateau PlaceChildShrinking(Plateau parent, int level, float startFactor, int minW, int minH, Shape? style = null)
@@ -655,7 +721,7 @@ public static class TinySwordsMapGenerator
         foreach (var l1 in plateaus.Where(p => p.Level == 1).OrderByDescending(p => p.Top.Count).ToList())
         {
             if (Count(3) >= 6 && Count(4) >= 3) break;
-            var l2 = PlaceChildShrinking(l1, 2, 0.7f, 10, 9);
+            var l2 = TryPlaceTerrace(l1, 2) ?? PlaceChildShrinking(l1, 2, 0.7f, 10, 9);
             var l3 = l2 != null ? PlaceChildShrinking(l2, 3, 0.65f, 3, 2) : null;
             if (l3 != null && Count(4) < 3) PlaceChildShrinking(l3, 4, 0.55f, 3, 2);
         }
@@ -682,6 +748,7 @@ public static class TinySwordsMapGenerator
             if (shape.Count(c => land[c.x, c.y]) < shape.Count * 0.5f) return null;
         }
         if (foot.Any(c => NearReserved(1, c, 3))) return null;
+        if (!WalkwaysOk(shape)) return null;
 
         bool Strict(Vector2Int c) => In(c.x, c.y) && land[c.x, c.y] && comp[c.x, c.y] == compId && distSea[c.x, c.y] >= 1 && distBridge[c.x, c.y] >= 2;
         var stairs = PickStairs(1, shape, cl, Strict);
@@ -697,11 +764,11 @@ public static class TinySwordsMapGenerator
         return Commit(1, -1, shape, cl, stairs);
     }
 
-    private static Plateau TryPlaceChild(Plateau parent, int level, int w, int h, int attempts, Shape? style = null)
+    // nền cho tầng con: mặt cỏ tầng cha thu vào 2 ô (lối đi >= 2 ô), tránh xa cầu thang của tầng cha
+    private static bool[,] ChildSupport(Plateau parent, int margin = 2)
     {
-        // nền: mặt cỏ tầng cha thu vào 1 ô, tránh xa cầu thang của tầng cha
-        var support = Erode(parent.Mask, 1);
-        var zone = parent.Top.Count < 200 ? 1 : 3;
+        var support = Erode(parent.Mask, margin);
+        var zone = parent.Top.Count < 400 ? 1 : 3;
         foreach (var s in parent.Stairs)
             for (var dx = -zone; dx <= zone; dx++)
             for (var dy = -zone; dy <= zone; dy++)
@@ -709,10 +776,93 @@ public static class TinySwordsMapGenerator
                 var c = s.Inner + new Vector2Int(dx, dy);
                 if (In(c.x, c.y)) support[c.x, c.y] = false;
             }
+        return support;
+    }
 
+    private static Plateau TryCommitChild(Plateau parent, int level, HashSet<Vector2Int> shape, bool[,] support, bool[,] stairSupport)
+    {
+        bool Strict(Vector2Int c) => In(c.x, c.y) && support[c.x, c.y];
+        bool StairOk(Vector2Int c) => In(c.x, c.y) && stairSupport[c.x, c.y];
+        var foot = Footprint(shape, out var cl);
+        if (foot.Any(c => !Strict(c) || NearReserved(level, c, 2))) return null;
+
+        var stairs = PickStairs(level, shape, cl, StairOk);
+        if (stairs.Count == 0) return null;
+
+        var mustReach = parent.Stairs.Select(s => s.Inner)
+            .Concat(parent.Children.SelectMany(i => plateaus[i].Stairs).Select(s => s.Landing))
+            .Concat(stairs.Select(s => s.Landing)).ToList();
+        if (!KeepsConnected(parent.Mask, level - 1, foot, mustReach, 0.65f, stairs)) return null;
+
+        var child = Commit(level, parent.Id, shape, cl, stairs);
+        parent.Children.Add(child.Id);
+        return child;
+    }
+
+    // tầng con cắt từ mặt cỏ tầng cha: thu vào 2–7 ô tùy chỗ theo noise (lệch, không đồng tâm), gom khối 2x2
+    private static Plateau TryPlaceTerrace(Plateau parent, int level)
+    {
+        var support = ChildSupport(parent);
+        var stairSupport = ChildSupport(parent, 1);
+        var b = Bounds(parent.Top);
+        int x0 = b.xMin, y0 = b.yMin, w = b.width, h = b.height;
+        var dist = new int[w, h];
+        var q = new Queue<Vector2Int>();
+        foreach (var c in parent.Top)
+        {
+            var edge = new[] { Up, Down, Left, Right }.Any(d => !parent.Top.Contains(c + d));
+            dist[c.x - x0, c.y - y0] = edge ? 1 : int.MaxValue;
+            if (edge) q.Enqueue(c);
+        }
+        while (q.Count > 0)
+        {
+            var c = q.Dequeue();
+            foreach (var n in new[] { c + Up, c + Down, c + Left, c + Right })
+                if (parent.Top.Contains(n) && dist[n.x - x0, n.y - y0] > dist[c.x - x0, c.y - y0] + 1)
+                {
+                    dist[n.x - x0, n.y - y0] = dist[c.x - x0, c.y - y0] + 1;
+                    q.Enqueue(n);
+                }
+        }
+
+        // tầng cha càng lớn thì thu vào càng nhiều; tầng cha nhỏ chỉ thu vừa đủ lề
+        var range = parent.Top.Count < 250 ? 1.2f : parent.Top.Count < 900 ? 2f : 4.5f;
+        for (var attempt = 0; attempt < 6; attempt++)
+        {
+            float o = rng.Next(10000);
+            var t = new HashSet<Vector2Int>();
+            foreach (var c in parent.Top)
+            {
+                var m = 3 + (int)(Mathf.PerlinNoise(c.x * 0.12f + o, c.y * 0.12f + o) * range) + (attempt >= 4 ? 1 : 0);
+                // ô và ô vách ngay dưới phải nằm trong vùng cho phép (tránh vùng quanh bậc thang tầng cha)
+                // phía dưới cần chỗ cho vách + ô đáp bậc thang
+                var below = c + Down * 2;
+                var belowDist = parent.Top.Contains(below) ? dist[below.x - x0, below.y - y0] : 0;
+                if (dist[c.x - x0, c.y - y0] > m && belowDist >= 3 && support[c.x, c.y] && Get(support, c + Down)) t.Add(c);
+            }
+            var quantized = new HashSet<Vector2Int>();
+            foreach (var c in t)
+            {
+                var b0 = new Vector2Int(c.x & ~1, c.y & ~1);
+                var block = new[] { b0, b0 + Right, b0 + Up, b0 + Right + Up };
+                if (block.Count(t.Contains) >= 3)
+                    foreach (var bc in block)
+                        if (parent.Top.Contains(bc)) quantized.Add(bc);
+            }
+            var shape = LargestComponent(quantized);
+            if (shape.Count < 9) continue;
+            var child = TryCommitChild(parent, level, shape, support, stairSupport);
+            if (child != null) return child;
+        }
+        return null;
+    }
+
+    private static Plateau TryPlaceChild(Plateau parent, int level, int w, int h, int attempts, Shape? style = null)
+    {
+        var support = ChildSupport(parent);
+        var stairSupport = ChildSupport(parent, 1);
         var cells = parent.Top.Where(c => support[c.x, c.y]).ToList();
         if (cells.Count == 0) return null;
-        bool Strict(Vector2Int c) => In(c.x, c.y) && support[c.x, c.y];
 
         for (var t = 0; t < attempts; t++)
         {
@@ -720,20 +870,8 @@ public static class TinySwordsMapGenerator
             var shape = MakeShape(center, w + R(-2, 2), h + R(-1, 1), style ?? (level == MaxLevel ? Shape.Block : RandomShape()));
             if (shape.Count < 4) continue;
 
-            var foot = Footprint(shape, out var cl);
-            if (foot.Any(c => !Strict(c) || NearReserved(level, c, 2))) continue;
-
-            var stairs = PickStairs(level, shape, cl, Strict);
-            if (stairs.Count == 0) continue;
-
-            var mustReach = parent.Stairs.Select(s => s.Inner)
-                .Concat(parent.Children.SelectMany(i => plateaus[i].Stairs).Select(s => s.Landing))
-                .Concat(stairs.Select(s => s.Landing)).ToList();
-            if (!KeepsConnected(parent.Mask, level - 1, foot, mustReach, 0.65f, stairs)) continue;
-
-            var child = Commit(level, parent.Id, shape, cl, stairs);
-            parent.Children.Add(child.Id);
-            return child;
+            var child = TryCommitChild(parent, level, shape, support, stairSupport);
+            if (child != null) return child;
         }
         return null;
     }
