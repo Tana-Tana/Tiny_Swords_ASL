@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sổ Ký Hiệu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&amp;family=Pixelify+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{cursor:pointer}
+a.card{text-decoration:none;color:inherit}
+a.card:hover{outline:3px solid #F2C25B}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; font-family: 'Be Vietnam Pro', sans-serif; color: #2B1D12; background: #2E3A5A">
+
+<div style="position: absolute; left: 32px; top: 24px; right: 32px; bottom: 24px; background: #F4E7C9; border: 4px solid #3B2A1E; border-radius: 16px; box-shadow: 0 8px 0 #1A1410; display: flex; overflow: hidden">
+
+<div style="width: 250px; background: #6B4A2E; padding: 22px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; color: #F4E7C9">
+<div style="font-family: 'Pixelify Sans', monospace; font-size: 24px; font-weight: 700; color: #F2C25B; margin-bottom: 4px">SỔ KÝ HIỆU</div>
+<div style="font-size: 12px; margin-bottom: 10px">Những gì Pim đã học. Bấm một thẻ để mở trang luyện.</div>
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button onClick="{{t.pick}}" style="display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 8px; border: 2px solid {{t.border}}; background: {{t.bg}}; color: {{t.fg}}; font-family: inherit; font-size: 14px; font-weight: 600; text-align: left">
+<span>{{t.label}}</span><span style="font-size: 12px">{{t.count}}</span>
+</button>
+</sc-for>
+<div style="margin-top: auto; background: #4E3520; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px">
+<div style="font-weight: 800">Mốc thông thạo</div>
+<div style="display: flex; justify-content: space-between"><span>Đồng</span><b>11</b></div>
+<div style="display: flex; justify-content: space-between"><span>Bạc</span><b>6</b></div>
+<div style="display: flex; justify-content: space-between"><span>Vàng</span><b>3</b></div>
+<div style="display: flex; justify-content: space-between"><span>Kim cương</span><b>0</b></div>
+</div>
+</div>
+
+<div style="flex: 1; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+<div style="display: flex; gap: 10px; align-items: center">
+<label style="flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; background: #FFFFFF; border: 2px solid #3B2A1E; border-radius: 10px; padding: 0 12px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B4A2E" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Tìm ký hiệu</span>
+<input placeholder="Tìm theo ký hiệu hoặc nghĩa tiếng Việt…" style="flex: 1; border: 0; outline: none; font-family: inherit; font-size: 14px; background: transparent">
+</label>
+<button style="height: 44px; padding: 0 14px; background: #FFFFFF; border: 2px solid #3B2A1E; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600">Sắp xếp: {{sortLabel}} ▾</button>
+<button aria-label="Đóng" style="width: 44px; height: 44px; background: #FFFFFF; border: 2px solid #3B2A1E; border-radius: 10px; font-size: 16px">✕</button>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px">
+<div style="font-size: 20px; font-weight: 800">{{title}}</div>
+<div style="font-size: 12px; color: #5A4632; text-align: right">{{caption}}</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; overflow: hidden">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="18">
+<a class="card" href="Station.dc.html" style="height: 118px; background: {{c.bg}}; border: 2px {{c.borderStyle}} {{c.border}}; border-radius: 10px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; position: relative">
+<div style="font-family: 'Pixelify Sans', monospace; font-size: {{c.size}}; font-weight: 700; color: {{c.fg}}; line-height: 1.05">{{c.word}}</div>
+<div style="font-size: 11px; color: #5A4632; line-height: 1.3">{{c.mean}}</div>
+<div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: {{c.medalBg}}; color: {{c.medalFg}}">{{c.medal}}</span>
+<span style="font-size: 10px; color: #5A4632">{{c.acc}}</span>
+</div>
+<sc-if value="{{c.review}}" hint-placeholder-val="{{false}}">
+<span style="position: absolute; top: -7px; right: -7px; background: #B3261E; color: #FFFFFF; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px">{{c.why}}</span>
+</sc-if>
+</a>
+</sc-for>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'word' }; }
+  renderVals() {
+    const tab = this.state.tab;
+    const S = (word, mean, kind, medal, acc, why) => ({ word, mean, kind, medal, acc, review: !!why, why: why || '' });
+    const L = (where, kind) => ({ word: '?', mean: 'Chưa học · gặp ở ' + where, kind, medal: 'CHƯA HỌC', acc: '', locked: true, review: false, why: '' });
+    const all = [
+      S('HELLO', 'xin chào', 'word', 'VÀNG', '92%'),
+      S('THANK-YOU', 'cảm ơn', 'word', 'BẠC', '80%'),
+      S('OPEN', 'mở', 'word', 'VÀNG', '95%'),
+      S('YES', 'có, đồng ý', 'word', 'BẠC', '88%'),
+      S('NO', 'không', 'word', 'ĐỒNG', '74%'),
+      S('STUCK', 'bị kẹt, bí rồi', 'word', 'MỚI', '—'),
+      S('HUNGRY', 'đói', 'word', 'ĐỒNG', '60%', 'HAY SAI'),
+      S('HOT', 'nóng', 'word', 'BẠC', '71%'),
+      S('SHHH', 'suỵt', 'word', 'ĐỒNG', '66%', 'HAY SAI'),
+      S('MOTHER', 'mẹ', 'word', 'MỚI', '—'),
+      S('APPLE', 'quả táo', 'word', 'ĐỒNG', '80%', '8 NGÀY'),
+      S('MILK', 'sữa', 'word', 'MỚI', '—'),
+      S('BED', 'cái giường', 'word', 'MỚI', '—'),
+      L('trại quái Tây', 'word'),
+      S('A', 'chữ cái', 'letter', 'BẠC', '90%'),
+      S('B', 'chữ cái', 'letter', 'ĐỒNG', '78%'),
+      S('C', 'chữ cái', 'letter', 'BẠC', '93%'),
+      S('E', 'chữ cái', 'letter', 'ĐỒNG', '62%', 'HAY SAI'),
+      S('F', 'chữ cái', 'letter', 'ĐỒNG', '75%'),
+      S('H', 'chữ cái', 'letter', 'MỚI', '—'),
+      S('I', 'chữ cái', 'letter', 'BẠC', '89%'),
+      S('L', 'chữ cái', 'letter', 'VÀNG', '96%'),
+      S('N', 'chữ cái', 'letter', 'ĐỒNG', '64%', 'NHẦM M'),
+      S('O', 'chữ cái', 'letter', 'BẠC', '84%'),
+      S('P', 'chữ cái', 'letter', 'MỚI', '—'),
+      S('T', 'chữ cái', 'letter', 'ĐỒNG', '58%', 'NHẦM S'),
+      L('D1', 'letter'),
+      L('rương Tây', 'letter')
+    ];
+    const medalStyle = {
+      'VÀNG': ['#E8B23A', '#2B1D12'], 'BẠC': ['#C9CFD8', '#2B1D12'], 'ĐỒNG': ['#C98A5A', '#2B1D12'],
+      'MỚI': ['#23707A', '#FFFFFF'], 'CHƯA HỌC': ['transparent', '#6B4A2E']
+    };
+    const filtered = all.filter((s) => tab === 'review' ? s.review : s.kind === tab);
+    const cards = filtered.map((s) => ({
+      ...s,
+      bg: s.locked ? '#EADBB7' : '#FFFFFF',
+      border: s.locked ? '#8A6E4E' : (s.review ? '#B3261E' : '#3B2A1E'),
+      borderStyle: s.locked ? 'dashed' : 'solid',
+      fg: s.locked ? '#8A6E4E' : '#2B1D12',
+      size: s.word.length > 6 ? '17px' : (s.word.length > 1 ? '24px' : '40px'),
+      medalBg: medalStyle[s.medal][0], medalFg: medalStyle[s.medal][1]
+    }));
+    const defs = [
+      ['letter', 'Chữ cái', '12 / 26', 'Chữ cái', 'Ô “?”: chữ chưa học, dạy khi gặp lần đầu', 'A → Z'],
+      ['word', 'Từ', '13 / 100', 'Từ', 'Ô “?”: từ chưa học, dạy khi gặp lần đầu', 'Mới học gần nhất'],
+      ['review', 'Cần ôn', '6', 'Cần ôn', 'Tỉ lệ đúng < 70%, hay nhầm, hoặc ≥ 7 ngày chưa dùng. Quái và rương ưu tiên các ký hiệu này', 'Yếu nhất']
+    ];
+    const tabs = defs.map(([id, label, count]) => {
+      const sel = id === tab;
+      return { label, count, bg: sel ? '#F4E7C9' : 'transparent', fg: sel ? '#2B1D12' : '#F4E7C9', border: sel ? '#F2C25B' : 'transparent', pick: () => this.setState({ tab: id }) };
+    });
+    const d = defs.find((x) => x[0] === tab);
+    return { tabs, cards, title: d[3], caption: d[4], sortLabel: d[5] };
+  }
+}
+</script>
+</body>
+</html>

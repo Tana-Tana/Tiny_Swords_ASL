@@ -1,0 +1,11 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-10-06T07:05:00Z"},"title":"SignQuest UI Layouts","launch":{"view":"canvas"},"pages":[],"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1280,"h":720,"title":"01 · HUD khám phá"},
+"Combat.dc.html":{"x":1360,"y":0,"w":1280,"h":720,"title":"02 · Đánh quái / Mở rương","is_interactive":true},
+"Dialogue.dc.html":{"x":2720,"y":0,"w":1280,"h":720,"title":"03 · Hội thoại NPC (kèm lần đầu gặp)"},
+"NewSign.dc.html":{"x":0,"y":840,"w":1280,"h":720,"title":"04 · Học ký hiệu mới"},
+"Dictionary.dc.html":{"x":1360,"y":840,"w":1280,"h":720,"title":"05 · Sổ Ký Hiệu","is_interactive":true},
+"Station.dc.html":{"x":2720,"y":840,"w":1280,"h":720,"title":"06 · Trạm Luyện Tập = chi tiết 1 ký hiệu"},
+"NewLocation.dc.html":{"x":0,"y":1680,"w":1280,"h":720,"title":"07 · Khám phá địa điểm mới"},
+"Shrine.dc.html":{"x":1360,"y":1680,"w":1280,"h":720,"title":"08 · Đền Ghi Nhớ"},
+"DungeonWarning.dc.html":{"x":2720,"y":1680,"w":1280,"h":720,"title":"09 · Cảnh báo hầm ngục"}
+},"order":["Main.dc.html","Combat.dc.html","Dialogue.dc.html","NewSign.dc.html","Dictionary.dc.html","Station.dc.html","NewLocation.dc.html","Shrine.dc.html","DungeonWarning.dc.html"],"notes":{},"designSystems":[]}
