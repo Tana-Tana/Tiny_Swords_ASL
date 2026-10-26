@@ -1,5 +1,12 @@
 fileFormatVersion: 2
 guid: a182e0e943b8d43d28dd037a779558e8
+AssetOrigin:
+  serializedVersion: 1
+  productId: 352566
+  packageName: Tiny Swords
+  packageVersion: 1.0
+  assetPath: Assets/Tiny Swords/Units/Blue Units/Monk/Heal.png
+  uploadId: 844324
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -204,6 +211,32 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -211,12 +244,12 @@ TextureImporter:
       name: Heal_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 66
+        y: 57
+        width: 60
+        height: 70
+      alignment: 9
+      pivot: {x: 0.5, y: 0.55714285}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -233,12 +266,12 @@ TextureImporter:
       name: Heal_1
       rect:
         serializedVersion: 2
-        x: 192
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 252
+        y: 57
+        width: 74
+        height: 64
+      alignment: 9
+      pivot: {x: 0.4864865, y: 0.609375}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -255,12 +288,12 @@ TextureImporter:
       name: Heal_2
       rect:
         serializedVersion: 2
-        x: 384
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 428
+        y: 57
+        width: 103
+        height: 65
+      alignment: 9
+      pivot: {x: 0.5048544, y: 0.6}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -277,12 +310,12 @@ TextureImporter:
       name: Heal_3
       rect:
         serializedVersion: 2
-        x: 576
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 616
+        y: 57
+        width: 111
+        height: 66
+      alignment: 9
+      pivot: {x: 0.5045045, y: 0.59090906}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -299,12 +332,12 @@ TextureImporter:
       name: Heal_4
       rect:
         serializedVersion: 2
-        x: 768
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 804
+        y: 57
+        width: 119
+        height: 67
+      alignment: 9
+      pivot: {x: 0.5042017, y: 0.58208954}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -321,12 +354,12 @@ TextureImporter:
       name: Heal_5
       rect:
         serializedVersion: 2
-        x: 960
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 994
+        y: 57
+        width: 123
+        height: 69
+      alignment: 9
+      pivot: {x: 0.50406504, y: 0.5652174}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -343,12 +376,12 @@ TextureImporter:
       name: Heal_6
       rect:
         serializedVersion: 2
-        x: 1152
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1192
+        y: 57
+        width: 111
+        height: 73
+      alignment: 9
+      pivot: {x: 0.5045045, y: 0.53424656}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -365,12 +398,12 @@ TextureImporter:
       name: Heal_7
       rect:
         serializedVersion: 2
-        x: 1344
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1392
+        y: 57
+        width: 93
+        height: 73
+      alignment: 9
+      pivot: {x: 0.516129, y: 0.53424656}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -387,12 +420,12 @@ TextureImporter:
       name: Heal_8
       rect:
         serializedVersion: 2
-        x: 1536
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1583
+        y: 57
+        width: 96
+        height: 66
+      alignment: 9
+      pivot: {x: 0.5104167, y: 0.59090906}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -409,12 +442,12 @@ TextureImporter:
       name: Heal_9
       rect:
         serializedVersion: 2
-        x: 1728
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1775
+        y: 57
+        width: 96
+        height: 65
+      alignment: 9
+      pivot: {x: 0.5104167, y: 0.6}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -431,12 +464,12 @@ TextureImporter:
       name: Heal_10
       rect:
         serializedVersion: 2
-        x: 1920
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1986
+        y: 57
+        width: 60
+        height: 69
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5652174}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -481,10 +514,3 @@ TextureImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 352566
-  packageName: Tiny Swords
-  packageVersion: 1.0
-  assetPath: Assets/Tiny Swords/Units/Blue Units/Monk/Heal.png
-  uploadId: 844324

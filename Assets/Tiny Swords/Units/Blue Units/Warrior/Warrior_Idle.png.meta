@@ -157,12 +157,12 @@ TextureImporter:
       name: Warrior_Idle_0
       rect:
         serializedVersion: 2
-        x: 62
-        y: 55
-        width: 79
-        height: 89
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 61
+        y: 54
+        width: 81
+        height: 91
+      alignment: 9
+      pivot: {x: 0.43209878, y: 0.46153846}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -179,12 +179,12 @@ TextureImporter:
       name: Warrior_Idle_1
       rect:
         serializedVersion: 2
-        x: 254
-        y: 55
-        width: 79
-        height: 89
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 253
+        y: 54
+        width: 81
+        height: 91
+      alignment: 9
+      pivot: {x: 0.43209878, y: 0.46153846}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -201,12 +201,12 @@ TextureImporter:
       name: Warrior_Idle_2
       rect:
         serializedVersion: 2
-        x: 446
-        y: 55
-        width: 79
-        height: 88
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 445
+        y: 54
+        width: 81
+        height: 90
+      alignment: 9
+      pivot: {x: 0.43209878, y: 0.46666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -223,12 +223,12 @@ TextureImporter:
       name: Warrior_Idle_3
       rect:
         serializedVersion: 2
-        x: 636
-        y: 55
-        width: 81
-        height: 86
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 635
+        y: 54
+        width: 83
+        height: 88
+      alignment: 9
+      pivot: {x: 0.44578314, y: 0.47727272}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -245,12 +245,12 @@ TextureImporter:
       name: Warrior_Idle_4
       rect:
         serializedVersion: 2
-        x: 827
-        y: 55
-        width: 83
-        height: 85
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 826
+        y: 54
+        width: 85
+        height: 87
+      alignment: 9
+      pivot: {x: 0.44705883, y: 0.4827586}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -267,12 +267,12 @@ TextureImporter:
       name: Warrior_Idle_5
       rect:
         serializedVersion: 2
-        x: 1020
-        y: 55
-        width: 83
-        height: 85
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1019
+        y: 54
+        width: 85
+        height: 87
+      alignment: 9
+      pivot: {x: 0.43529412, y: 0.4827586}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -289,12 +289,12 @@ TextureImporter:
       name: Warrior_Idle_6
       rect:
         serializedVersion: 2
-        x: 1212
-        y: 55
-        width: 82
-        height: 87
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1211
+        y: 54
+        width: 84
+        height: 89
+      alignment: 9
+      pivot: {x: 0.44047618, y: 0.47191012}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -311,12 +311,12 @@ TextureImporter:
       name: Warrior_Idle_7
       rect:
         serializedVersion: 2
-        x: 1405
-        y: 55
-        width: 80
-        height: 88
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1404
+        y: 54
+        width: 82
+        height: 90
+      alignment: 9
+      pivot: {x: 0.4390244, y: 0.46666667}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []

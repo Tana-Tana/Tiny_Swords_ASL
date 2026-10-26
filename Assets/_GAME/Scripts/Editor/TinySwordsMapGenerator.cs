@@ -73,6 +73,11 @@ public static class TinySwordsMapGenerator
     [MenuItem("Tools/Tiny Swords/Generate Island Map")]
     public static void GenerateMenu()
     {
+        if (GameObject.Find(RootName) && !EditorUtility.DisplayDialog("Generate Island Map",
+                $"Sinh map mới sẽ XÓA \"{RootName}\" hiện tại, kể cả mọi chỉnh sửa tay và prop đã đặt.\nTiếp tục?",
+                "Sinh map mới", "Hủy"))
+            return;
+
         // thử tối đa 10 seed, lấy seed đầu tiên đạt đủ 4 tầng
         var seed = System.Environment.TickCount & 0x7fffffff;
         for (var i = 0; i < 10 && !Plan(seed); i++) seed = (seed * 1103515245 + 12345) & 0x7fffffff;
@@ -1320,6 +1325,7 @@ public static class TinySwordsMapGenerator
         cam.backgroundColor = Color.black;
         var rt = new RenderTexture(width, height, 24);
         cam.targetTexture = rt;
+        SortingGroup.UpdateAllSortingGroups();   // prop vừa đổi Sorting Layer cần cập nhật trước khi render
         cam.Render();
 
         RenderTexture.active = rt;
