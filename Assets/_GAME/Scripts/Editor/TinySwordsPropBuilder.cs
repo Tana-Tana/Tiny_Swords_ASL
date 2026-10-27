@@ -54,13 +54,13 @@ public static class TinySwordsPropBuilder
             {
                 Folder = "Bushes", Name = $"Bush_{i}", Texture = $"{Deco}/Bushes/Bush {i}.png",
                 Controller = $"{Deco}/Bushes/Bush {i} Animation/Bush {i}.controller",
-                Collider = ColliderKind.Box, ColliderSize = new Vector2(1.0f, 0.45f), ColliderOffset = new Vector2(0, 0.22f),
+                Collider = ColliderKind.None,   // cỏ / bụi: đi xuyên qua được
             });
             list.Add(new PropDef
             {
                 Folder = "Trees", Name = $"Tree_{i}", Texture = $"{Res}/Wood/Trees/Tree{i}.png",
                 Controller = $"{Res}/Wood/Trees/Tree {i} Animation/Tree {i}.controller", StartState = "Idle",
-                Collider = ColliderKind.Capsule, ColliderSize = new Vector2(0.9f, 0.45f), ColliderOffset = new Vector2(0, 0.22f),
+                Collider = ColliderKind.None,   // cây: đi xuyên qua được (chỉ đá, quặng vàng, nhà / lính... mới chặn)
                 FootInset = 0.1f,
             });
             list.Add(new PropDef

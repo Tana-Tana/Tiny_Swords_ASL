@@ -32,12 +32,14 @@ public class MapPropsWindow : EditorWindow
         Reload();
         SceneView.duringSceneGui += OnSceneGUI;
         EditorApplication.projectChanged += OnProjectChanged;   // thêm/xóa/sửa prefab -> tự cập nhật danh sách
+        EditorApplication.hierarchyChanged += Repaint;          // đặt / xoá / undo prop trên map -> cập nhật số lượng
     }
 
     private void OnDisable()
     {
         SceneView.duringSceneGui -= OnSceneGUI;
         EditorApplication.projectChanged -= OnProjectChanged;
+        EditorApplication.hierarchyChanged -= Repaint;
     }
 
     private void OnProjectChanged()
@@ -85,12 +87,12 @@ public class MapPropsWindow : EditorWindow
         scroll = EditorGUILayout.BeginScrollView(scroll);
         const float size = 72;
         var perRow = Mathf.Max(1, (int)((position.width - 20) / (size + 6)));
+        var counts = CountInstances();
         foreach (var (group, all) in groups.OrderBy(g => g.Key))
         {
             var list = Filtered(all);
             if (list.Count == 0) continue;
             EditorGUILayout.LabelField(group, EditorStyles.boldLabel);
-            var counts = CountInstances();
             for (var i = 0; i < list.Count; i += perRow)
             {
                 EditorGUILayout.BeginHorizontal();
@@ -228,30 +230,42 @@ public class MapPropsWindow : EditorWindow
     }
 
     // số bản sao của mỗi prefab trên map hiện hành
-    private static Dictionary<GameObject, int> CountInstances()
+    private Dictionary<GameObject, int> CountInstances()
     {
         var result = new Dictionary<GameObject, int>();
         var map = FindMap();
         if (!map) return result;
+        var known = new HashSet<GameObject>(groups.Values.SelectMany(l => l));
         foreach (var p in map.GetComponentsInChildren<MapProp>(true))
         {
-            var src = PrefabUtility.GetCorrespondingObjectFromSource(p.gameObject);
+            var src = SourcePrefab(p.gameObject, known);
             if (!src) continue;
             result[src] = result.TryGetValue(src, out var n) ? n + 1 : 1;
         }
         return result;
     }
 
+    // Map là prefab (TinySwordsMap.prefab) nên prop trong scene là prefab lồng nhau:
+    // nguồn gần nhất là object bên trong prefab map, phải lần ngược tiếp tới prefab prop có trong danh sách
+    // (không lấy nguồn gốc cuối cùng vì prop có thể là variant, vd. NPC variant thêm MapProp).
+    private static GameObject SourcePrefab(GameObject go, HashSet<GameObject> known)
+    {
+        for (var o = PrefabUtility.GetCorrespondingObjectFromSource(go); o; o = PrefabUtility.GetCorrespondingObjectFromSource(o))
+            if (known.Contains(o)) return o;
+        return null;
+    }
+
     // xoá mọi bản sao của prefab trên map hiện hành (một lần Ctrl+Z hoàn tác)
-    private static void DeleteAll(GameObject prefab)
+    private void DeleteAll(GameObject prefab)
     {
         var map = FindMap();
         if (!map) return;
+        var known = new HashSet<GameObject>(groups.Values.SelectMany(l => l));
         Undo.IncrementCurrentGroup();
         Undo.SetCurrentGroupName("Delete " + prefab.name);
         var group = Undo.GetCurrentGroup();
         foreach (var p in map.GetComponentsInChildren<MapProp>(true).ToList())
-            if (PrefabUtility.GetCorrespondingObjectFromSource(p.gameObject) == prefab)
+            if (SourcePrefab(p.gameObject, known) == prefab)
                 Undo.DestroyObjectImmediate(p.gameObject);
         Undo.CollapseUndoOperations(group);
         SceneView.RepaintAll();

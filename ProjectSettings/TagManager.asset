@@ -44,9 +44,6 @@ TagManager:
   - name: Level0
     uniqueID: 1878184753
     locked: 0
-  - name: Default
-    uniqueID: 0
-    locked: 0
   - name: Level1
     uniqueID: 1860372031
     locked: 0
@@ -58,6 +55,9 @@ TagManager:
     locked: 0
   - name: Level4
     uniqueID: 1572022807
+    locked: 0
+  - name: Default
+    uniqueID: 0
     locked: 0
   - name: Sky
     uniqueID: 3114093921

@@ -9070,6 +9070,7 @@ GameObject:
   - component: {fileID: 5627096548101823974}
   - component: {fileID: 7310000000000000001}
   - component: {fileID: 7310000000000000002}
+  - component: {fileID: 5347541278993569450}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -9362,7 +9363,7 @@ SortingGroup:
   m_Enabled: 1
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 200
+  m_SortingOrder: 0
   m_SortAtRoot: 0
   m_Sort3DAs2D: 0
 --- !u!70 &5627096548101823974
@@ -9375,7 +9376,7 @@ CapsuleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 2d94d2f955710934c99c6a349fd8b5dc, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -9399,9 +9400,9 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1}
-  m_Size: {x: 2, y: 2.5}
-  m_Direction: 0
+  m_Offset: {x: 0, y: 0.20000002}
+  m_Size: {x: 0.8000001, y: 0.40000004}
+  m_Direction: 1
 --- !u!50 &7310000000000000001
 Rigidbody2D:
   serializedVersion: 5
@@ -9427,7 +9428,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 1
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 4
 --- !u!114 &7310000000000000002
 MonoBehaviour:
@@ -9451,8 +9452,30 @@ MonoBehaviour:
   deceleration: 30
   stopGraceTime: 0.08
   turnDelay: 0.08
+  cornerAssist: 0.4
   readyDuration: 0.3
   attackTimeout: 2
+--- !u!114 &5347541278993569450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4750675165155322543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1de3ba6409c133a448e411be4c6d5f10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerElevation
+  stairHopHeight: 0.22
+  stairHopDuration: 0.26
+  ledgeHoldTime: 0.05
+  ledgeJumpHeight: 0.45
+  ledgeJumpDuration: 0.3
+  climbJumpHeight: 0.4
+  climbJumpDuration: 0.3
+  landingDust: {fileID: 9100000, guid: 421be1d3663de40b78469de2c863cc11, type: 2}
+  dustScale: 0.6
 --- !u!1 &4906028322517982585
 GameObject:
   m_ObjectHideFlags: 0

@@ -16,7 +16,7 @@ public static class TinySwordsMapGenerator
     private const int N = 190;
     private const int MaxLevel = 4;
     private const string RootName = "TinySwordsMap";
-    private const string TileDir = "Assets/Tiny Swords/Terrain/Tileset/Tilemap Settings";
+    internal const string TileDir = "Assets/Tiny Swords/Terrain/Tileset/Tilemap Settings";
     private const string WaterSprite = "Assets/Tiny Swords/Terrain/Tileset/Water Background color.png";
     private const string SeedPref = "TinySwordsMapGenerator.Seed";
 
@@ -32,13 +32,14 @@ public static class TinySwordsMapGenerator
     };
 
     // mask N=1 E=2 S=4 W=8 -> số mảnh 1..16 (theo Unity Tile Guide)
-    private static readonly int[] MaskToPiece = { 16, 15, 10, 7, 13, 14, 1, 4, 12, 9, 11, 8, 3, 6, 2, 5 };
+    internal static readonly int[] MaskToPiece = { 16, 15, 10, 7, 13, 14, 1, 4, 12, 9, 11, 8, 3, 6, 2, 5 };
     // số mảnh -> chỉ số sprite trong sheet 576x384
     private static readonly int[] FlatIndex = { -1, 0, 1, 2, 8, 9, 10, 16, 17, 18, 24, 25, 26, 3, 11, 19, 27 };
-    private static readonly int[] ElevIndex = { -1, 4, 5, 6, 12, 13, 14, 20, 21, 22, 28, 29, 30, 7, 15, 23, 31, 34, 35, 36, 37, 40, 41, 42, 43 };
-    private const int StairWestTop = 32, StairWestBottom = 38, StairEastTop = 33, StairEastBottom = 39;
+    internal static readonly int[] ElevIndex = { -1, 4, 5, 6, 12, 13, 14, 20, 21, 22, 28, 29, 30, 7, 15, 23, 31, 34, 35, 36, 37, 40, 41, 42, 43 };
+    internal const int StairWestTop = 32, StairWestBottom = 38, StairEastTop = 33, StairEastBottom = 39;
 
-    private static readonly string[] SortingOrder = { "Background", "Level0", "Default", "Level1", "Level2", "Level3", "Level4", "Sky" };
+    // "Default" (nhân vật + prop, sắp theo Y) nằm trên mọi tầng địa hình
+    private static readonly string[] SortingOrder = { "Background", "Level0", "Level1", "Level2", "Level3", "Level4", "Default", "Sky" };
 
     private static readonly Vector2Int Up = Vector2Int.up, Down = Vector2Int.down, Left = Vector2Int.left, Right = Vector2Int.right;
 
@@ -893,7 +894,8 @@ public static class TinySwordsMapGenerator
                 var s1 = t + away;
                 if (shape.Contains(s1) || shape.Contains(s1 + Up)) continue;
                 var s2 = s1 + Down;
-                var check = new[] { s1, s2, s1 + away, s2 + away, s2 + Down, s2 + Down + away };
+                // s1 + Up: phía trên đỉnh dốc phải là đất trống, không thì dốc đâm thẳng vào vách
+                var check = new[] { s1, s2, s1 + away, s2 + away, s2 + Down, s2 + Down + away, s1 + Up };
                 if (check.All(c => strict(c) && !shape.Contains(c) && !cl.Contains(c) && !NearReserved(level, c, 1)))
                     candidates.Add(new Stair { Top = s1, Bottom = s2, Inner = t, West = west });
             }
@@ -1184,8 +1186,7 @@ public static class TinySwordsMapGenerator
         }
 
         var manager = root.AddComponent<ElevationManager>();
-        var layers = Enumerable.Range(0, maxLevel + 1).Select(k => k == 0 ? "Default" : $"Level{k}").ToArray();
-        manager.Configure(levels, layers);
+        manager.Configure(levels);
 
         var triggers = new GameObject("ElevationTriggers");
         triggers.transform.SetParent(root.transform, false);
@@ -1197,9 +1198,12 @@ public static class TinySwordsMapGenerator
             go.transform.position = World(s.Top);
             var box = go.AddComponent<BoxCollider2D>();
             box.isTrigger = true;
-            box.size = new Vector2(0.9f, 0.9f);
+            box.size = ElevationTrigger.StairSize;
+            box.offset = ElevationTrigger.StairOffset;
             go.AddComponent<ElevationTrigger>().Configure(p.Level, s.West ? 1 : -1, manager);
         }
+
+        TinySwordsMapFixer.BuildStairShapes(root);   // collider bám theo hình dốc (không đứng trên đá vách)
 
         var playerNote = PreparePlayer();
         EditorSceneManager.MarkSceneDirty(scene);
@@ -1283,7 +1287,7 @@ public static class TinySwordsMapGenerator
 
     private static Vector3 World(Vector2Int c) => new(c.x - N / 2 + 0.5f, c.y - N / 2 + 0.5f, 0);
 
-    private static void EnsureSortingLayers()
+    internal static void EnsureSortingLayers()
     {
         var so = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
         var prop = so.FindProperty("m_SortingLayers");
