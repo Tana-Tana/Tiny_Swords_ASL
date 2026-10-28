@@ -1,13 +1,12 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Video;
 
 namespace SignQuest.UI.TestScenes
 {
     /// <summary>
     /// UITest_LearnSign: the goblin's sign HUNGRY is not in the book, so F opens the lesson first
     /// (<see cref="LearnSignGate"/>); 3 right attempts add it to the book and the fight starts with HUNGRY.
-    /// Keys stand in for the recognizer. No webcam or model server needed; the sample video is a generated test clip.
+    /// Keys stand in for the recognizer. No webcam or model server needed; the sample video comes from the <see cref="SignVideoLibrary"/>.
     /// </summary>
     public sealed class UITestLearnSignController : MonoBehaviour
     {
@@ -18,28 +17,30 @@ namespace SignQuest.UI.TestScenes
         [SerializeField] private Transform target;
         [SerializeField] private EncounterScreen encounter;
         [SerializeField] private LearnSignScreen learn;
-        [SerializeField] private VideoClip videoFront;
-        [SerializeField] private VideoClip videoAngle;
+        [SerializeField] private SignVideoLibrary library;
         [SerializeField] private GameObject help;
 
         private InMemorySignBook _book;
         private LearnSignGate _gate;
 
         /// <summary>HUNGRY as drawn in NewSign.dc.html.</summary>
-        public SignLessonInfo HungryLesson() => new SignLessonInfo
+        public SignLessonInfo HungryLesson()
         {
-            Kind = SignKind.Word,
-            Glyph = "HUNGRY",
-            Meaning = "“đói”",
-            Handshape = "Chữ C, lòng tay hướng vào người",
-            Location = "Ngực trên",
-            Movement = "Vuốt thẳng xuống một lần",
-            ConfusableGlyph = "STUCK",
-            ConfusableNote = "chữ V chạm cổ, không vuốt xuống ngực.",
-            FirstReward = "+5 coin · +15 EXP",
-            Video = videoFront,
-            VideoAngle = videoAngle,
-        };
+            var lesson = new SignLessonInfo
+            {
+                Kind = SignKind.Word,
+                Glyph = "HUNGRY",
+                Meaning = "“đói”",
+                Handshape = "Chữ C, lòng tay hướng vào người",
+                Location = "Ngực trên",
+                Movement = "Vuốt thẳng xuống một lần",
+                ConfusableGlyph = "STUCK",
+                ConfusableNote = "chữ V chạm cổ, không vuốt xuống ngực.",
+                FirstReward = "+5 coin · +15 EXP",
+            };
+            library.Fill(lesson);
+            return lesson;
+        }
 
         private void Start()
         {

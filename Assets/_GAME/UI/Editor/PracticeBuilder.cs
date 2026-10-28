@@ -6,7 +6,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
-using UnityEngine.Video;
 using static SignQuest.UI.Editor.UIBuilder;
 
 namespace SignQuest.UI.Editor
@@ -20,8 +19,6 @@ namespace SignQuest.UI.Editor
     {
         public const string PopupPath = UIAssetSetup.Root + "/Prefabs/Popup_Practice.prefab";
         private const string ScenePath = UIAssetSetup.Root + "/Scenes/UITest_Practice.unity";
-        private const string TestVideoFront = UIAssetSetup.Root + "/TestScenes/Videos/TestSign_HUNGRY.webm";
-        private const string TestVideoAngle = UIAssetSetup.Root + "/TestScenes/Videos/TestSign_HUNGRY_45.webm";
 
         // Mockup px per source px.
         private const float PanelScale = 0.375f;
@@ -192,14 +189,12 @@ namespace SignQuest.UI.Editor
             var confused = Text(info.transform, "Confused", "Hay nhầm thành S (2 lần)", 11f, ThemeFont.Body, 800,
                 ThemeToken.HpRed);
 
-            // Shared video view, re-shaped for this column: 236 high, the four buttons in one row.
+            // Shared video view, re-shaped for this column: 236 high, the two speed buttons stretched over the row.
             var video = UIBuilder.Instantiate(videoPrefab, column.transform);
             Size(video.transform.Find("VideoBox").gameObject, -1f, 236f);
             var grid = video.transform.Find("Buttons").GetComponent<GridLayoutGroup>();
-            grid.constraintCount = 4;
-            grid.cellSize = Px(70f, 40f);
+            grid.cellSize = Px(120f, 40f);
             grid.gameObject.AddComponent<FlexibleGridColumns>();
-            video.transform.Find("Buttons/Angle/Label").GetComponent<TMP_Text>().text = "45°";
 
             var hint = UIBuilder.Instantiate(hintPrefab, column.transform);
             SetBool(hint.GetComponent<HintPanel>(), "offerVideo", false);
@@ -467,8 +462,7 @@ namespace SignQuest.UI.Editor
             Assign(controller, "hud", hud.GetComponent<HudExploreScreen>());
             Assign(controller, "book", book.GetComponent<SignBookScreen>());
             Assign(controller, "practice", practice.GetComponent<PracticeScreen>());
-            Assign(controller, "videoFront", AssetDatabase.LoadAssetAtPath<VideoClip>(TestVideoFront));
-            Assign(controller, "videoAngle", AssetDatabase.LoadAssetAtPath<VideoClip>(TestVideoAngle));
+            Assign(controller, "library", SignVideoLibraryBuilder.Build());
             // Over the popup layer: practice covers the whole screen.
             Assign(controller, "help", BuildHelp(toastCanvas));
 

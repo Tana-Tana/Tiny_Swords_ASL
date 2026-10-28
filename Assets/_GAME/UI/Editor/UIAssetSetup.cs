@@ -20,6 +20,9 @@ namespace SignQuest.UI.Editor
         public const float RoundRectRadius = 32f;
         /// <summary>White ring (64 px, 7 px thick): empty attempt slots.</summary>
         public const string RingPath = Root + "/Sprites/UI_Ring_64.png";
+        /// <summary>White corner brackets (64 px): expand / shrink the sample video.</summary>
+        public const string ExpandPath = Root + "/Sprites/UI_Expand_64.png";
+        public const string CollapsePath = Root + "/Sprites/UI_Collapse_64.png";
         public const string ThemePath = Root + "/Resources/" + UITheme.ResourcePath + ".asset";
 
         // Temporary fonts until Be Vietnam Pro / Pixelify Sans are added (UI_LAYOUT_SPEC §1.2):
@@ -39,6 +42,8 @@ namespace SignQuest.UI.Editor
         {
             ConfigureRoundRectSprite();
             ConfigureSprite(RingPath, Vector4.zero);
+            ConfigureSprite(ExpandPath, Vector4.zero);
+            ConfigureSprite(CollapsePath, Vector4.zero);
             // Sizes keep each font in a single atlas (a 1024 atlas is ~2 MB of text in the repo); SDF stays sharp
             // up to the largest mockup text (72 px). The padding (SDF spread) is ~20 % of the sampling size so
             // outlines stay visible on 10–13 px text.
@@ -57,12 +62,16 @@ namespace SignQuest.UI.Editor
 
         public static Sprite RoundRectSprite => AssetDatabase.LoadAssetAtPath<Sprite>(RoundRectPath);
         public static Sprite RingSprite => AssetDatabase.LoadAssetAtPath<Sprite>(RingPath);
+        public static Sprite ExpandSprite => AssetDatabase.LoadAssetAtPath<Sprite>(ExpandPath);
+        public static Sprite CollapseSprite => AssetDatabase.LoadAssetAtPath<Sprite>(CollapsePath);
 
         private static void ConfigureSprite(string path, Vector4 border)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             if (importer == null) return;
-            if (importer.textureType == TextureImporterType.Sprite && importer.spriteBorder == border) return;
+            // New PNGs may be auto-sliced (Multiple): then only the first slice would be used.
+            if (importer.textureType == TextureImporterType.Sprite && importer.spriteImportMode == SpriteImportMode.Single &&
+                importer.spriteBorder == border) return;
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spriteBorder = border;

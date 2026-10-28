@@ -86,7 +86,7 @@ Không có asset phù hợp thì dùng `Image` màu phẳng theo token, nhưng g
 | `SignChoiceCard` | Lựa chọn trả lời trong hội thoại (glyph + nghĩa + "phím N") | Viền teal = đang được nhận diện / gợi ý |
 | `SignScoreMeter` | Điểm lớn + 3 thanh c / s / v | Bind `SignScoreResult { score, c, s, v, tier }` |
 | `HintPanel` | Ô gợi ý nét đứt, đổi theo mức 0–3 (GDD 10.1) | Mức 2 trở lên kèm nút mở `SignVideoView` |
-| `SignVideoView` | Video mẫu + nút 0,5× / 1× / Mirror / Góc 45° | `VideoPlayer` → `RenderTexture` → `RawImage`; mirror bằng `uvRect = (1,0,-1,1)`; `playbackSpeed`; clip qua Addressables theo `SignDefinition.video` |
+| `SignVideoView` | Video mẫu (không lật, luôn thu nhỏ vừa khung) + nút 0,5× / 1× (mặc định 1×) + nút phóng to / thu nhỏ kiểu YouTube (F, Esc) | `VideoPlayer` → `RenderTexture` → `RawImage`; `playbackSpeed`; clip từ `SignVideoLibrary` (`Assets/_GAME/Signs`), mỗi clip mở đầu bằng khung tiêu đề 1,6 s. Đã bỏ Mirror và Góc 45° (2026-10-28) |
 | `AttemptDots` | 3 chấm "ký đúng 3 lần" / 10 ô lịch sử | Màu theo `result`: ok / wrong / uncertain |
 | `KeyPrompt` | Nhắc "F · Đánh", "E · Nói chuyện" nổi trên đầu đối tượng | World-to-screen theo target, ẩn khi popup mở |
 | `Toast` | "Đã thêm vào Sổ HUNGRY" | Hàng đợi, tự ẩn sau 2,5 s (unscaled) |
@@ -100,6 +100,13 @@ Python (MediaPipe + model) đang giữ webcam. Trên Windows, webcam thường c
 - **Cách B:** Unity giữ camera (`WebCamTexture`), gửi frame sang Python. Dùng khi bản ship chạy model on-device (ONNX / Inference Engine).
 
 Dù chọn cách nào, có đúng **một** `CameraFeedService` giữ texture. Mọi `CameraFeedView` chỉ tham chiếu texture đó, đổi kích thước và vị trí theo từng màn. Không có màn nào tự mở camera.
+
+**Đã chọn trong project này (2026-10-28): cách B.** Unity giữ webcam bên trong `AslRecognizer` và gửi JPEG qua WebSocket. Trong game dùng prefab chạy ngầm `SignInput` (`Assets/_GAME/UI/Prefabs/SignInput.prefab`, `DontDestroyOnLoad`), gồm `AslRecognizer`, `CameraFeedService` (Recognizer) và `SignInputService`.
+
+- Recognizer chỉ chạy khi có popup cần ký ở đỉnh stack, hoặc khi camera HUD (phím C) đang hiện (nhận diện tự do, chỉ từ).
+- Ngoài hai lúc đó thì **tạm dừng**: tắt webcam, ngừng gửi frame; server và kết nối vẫn giữ.
+- Ô camera hiện trạng thái bằng tiếng Việt (đang khởi động, camera tắt, lỗi webcam / server) và nút "Thử lại (R)".
+- Scene `UITest_*` dùng `CameraFeedMode.Fake`; `UITest_LiveSign` dùng webcam thật.
 
 ---
 
@@ -223,6 +230,13 @@ SignInput.expect(target, ctx) ──► onMatch / onMiss / onUncertain (SignAtte
 - Sự kiện nhận diện có thể tới từ thread nhận UDP: đẩy vào `ConcurrentQueue`, chỉ cập nhật UI trên main thread.
 - `SignDefinition` (GDD 10.5) cấp: glyph, nghĩa, handshape, tip, confusable, video, `taughtAt`.
 - Bàn phím fallback: phím 1–3 chọn lựa chọn, và một phím debug "ký đúng" để test UI khi không có camera.
+- **Hiện thực (2026-10-28):** `SignInput.expect` ở sơ đồ trên chính là `ISignInput.Expect(owner, kind, targets)` (`Assets/_GAME/UI/Runtime/SignInput/`):
+  - Popup nối vào qua `PopupSignLink.ForScreen`; link chỉ nhận lần ký khi popup ở đỉnh stack.
+  - Lần ký là `SignAttempt` (Ok / Wrong / Uncertain + `SignScoreResult`), do `LetterAttemptTracker` (giữ tay 0,4 s) và `WordAttemptTracker` (một segment) tạo ra.
+  - Điểm: đúng = 60 + 40·q, sai < 60 (`SignScorer`).
+  - Hàm áp vào model của từng popup: `SignInputApply`.
+  - Mọi ngưỡng nằm trong `SignInputTuning`.
+  - Kế hoạch: `Docs/superpowers/plans/2026-10-28-recognizer-popups.md`.
 
 ---
 

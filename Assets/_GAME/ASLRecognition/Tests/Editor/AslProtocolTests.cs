@@ -138,6 +138,8 @@ namespace AslRecognition.Tests
 
         [TestCase("Importing libraries (Python 3.11.4 at C:\\Python311\\python.exe)...", ServerStartupStage.ImportingLibraries)]
         [TestCase("Loading models... (imports took 7.7s)", ServerStartupStage.LoadingModels)]
+        [TestCase("Warming up detectors...", ServerStartupStage.WarmingUp)]
+        [TestCase("Detectors ready (warm-up took 1.2s)", ServerStartupStage.None)]
         [TestCase("ASL_SERVER_READY port=50493", ServerStartupStage.Ready)]
         [TestCase("Parent process 1 exited, shutting down.", ServerStartupStage.None)]
         [TestCase("", ServerStartupStage.None)]

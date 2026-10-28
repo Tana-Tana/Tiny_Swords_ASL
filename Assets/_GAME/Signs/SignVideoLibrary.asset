@@ -1,0 +1,399 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef8b32fd3e56d00428ff05b08e67ddac, type: 3}
+  m_Name: SignVideoLibrary
+  m_EditorClassIdentifier: SignQuest.UI::SignQuest.UI.SignVideoLibrary
+  entries:
+  - Glyph: A
+    Kind: 0
+    Clip: {fileID: 32900000, guid: efb7948945a396b4a98947ad8a0bb6b7, type: 3}
+  - Glyph: B
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 7e36a19da166a564c85b0f6eb86376b6, type: 3}
+  - Glyph: C
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 738fc4cf7c36e424491a628b1bd276ad, type: 3}
+  - Glyph: D
+    Kind: 0
+    Clip: {fileID: 32900000, guid: a7876fe72c271264e83e9999168d25fe, type: 3}
+  - Glyph: E
+    Kind: 0
+    Clip: {fileID: 32900000, guid: b9a074a801511ba4fbd27f0bd07f8d3f, type: 3}
+  - Glyph: F
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 743b1560f824c2b46adc6ff6072ffff4, type: 3}
+  - Glyph: G
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 575d59b323d2e3e4fad0301164f09bc7, type: 3}
+  - Glyph: H
+    Kind: 0
+    Clip: {fileID: 32900000, guid: ecfe3f78573414049998f45290be5fc0, type: 3}
+  - Glyph: I
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 248b58a645e733c43955faa403253896, type: 3}
+  - Glyph: J
+    Kind: 0
+    Clip: {fileID: 32900000, guid: c14cb230a7f84e847af87459956d0c51, type: 3}
+  - Glyph: K
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 3ebcba854cb742c49b762049384e3f31, type: 3}
+  - Glyph: L
+    Kind: 0
+    Clip: {fileID: 32900000, guid: ca8a3516076e0144c86c05bd5f1c1e46, type: 3}
+  - Glyph: M
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 4be0e3cfeaefa1f4fb1e6cb48f794a5c, type: 3}
+  - Glyph: N
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 589083ceed758f44296be85ffc54d322, type: 3}
+  - Glyph: Nothing
+    Kind: 0
+    Clip: {fileID: 32900000, guid: ae94fbf1239f5c54a91a3cf9af3d87cb, type: 3}
+  - Glyph: O
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 93f0c40dc7f2eea46ac91424286b32f6, type: 3}
+  - Glyph: P
+    Kind: 0
+    Clip: {fileID: 32900000, guid: e152597986ecea84fa123f7fb5b47da8, type: 3}
+  - Glyph: Q
+    Kind: 0
+    Clip: {fileID: 32900000, guid: c3e26ebf439f4ee41b7aec1669db6abc, type: 3}
+  - Glyph: R
+    Kind: 0
+    Clip: {fileID: 32900000, guid: d561a5485ee31e348b077e7189f348f5, type: 3}
+  - Glyph: S
+    Kind: 0
+    Clip: {fileID: 32900000, guid: a49920e998daac4408d23bd64adf90e0, type: 3}
+  - Glyph: Space
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 41b624a6f1e8a644fa237bf2ca2fd3a9, type: 3}
+  - Glyph: T
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 814665e2b1f50f84cb0f3631604a26ef, type: 3}
+  - Glyph: U
+    Kind: 0
+    Clip: {fileID: 32900000, guid: ac9c7ccf53250a74794fe69db56e2346, type: 3}
+  - Glyph: V
+    Kind: 0
+    Clip: {fileID: 32900000, guid: eb89de69e09fa4d4fb92d56e1a378a6d, type: 3}
+  - Glyph: W
+    Kind: 0
+    Clip: {fileID: 32900000, guid: a4bca2bb43b27214da37bfdfb2fb54f1, type: 3}
+  - Glyph: X
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 5b4ad77131aa82c40bb95e4d8ef0af0e, type: 3}
+  - Glyph: Y
+    Kind: 0
+    Clip: {fileID: 32900000, guid: ee32c3d0ed3ebcf42b7b6c169c57c575, type: 3}
+  - Glyph: Z
+    Kind: 0
+    Clip: {fileID: 32900000, guid: 5b278d51f0b8e2c4e9f2805921cb749f, type: 3}
+  - Glyph: AIRPLANE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 8bdf421761c59f74ab174a0413137193, type: 3}
+  - Glyph: ALLIGATOR
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 855676afd3dc0f546bbac8b8c5858b36, type: 3}
+  - Glyph: ANOTHER
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 5cae2feeef037f7468c4e3cc372731d0, type: 3}
+  - Glyph: APPLE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 3661cb1be8557574c9ca68e891e8f3e7, type: 3}
+  - Glyph: BALLOON
+    Kind: 1
+    Clip: {fileID: 32900000, guid: bc4caf21caca9cb469a7f1a04a5396e1, type: 3}
+  - Glyph: BATH
+    Kind: 1
+    Clip: {fileID: 32900000, guid: d4d09ab52dc50b64e867c6b1372f83c6, type: 3}
+  - Glyph: BED
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 3dff80589a34c7c4cb7002d071c798fe, type: 3}
+  - Glyph: BIRD
+    Kind: 1
+    Clip: {fileID: 32900000, guid: bc7fa174571539041a663386d3a24ce9, type: 3}
+  - Glyph: BLOW
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 51720b510cc71e740a1bafeb3edd4d75, type: 3}
+  - Glyph: BOAT
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 8f9cf8f1ec9db8642958b4cb5fb7436d, type: 3}
+  - Glyph: BROTHER
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 0c5da2e8de0b64c469a1ce90bbd050f3, type: 3}
+  - Glyph: CALL
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 215781daf459e544fa807b3a0b3642e0, type: 3}
+  - Glyph: CAR
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 5506f4585a23c2e42b434e780494f03c, type: 3}
+  - Glyph: CAT
+    Kind: 1
+    Clip: {fileID: 32900000, guid: ca6d58cd3b09214498e70464bc88b4b0, type: 3}
+  - Glyph: CHAIR
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 4954de174d596fe47957ec00f0c6c7d2, type: 3}
+  - Glyph: CHILD
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 613c8021225ced34da2629fb78cbe9ce, type: 3}
+  - Glyph: CHOCOLATE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: a98424998c38e71498fd1e41d4bdf96c, type: 3}
+  - Glyph: CLEAN
+    Kind: 1
+    Clip: {fileID: 32900000, guid: ebbf4afaf8a02bf4e89582cf69b4b569, type: 3}
+  - Glyph: CLOUD
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 37c91a7ca94ab71418b2356f8acfe1b0, type: 3}
+  - Glyph: DOG
+    Kind: 1
+    Clip: {fileID: 32900000, guid: b92852e217af3d8408e98f15db249a07, type: 3}
+  - Glyph: DRINK
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 5eefc02359589d446b512ffc9d27a855, type: 3}
+  - Glyph: ELEPHANT
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 94392f11f7458dd40a8e0c9448fca941, type: 3}
+  - Glyph: EMPTY
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 49659a35c6a779d429bb232646c6c611, type: 3}
+  - Glyph: FAST
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 6d2f72e4130a4a949b42a14bb7fa04f9, type: 3}
+  - Glyph: FATHER
+    Kind: 1
+    Clip: {fileID: 32900000, guid: c1243258c4563f848bce3a266376977b, type: 3}
+  - Glyph: FIND
+    Kind: 1
+    Clip: {fileID: 32900000, guid: ac90943406fac114a893c4f175358064, type: 3}
+  - Glyph: FINE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 4cc9c2336f603b44b8d288be5919a9e1, type: 3}
+  - Glyph: FINISH
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 8b387662139849948b4ba3d3aff92e2f, type: 3}
+  - Glyph: FIRST
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 7a6de5a4972f5da41b187ad5743522d5, type: 3}
+  - Glyph: FISH
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 5429b839fc1e1624da3750a8dfa864ea, type: 3}
+  - Glyph: FLAG
+    Kind: 1
+    Clip: {fileID: 32900000, guid: b5ed40c381537fc49892a4901f825e70, type: 3}
+  - Glyph: FLOWER
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 831701e86d12cc041b38aa9f9391c4a2, type: 3}
+  - Glyph: FRENCH-FRIES
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 274cf9ce69bd22e429c4378295140ac7, type: 3}
+  - Glyph: GIRAFFE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 720226b98c4326a4b8d7663f810ba752, type: 3}
+  - Glyph: GIVE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 361f84ddbb75e7141ba845845fc1ecca, type: 3}
+  - Glyph: GO
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 523a71e6e33121446ad4763ed162fbbd, type: 3}
+  - Glyph: GOODBYE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: e6fbb7b313c9e8340b91f6c8d8eb7448, type: 3}
+  - Glyph: HAT
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 190d458939a703744a1269e72591ebc1, type: 3}
+  - Glyph: HELICOPTER
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 2bb275d0c69454f47a987332af747d36, type: 3}
+  - Glyph: HELLO
+    Kind: 1
+    Clip: {fileID: 32900000, guid: ee684218b01790c4f9a6ac0483b61db9, type: 3}
+  - Glyph: HIDE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: add96fc5fdca18a41ad68f5e14f665dc, type: 3}
+  - Glyph: HIGH
+    Kind: 1
+    Clip: {fileID: 32900000, guid: fc55d983cb3556e4395386989774fa2b, type: 3}
+  - Glyph: HOME
+    Kind: 1
+    Clip: {fileID: 32900000, guid: c362fc1931f88724ca97f6adfe8076e3, type: 3}
+  - Glyph: HORSE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 7955de2d4c444444eb23a46da29baf58, type: 3}
+  - Glyph: HOT
+    Kind: 1
+    Clip: {fileID: 32900000, guid: e1f264dfbab57754badb34f1f18c3940, type: 3}
+  - Glyph: HUNGRY
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 8a1bba3285c0f0049b595f213d4e54f4, type: 3}
+  - Glyph: JACKET
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 3b39e22926f872d4db3e84c581025b8a, type: 3}
+  - Glyph: JUMP
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 8aa309431049ef147aaa8252bf0a2aea, type: 3}
+  - Glyph: LAMP
+    Kind: 1
+    Clip: {fileID: 32900000, guid: ce55128e397dbed4ab163993232d3a0f, type: 3}
+  - Glyph: LATER
+    Kind: 1
+    Clip: {fileID: 32900000, guid: bbe8f2d825d2a9c4fa32fb41c8b2daf6, type: 3}
+  - Glyph: LION
+    Kind: 1
+    Clip: {fileID: 32900000, guid: dbbc9a8b660eaca4c8f72fc15ba79dda, type: 3}
+  - Glyph: LOUD
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 7d3b6fe746d791b42a1e239b71d52907, type: 3}
+  - Glyph: MAKE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: cdf0d86329dc79e40803d387315cc304, type: 3}
+  - Glyph: MANY
+    Kind: 1
+    Clip: {fileID: 32900000, guid: de008c7a095d8cf489afc2dd5b8b3b25, type: 3}
+  - Glyph: MILK
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 362c9912010a3ef4c98a43b5dfbbbbf5, type: 3}
+  - Glyph: MOON
+    Kind: 1
+    Clip: {fileID: 32900000, guid: db5f13f090b147b47bc02219a5464c3a, type: 3}
+  - Glyph: MORNING
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 2edf7e892ac098348936d426e5ca5630, type: 3}
+  - Glyph: MOTHER
+    Kind: 1
+    Clip: {fileID: 32900000, guid: f2d8d31618192bf439103b34617b41d1, type: 3}
+  - Glyph: NO
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 4a054c95d348b214b902fbd6261e6db0, type: 3}
+  - Glyph: OPEN
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 7ed4eb01ff96bd243ba252bb28615dd4, type: 3}
+  - Glyph: OUTSIDE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 98b880b6f4e076041ab47c6a2f36a300, type: 3}
+  - Glyph: OWL
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 0d9c75ae1cca0af40a93c0cd39748849, type: 3}
+  - Glyph: PERSON
+    Kind: 1
+    Clip: {fileID: 32900000, guid: adabf70197345554eb78166fe30e37d4, type: 3}
+  - Glyph: PIG
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 7dfd283d8c66e0d47a027abdcf79d233, type: 3}
+  - Glyph: PIZZA
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 62eef4c306352a34daa0df7d55a24e15, type: 3}
+  - Glyph: PLEASE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 38547bd771d1d744bbd9dc3e21224e21, type: 3}
+  - Glyph: POLICE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 3197780d2e646284386efaeff07742eb, type: 3}
+  - Glyph: PUZZLE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: e088f3cb811a6a849a9cd04bf0c26603, type: 3}
+  - Glyph: RAIN
+    Kind: 1
+    Clip: {fileID: 32900000, guid: e85995593f0f28047b93c7d231318e92, type: 3}
+  - Glyph: READ
+    Kind: 1
+    Clip: {fileID: 32900000, guid: fd53e6f0cb3abfd4fa5b909672dd342f, type: 3}
+  - Glyph: REFRIGERATOR
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 4dc031659fabc1448aa2e6d8f6cd32c6, type: 3}
+  - Glyph: SCISSORS
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 5dd14e5439639a4479882d65e85fe713, type: 3}
+  - Glyph: SHHH
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 1617475be6ec763458929fd6c5ad4861, type: 3}
+  - Glyph: SHIRT
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 1da7425a7179f5144905c0a102e8c4f0, type: 3}
+  - Glyph: SHOE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 69933433c0a4d204da495605bb2ad51e, type: 3}
+  - Glyph: SICK
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 76312edbdc5269e49aaae3f9a0c6e94c, type: 3}
+  - Glyph: SLEEP
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 6293f23a698ef334ca4a8e2c21f18d86, type: 3}
+  - Glyph: STAIRS
+    Kind: 1
+    Clip: {fileID: 32900000, guid: fdf9920bbb0ce124e9deedab49c99d20, type: 3}
+  - Glyph: STAY
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 57a9eb76654079b4e94d509f19d89607, type: 3}
+  - Glyph: STORE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 6a08eb5ac86337343b1bb12e7cb77db3, type: 3}
+  - Glyph: STORY
+    Kind: 1
+    Clip: {fileID: 32900000, guid: ea9d8bb5f6a92f84fb69af91e5c6935f, type: 3}
+  - Glyph: STUCK
+    Kind: 1
+    Clip: {fileID: 32900000, guid: d5956501b977f684199633be3eab4cc5, type: 3}
+  - Glyph: SUN
+    Kind: 1
+    Clip: {fileID: 32900000, guid: efce8ee72851c9543a055d58b17d69ca, type: 3}
+  - Glyph: THANK-YOU
+    Kind: 1
+    Clip: {fileID: 32900000, guid: ee53aaabb52519046bfb17473cb89e14, type: 3}
+  - Glyph: TIGER
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 30b747013554fb9459386afba7201fbe, type: 3}
+  - Glyph: TIME
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 7be979b9457f8f14f98abaa81491ecc7, type: 3}
+  - Glyph: TOMORROW
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 1499874999fba444e9687c1dc160982f, type: 3}
+  - Glyph: TOUCH
+    Kind: 1
+    Clip: {fileID: 32900000, guid: abbe9105a4efaf74481775850c8b69bd, type: 3}
+  - Glyph: TOY
+    Kind: 1
+    Clip: {fileID: 32900000, guid: d09a5606250d2ec44aa87f7ad5fd3416, type: 3}
+  - Glyph: TREE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 993b6306e8adb7e4f836df6c2de8907e, type: 3}
+  - Glyph: TV
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 07df01f648115fc40a6f61031c81dd69, type: 3}
+  - Glyph: VACUUM
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 24068da3bd06ea444b94db674954fecf, type: 3}
+  - Glyph: WAIT
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 58b512b62e4edcd418b55b1873652dbe, type: 3}
+  - Glyph: WAKE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: f49e1071bb096d6479db6e58f9ce4aeb, type: 3}
+  - Glyph: WATER
+    Kind: 1
+    Clip: {fileID: 32900000, guid: 4d15d11c66ff01a43ac78124729b06c3, type: 3}
+  - Glyph: WE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: f12404ee6e56d2049b4d2ee1c849997d, type: 3}
+  - Glyph: WHERE
+    Kind: 1
+    Clip: {fileID: 32900000, guid: e010a6de3928bf74382f6a3f8c84f4ba, type: 3}
+  - Glyph: YES
+    Kind: 1
+    Clip: {fileID: 32900000, guid: a235c6f6a8e2bdf44aac207e56534a72, type: 3}
+  - Glyph: ZEBRA
+    Kind: 1
+    Clip: {fileID: 32900000, guid: c5578ccd17fea8a4396a1fd5fe60c7e2, type: 3}
+  - Glyph: ZIPPER
+    Kind: 1
+    Clip: {fileID: 32900000, guid: abba0231549eed441a898046a87fe996, type: 3}

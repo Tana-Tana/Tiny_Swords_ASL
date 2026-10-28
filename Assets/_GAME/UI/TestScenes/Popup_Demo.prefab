@@ -168,7 +168,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.UI::SignQuest.UI.ThemeColor
   token: 3
   alpha: 1
---- !u!1 &1758213550848974840
+--- !u!1 &2215450775104880174
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -176,10 +176,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6365034725733830613}
-  - component: {fileID: 4163060380868624323}
-  - component: {fileID: 9017196973564573193}
-  - component: {fileID: 5120445981363115640}
+  - component: {fileID: 7165362659346092671}
+  - component: {fileID: 1558072104934171328}
+  - component: {fileID: 7908825337778377360}
+  - component: {fileID: 2198032755777800151}
   m_Layer: 5
   m_Name: Art
   m_TagString: Untagged
@@ -187,13 +187,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!224 &6365034725733830613
+--- !u!224 &7165362659346092671
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1758213550848974840}
+  m_GameObject: {fileID: 2215450775104880174}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -206,21 +206,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 14.25, y: 12.75}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &4163060380868624323
+--- !u!222 &1558072104934171328
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1758213550848974840}
+  m_GameObject: {fileID: 2215450775104880174}
   m_CullTransparentMesh: 1
---- !u!114 &9017196973564573193
+--- !u!114 &7908825337778377360
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1758213550848974840}
+  m_GameObject: {fileID: 2215450775104880174}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -244,13 +244,13 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 4.1666665
---- !u!114 &5120445981363115640
+--- !u!114 &2198032755777800151
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1758213550848974840}
+  m_GameObject: {fileID: 2215450775104880174}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
@@ -915,7 +915,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6365034725733830613}
+  - {fileID: 7165362659346092671}
   - {fileID: 6148133094840572552}
   m_Father: {fileID: 2705416058472806220}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1010,7 +1010,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 9017196973564573193}
+  m_TargetGraphic: {fileID: 7908825337778377360}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []

@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 import pytest
 
-from asl_server.engine import AslSession, _xy
+from asl_server.engine import AslSession, Detectors, _xy
 from asl_server.words_v4.features import raw_to_feats
 
 ALPHABET_TEST_DIR = r"D:\Do_An\Data\alphabet\asl_alphabet_test\asl_alphabet_test"
@@ -178,3 +178,30 @@ def test_process_jpeg_roundtrip(session):
 def test_process_jpeg_rejects_garbage(session):
     with pytest.raises(ValueError):
         session.process_jpeg(b"definitely not a jpeg")
+
+
+def test_warm_up_creates_both_detectors():
+    d = Detectors()
+    try:
+        took = d.warm_up()
+        assert d.hands is not None and d.holistic is not None
+        assert took > 0
+    finally:
+        d.close()
+
+
+def test_session_uses_given_detectors(models):
+    d = Detectors()
+    try:
+        d.warm_up()
+        hands, holistic = id(d.hands), id(d.holistic)
+        s = AslSession(models, detectors=d)
+        s.process_bgr(BLACK)
+        s.set_mode("words")
+        s.process_bgr(BLACK)
+        s.close()
+        assert (id(d.hands), id(d.holistic)) == (hands, holistic)
+        # Closing the session leaves shared detectors usable.
+        d.hands.process(np.zeros((480, 640, 3), dtype=np.uint8))
+    finally:
+        d.close()

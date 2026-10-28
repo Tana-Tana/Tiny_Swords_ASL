@@ -89,11 +89,11 @@ def boost_process():
             f"priority {'above normal' if above_normal else 'unchanged'}")
 
 
-async def _handle(connection, models):
+async def _handle(connection, models, detectors=None):
     from . import protocol
     from .engine import AslSession
 
-    session = AslSession(models)
+    session = AslSession(models, detectors=detectors)
     try:
         await connection.send(protocol.hello_message(models))
         # Messages are handled one at a time, so a set_mode never races a frame.
@@ -126,9 +126,9 @@ async def _watch_parent(pid, stop):
         await asyncio.sleep(2)
 
 
-async def run_server(host, port, models, parent_pid=None, ready_callback=None, stop_event=None):
+async def run_server(host, port, models, parent_pid=None, ready_callback=None, stop_event=None, detectors=None):
     stop = stop_event or asyncio.Event()
-    handler = functools.partial(_handle, models=models)
+    handler = functools.partial(_handle, models=models, detectors=detectors)
     async with serve(handler, host, port, max_size=4 * 1024 * 1024) as server:
         actual_port = next(iter(server.sockets)).getsockname()[1]
         print(f"ASL_SERVER_READY port={actual_port}", flush=True)
@@ -152,14 +152,20 @@ def main(argv=None):
     print(f"Process: {boost_process()}", flush=True)
     started = time.perf_counter()
     from . import protocol  # noqa: F401  (imports engine: mediapipe + opencv)
+    from .engine import Detectors
     from .models import AslModels
 
     print(f"Loading models... (imports took {time.perf_counter() - started:.1f}s)", flush=True)
     models = AslModels.load()
+    print("Warming up detectors...", flush=True)
+    detectors = Detectors()
+    print(f"Detectors ready (warm-up took {detectors.warm_up():.1f}s)", flush=True)
     try:
-        asyncio.run(run_server(args.host, args.port, models, parent_pid=args.parent_pid))
+        asyncio.run(run_server(args.host, args.port, models, parent_pid=args.parent_pid, detectors=detectors))
     except KeyboardInterrupt:
         pass
+    finally:
+        detectors.close()
 
 
 if __name__ == "__main__":

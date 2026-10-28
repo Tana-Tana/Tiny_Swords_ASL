@@ -20,10 +20,8 @@ namespace SignQuest.UI
         public string ConfusableNote;
         /// <summary>First-time reward ("+5 coin · +15 EXP"); empty hides it.</summary>
         public string FirstReward;
-        /// <summary>Sample video, front view. Null: the video box says there is none yet.</summary>
+        /// <summary>Sample video (<see cref="SignVideoLibrary.Fill"/>). Null: the video box says there is none yet.</summary>
         public VideoClip Video;
-        /// <summary>Same sign filmed at 45°; null disables the angle button.</summary>
-        public VideoClip VideoAngle;
     }
 
     /// <summary>The "learn a new sign" popup: sign it right <see cref="RequiredCorrect"/> times to add it to the book.</summary>

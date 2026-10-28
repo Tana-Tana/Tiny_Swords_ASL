@@ -13,6 +13,8 @@ namespace SignQuest.UI
     {
         private readonly AslRecognizer _recognizer;
         private IReadOnlyList<Vector2[]> _hands = Array.Empty<Vector2[]>();
+        private float _now;
+        private float _startingSince;
 
         public RecognizerFeedSource(AslRecognizer recognizer)
         {
@@ -30,6 +32,9 @@ namespace SignQuest.UI
             ? new Rect(1f, 1f, -1f, -1f)
             : new Rect(1f, 0f, -1f, 1f);
 
+        /// <summary>Set by <see cref="SignInputService"/> when the expected sign is not one the model knows.</summary>
+        public bool NoTarget { get; set; }
+
         public CameraFeedState State
         {
             get
@@ -37,7 +42,10 @@ namespace SignQuest.UI
                 if (_recognizer == null) return CameraFeedState.Error;
                 switch (_recognizer.State)
                 {
-                    case AslConnectionState.Connected: return CameraFeedState.Live;
+                    case AslConnectionState.Connected:
+                        return _recognizer.Paused ? CameraFeedState.Off
+                            : _recognizer.CameraError != null ? CameraFeedState.Error
+                            : CameraFeedState.Live;
                     case AslConnectionState.Starting:
                     case AslConnectionState.Connecting: return CameraFeedState.Starting;
                     case AslConnectionState.Error: return CameraFeedState.Error;
@@ -46,25 +54,26 @@ namespace SignQuest.UI
             }
         }
 
-        public string StatusMessage
-        {
-            get
-            {
-                switch (State)
-                {
-                    case CameraFeedState.Live: return "";
-                    case CameraFeedState.Starting: return "Đang khởi động nhận diện…";
-                    case CameraFeedState.Off: return "Camera đang tắt";
-                    default: return _recognizer == null ? "Thiếu bộ nhận diện (AslRecognizer)" : "Nhận diện bị lỗi";
-                }
-            }
-        }
+        public string StatusMessage => _recognizer == null
+            ? "Thiếu bộ nhận diện (AslRecognizer)"
+            : SignInputStatus.Text(_recognizer.State, _recognizer.StatusMessage, _now - _startingSince,
+                _recognizer.Paused, _recognizer.CameraError, _recognizer.ModeSwitchPending, NoTarget);
 
         public bool HandPresent { get; private set; }
         public IReadOnlyList<Vector2[]> Hands => _hands;
         public int LandmarkVersion { get; private set; }
 
-        public void Tick(float unscaledTime) { }
+        public bool CanRetry => _recognizer != null &&
+                                (_recognizer.State == AslConnectionState.Error || _recognizer.CameraError != null);
+
+        public void Retry()
+        {
+            if (_recognizer == null) return;
+            if (_recognizer.State == AslConnectionState.Error) _recognizer.Restart();
+            else if (_recognizer.CameraError != null) _recognizer.SetPaused(false);
+        }
+
+        public void Tick(float unscaledTime) => _now = unscaledTime;
 
         private void HandlePrediction(AslPrediction prediction)
         {
@@ -75,6 +84,7 @@ namespace SignQuest.UI
 
         private void HandleState(AslConnectionState state)
         {
+            if (state == AslConnectionState.Starting) _startingSince = _now;
             if (state == AslConnectionState.Connected) return;
             _hands = Array.Empty<Vector2[]>();
             HandPresent = false;

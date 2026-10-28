@@ -24,7 +24,7 @@ def test_server_reports_startup_stages_in_order():
         cwd=SERVER_DIR, env=env, capture_output=True, text=True, timeout=180)
 
     lines = proc.stdout.splitlines()
-    stages = ["Importing libraries", "Loading models", "ASL_SERVER_READY port="]
+    stages = ["Importing libraries", "Loading models", "Warming up detectors", "ASL_SERVER_READY port="]
     positions = [next((i for i, line in enumerate(lines) if line.startswith(s)), -1) for s in stages]
     assert -1 not in positions, proc.stdout
     assert positions == sorted(positions), proc.stdout

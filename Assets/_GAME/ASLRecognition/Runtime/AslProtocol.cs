@@ -17,6 +17,7 @@ namespace AslRecognition
         {
             if (string.IsNullOrEmpty(line)) return ServerStartupStage.None;
             if (line.StartsWith("ASL_SERVER_READY port=", StringComparison.Ordinal)) return ServerStartupStage.Ready;
+            if (line.StartsWith("Warming up", StringComparison.Ordinal)) return ServerStartupStage.WarmingUp;
             if (line.StartsWith("Loading models", StringComparison.Ordinal)) return ServerStartupStage.LoadingModels;
             if (line.StartsWith("Importing libraries", StringComparison.Ordinal)) return ServerStartupStage.ImportingLibraries;
             return ServerStartupStage.None;

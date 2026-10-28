@@ -15,6 +15,8 @@ namespace SignQuest.UI
         [Tooltip("Shown instead of the picture when there is no frame or recognition is not running.")]
         [SerializeField] private GameObject statusGroup;
         [SerializeField] private TMP_Text statusText;
+        [Tooltip("Shown with the status when the source can retry (recognizer failed, webcam busy).")]
+        [SerializeField] private Button retryButton;
         [SerializeField] private bool showLandmarks = true;
 
         private int _landmarkVersion = -1;
@@ -31,6 +33,11 @@ namespace SignQuest.UI
 
         /// <summary>The source of the service, or null when there is no service.</summary>
         public ICameraFeedSource Source => CameraFeedService.Instance != null ? CameraFeedService.Instance.Source : null;
+
+        private void Awake()
+        {
+            if (retryButton != null) retryButton.onClick.AddListener(() => Source?.Retry());
+        }
 
         private void OnEnable() => _landmarkVersion = -1;
 
@@ -63,11 +70,13 @@ namespace SignQuest.UI
             }
 
             string status = source == null ? "Chưa có CameraFeedService"
-                : !hasFrame && source.State == CameraFeedState.Live ? "Đang chờ camera…"
+                : !hasFrame && source.State == CameraFeedState.Live ? "Đang bật camera…"
                 : source.StatusMessage;
             bool showStatus = !string.IsNullOrEmpty(status);
             if (statusGroup != null && statusGroup.activeSelf != showStatus) statusGroup.SetActive(showStatus);
             if (statusText != null && showStatus && statusText.text != status) statusText.text = status;
+            bool canRetry = showStatus && source != null && source.CanRetry;
+            if (retryButton != null && retryButton.gameObject.activeSelf != canRetry) retryButton.gameObject.SetActive(canRetry);
         }
     }
 }

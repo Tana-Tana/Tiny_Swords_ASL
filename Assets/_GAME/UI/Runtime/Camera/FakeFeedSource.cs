@@ -77,6 +77,9 @@ namespace SignQuest.UI
         public bool HandPresent => _handVisible && _state == CameraFeedState.Live;
         public IReadOnlyList<Vector2[]> Hands => HandPresent ? _handList : Array.Empty<Vector2[]>();
         public int LandmarkVersion { get; private set; }
+        public bool CanRetry => _state == CameraFeedState.Error;
+
+        public void Retry() => State = CameraFeedState.Live;
 
         public void Tick(float unscaledTime)
         {
