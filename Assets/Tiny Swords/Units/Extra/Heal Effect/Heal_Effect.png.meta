@@ -1,5 +1,12 @@
 fileFormatVersion: 2
 guid: 104b54f3748eb417ea1085bf0eafaf1f
+AssetOrigin:
+  serializedVersion: 1
+  productId: 352566
+  packageName: Tiny Swords
+  packageVersion: 1.0
+  assetPath: Assets/Tiny Swords/Units/Extra/Heal Effect/Heal_Effect.png
+  uploadId: 844324
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -390,6 +397,32 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -397,12 +430,12 @@ TextureImporter:
       name: Heal_Effect_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 46
+        y: 59
+        width: 90
+        height: 84
+      alignment: 9
+      pivot: {x: 0.5555556, y: 0.44047618}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -419,12 +452,12 @@ TextureImporter:
       name: Heal_Effect_1
       rect:
         serializedVersion: 2
-        x: 192
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 238
+        y: 46
+        width: 93
+        height: 109
+      alignment: 9
+      pivot: {x: 0.53763443, y: 0.4587156}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -441,12 +474,12 @@ TextureImporter:
       name: Heal_Effect_2
       rect:
         serializedVersion: 2
-        x: 384
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 430
+        y: 46
+        width: 97
+        height: 119
+      alignment: 9
+      pivot: {x: 0.5154639, y: 0.42016807}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -463,12 +496,12 @@ TextureImporter:
       name: Heal_Effect_3
       rect:
         serializedVersion: 2
-        x: 576
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 622
+        y: 45
+        width: 98
+        height: 123
+      alignment: 9
+      pivot: {x: 0.5102041, y: 0.41463414}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -485,12 +518,12 @@ TextureImporter:
       name: Heal_Effect_4
       rect:
         serializedVersion: 2
-        x: 768
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 814
+        y: 45
+        width: 99
+        height: 126
+      alignment: 9
+      pivot: {x: 0.5050505, y: 0.4047619}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -507,12 +540,12 @@ TextureImporter:
       name: Heal_Effect_5
       rect:
         serializedVersion: 2
-        x: 960
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1006
+        y: 45
+        width: 100
+        height: 130
+      alignment: 9
+      pivot: {x: 0.5, y: 0.3923077}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -529,12 +562,12 @@ TextureImporter:
       name: Heal_Effect_6
       rect:
         serializedVersion: 2
-        x: 1152
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1198
+        y: 45
+        width: 100
+        height: 130
+      alignment: 9
+      pivot: {x: 0.5, y: 0.3923077}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -551,12 +584,12 @@ TextureImporter:
       name: Heal_Effect_7
       rect:
         serializedVersion: 2
-        x: 1344
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1392
+        y: 45
+        width: 98
+        height: 125
+      alignment: 9
+      pivot: {x: 0.48979592, y: 0.408}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -573,12 +606,12 @@ TextureImporter:
       name: Heal_Effect_8
       rect:
         serializedVersion: 2
-        x: 1536
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1585
+        y: 46
+        width: 97
+        height: 116
+      alignment: 9
+      pivot: {x: 0.48453608, y: 0.43103448}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -595,12 +628,12 @@ TextureImporter:
       name: Heal_Effect_9
       rect:
         serializedVersion: 2
-        x: 1728
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1786
+        y: 53
+        width: 88
+        height: 111
+      alignment: 9
+      pivot: {x: 0.4318182, y: 0.3873874}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -617,12 +650,12 @@ TextureImporter:
       name: Heal_Effect_10
       rect:
         serializedVersion: 2
-        x: 1920
-        y: 0
-        width: 192
-        height: 192
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1978
+        y: 66
+        width: 87
+        height: 99
+      alignment: 9
+      pivot: {x: 0.43678162, y: 0.3030303}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -667,10 +700,3 @@ TextureImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 352566
-  packageName: Tiny Swords
-  packageVersion: 1.0
-  assetPath: Assets/Tiny Swords/Units/Extra/Heal Effect/Heal_Effect.png
-  uploadId: 844324

@@ -1,7 +1,12 @@
 ﻿<Solution>
   <Project Path="ASL.Tests.Editor.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="SignQuest.UI.csproj" />
+  <Project Path="SignQuest.UI.Editor.csproj" />
+  <Project Path="SignQuest.Gameplay.csproj" />
   <Project Path="ASL.Runtime.csproj" />
-  <Project Path="ASL.Editor.csproj" />
+  <Project Path="SignQuest.UI.TestScenes.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="SignQuest.UI.Tests.Editor.csproj" />
+  <Project Path="ASL.Editor.csproj" />
 </Solution>

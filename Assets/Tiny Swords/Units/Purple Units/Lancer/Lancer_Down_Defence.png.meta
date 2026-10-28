@@ -1,5 +1,12 @@
 fileFormatVersion: 2
 guid: f5037c870fcef4146997deb885596c30
+AssetOrigin:
+  serializedVersion: 1
+  productId: 352566
+  packageName: Tiny Swords
+  packageVersion: 1.0
+  assetPath: Assets/Tiny Swords/Units/Purple Units/Lancer/Lancer_Down_Defence.png
+  uploadId: 844324
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -111,6 +118,32 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -118,12 +151,12 @@ TextureImporter:
       name: Lancer_Down_Defence_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 320
-        height: 320
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 142
+        y: 42
+        width: 47
+        height: 141
+      alignment: 9
+      pivot: {x: 0.38297874, y: 0.83687943}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -140,12 +173,12 @@ TextureImporter:
       name: Lancer_Down_Defence_1
       rect:
         serializedVersion: 2
-        x: 320
-        y: 0
-        width: 320
-        height: 320
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 462
+        y: 41
+        width: 47
+        height: 141
+      alignment: 9
+      pivot: {x: 0.38297874, y: 0.8439716}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -162,12 +195,12 @@ TextureImporter:
       name: Lancer_Down_Defence_2
       rect:
         serializedVersion: 2
-        x: 640
-        y: 0
-        width: 320
-        height: 320
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 782
+        y: 39
+        width: 47
+        height: 142
+      alignment: 9
+      pivot: {x: 0.38297874, y: 0.85211265}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -184,12 +217,12 @@ TextureImporter:
       name: Lancer_Down_Defence_3
       rect:
         serializedVersion: 2
-        x: 960
-        y: 0
-        width: 320
-        height: 320
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1102
+        y: 39
+        width: 47
+        height: 143
+      alignment: 9
+      pivot: {x: 0.38297874, y: 0.84615386}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -206,12 +239,12 @@ TextureImporter:
       name: Lancer_Down_Defence_4
       rect:
         serializedVersion: 2
-        x: 1280
-        y: 0
-        width: 320
-        height: 320
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1421
+        y: 41
+        width: 48
+        height: 142
+      alignment: 9
+      pivot: {x: 0.39583334, y: 0.8380282}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -228,12 +261,12 @@ TextureImporter:
       name: Lancer_Down_Defence_5
       rect:
         serializedVersion: 2
-        x: 1600
-        y: 0
-        width: 320
-        height: 320
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1742
+        y: 42
+        width: 47
+        height: 141
+      alignment: 9
+      pivot: {x: 0.38297874, y: 0.83687943}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -273,10 +306,3 @@ TextureImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 352566
-  packageName: Tiny Swords
-  packageVersion: 1.0
-  assetPath: Assets/Tiny Swords/Units/Purple Units/Lancer/Lancer_Down_Defence.png
-  uploadId: 844324
