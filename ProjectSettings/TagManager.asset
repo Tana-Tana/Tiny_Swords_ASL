@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags: []
   layers:
   - Default
@@ -38,6 +38,62 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Background
+    uniqueID: 831651601
+    locked: 0
+  - name: Level0
+    uniqueID: 1878184753
+    locked: 0
+  - name: Level1
+    uniqueID: 1860372031
+    locked: 0
+  - name: Level2
+    uniqueID: 1395213163
+    locked: 0
+  - name: Level3
+    uniqueID: 2769324033
+    locked: 0
+  - name: Level4
+    uniqueID: 1572022807
+    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Sky
+    uniqueID: 3114093921
+    locked: 0
+  - name: BG Color
+    uniqueID: 511096051
+    locked: 0
+  - name: Water Foam
+    uniqueID: 1756152549
+    locked: 0
+  - name: Flat Ground
+    uniqueID: 4133323169
+    locked: 0
+  - name: Shadow (1)
+    uniqueID: 791835233
+    locked: 0
+  - name: Ground (2)
+    uniqueID: 328417295
+    locked: 0
+  - name: Shadow (2)
+    uniqueID: 2077448577
+    locked: 0
+  - name: Ground (3)
+    uniqueID: 3501767269
+    locked: 0
+  - name: Shadow (3)
+    uniqueID: 2191264291
+    locked: 0
+  - name: Ground (4)
+    uniqueID: 1143036817
+    locked: 0
+  - name: Shadow (4)
+    uniqueID: 1351025657
+    locked: 0
+  - name: Ground (5)
+    uniqueID: 1073563795
+    locked: 0
+  m_RenderingLayers:
+  - Default

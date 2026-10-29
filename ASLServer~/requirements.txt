@@ -1,0 +1,8 @@
+mediapipe==0.10.14
+# Both models run on onnxruntime (alphabet: models/alphabet_cnn.onnx, see tools/export_alphabet_onnx.py).
+# Tested with 1.30.0; newer onnxruntime wheels pull protobuf>=5, which breaks mediapipe.
+onnxruntime==1.30.0
+protobuf>=4.25.3,<5
+numpy==1.26.4
+opencv-python>=4.10
+websockets>=14,<18

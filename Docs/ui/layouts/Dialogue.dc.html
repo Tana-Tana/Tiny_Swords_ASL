@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hội thoại NPC</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&amp;family=Pixelify+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; font-family: 'Be Vietnam Pro', sans-serif; color: #2B1D12; background: #74A85C">
+
+<div style="position: absolute; left: 380px; top: 40px; width: 420px; height: 180px; background: #93BF70; border-bottom: 22px solid #6B5A43"></div>
+<div style="position: absolute; left: 520px; top: 250px; width: 160px; height: 110px; background: #C9A27A; border: 3px solid #6B4A2E; border-radius: 4px"></div>
+<div style="position: absolute; left: 560px; top: 370px; width: 40px; height: 52px; background: #F4E7C9; border: 3px solid #3B2A1E; border-radius: 6px"></div>
+<div style="position: absolute; left: 620px; top: 364px; width: 40px; height: 52px; background: #BFD0EA; border: 3px solid #3B2A1E; border-radius: 6px"></div>
+<div style="position: absolute; inset: 0; background: rgba(20, 16, 12, 0.4)"></div>
+
+<sc-if value="{{firstMeet}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 24px; top: 24px; width: 560px; background: #2E3A5A; color: #F4E7C9; border: 4px solid #F2C25B; border-radius: 14px; padding: 16px 20px; box-sizing: border-box; display: flex; gap: 16px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 6px; flex: 1">
+<div style="display: flex; gap: 8px; align-items: center">
+<span style="font-family: 'Pixelify Sans', monospace; font-size: 13px; font-weight: 700; background: #F2C25B; color: #2B1D12; padding: 2px 8px; border-radius: 4px">NHÂN VẬT MỚI</span>
+<span style="font-size: 12px">Chương 1 · Lễ Chọn Kế Vị</span>
+</div>
+<div style="font-size: 30px; font-weight: 800; line-height: 1.1">Pháp sư Lam</div>
+<div style="font-size: 13px; line-height: 1.5">Pháp sư già của lâu đài, người cuối cùng còn nhớ vài ký hiệu cổ.</div>
+<div style="display: flex; gap: 8px; font-size: 12px">
+<span style="background: #1E2840; border-radius: 6px; padding: 4px 8px">Lâu đài Bình Minh (32, 23)</span>
+<span style="background: #1E2840; border-radius: 6px; padding: 4px 8px">Dạy chữ A–I</span>
+</div>
+</div>
+</div>
+</sc-if>
+
+<div style="position: absolute; left: 24px; bottom: 24px; width: 896px; height: 290px; background: #F4E7C9; border: 4px solid #3B2A1E; border-radius: 14px; box-shadow: 0 6px 0 #3B2A1E; display: flex; gap: 20px; padding: 20px; box-sizing: border-box">
+<div style="width: 170px; display: flex; flex-direction: column; gap: 8px; align-items: center">
+<div style="width: 160px; height: 190px; background: #BFD0EA; border: 3px solid #3B2A1E; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #2E3A5A; text-align: center; padding: 8px; box-sizing: border-box">[Chân dung Pháp sư Lam · Monk sprite]</div>
+<div style="font-weight: 800; font-size: 16px">Pháp sư Lam</div>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: #6B4A2E"><span>M05 · Phép đầu tiên</span><span>2 / 4</span></div>
+<div style="font-size: 20px; font-weight: 600; line-height: 1.45">“Cái cách con nói chuyện bằng tay… Con có muốn nghe ta kể về nó không?”</div>
+<div style="font-size: 11px; font-weight: 800; color: #6B4A2E; letter-spacing: 0.04em">TRẢ LỜI BẰNG KÝ HIỆU</div>
+<div style="display: flex; gap: 10px">
+<div style="flex: 1; background: #FFFFFF; border: 3px solid #23707A; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Pixelify Sans', monospace; font-size: 22px; font-weight: 700; color: #23707A">YES</span><span style="font-size: 10px; color: #5A4632">phím 1</span></div>
+<div style="font-size: 12px">“Con muốn nghe”</div>
+</div>
+<div style="flex: 1; background: #FFFFFF; border: 3px solid #3B2A1E; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Pixelify Sans', monospace; font-size: 22px; font-weight: 700">NO</span><span style="font-size: 10px; color: #5A4632">phím 2</span></div>
+<div style="font-size: 12px">“Để sau ạ”</div>
+</div>
+<div style="flex: 1; background: #FFFFFF; border: 3px solid #3B2A1E; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Pixelify Sans', monospace; font-size: 22px; font-weight: 700">GOODBYE</span><span style="font-size: 10px; color: #5A4632">phím 3</span></div>
+<div style="font-size: 12px">Rời cuộc trò chuyện</div>
+</div>
+</div>
+<div style="font-size: 11px; color: #5A4632">Tab xem video mẫu · từ chưa có trong Sổ sẽ mở popup Học ký hiệu mới</div>
+</div>
+</div>
+
+<div style="position: absolute; right: 24px; bottom: 24px; width: 312px; height: 290px; background: #11161F; border: 4px solid #3B2A1E; border-radius: 14px; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column">
+<div style="flex: 1; position: relative">
+<svg width="304" height="232" viewBox="0 0 320 244" style="display: block">
+<ellipse cx="160" cy="96" rx="40" ry="48" fill="#262E3F"></ellipse>
+<path d="M60 244 C70 170 120 150 160 150 C200 150 250 170 260 244 Z" fill="#262E3F"></path>
+<rect x="60" y="24" width="200" height="200" rx="10" fill="none" stroke="#8FD3DC" stroke-width="2" stroke-dasharray="6 6"></rect>
+</svg>
+<div style="position: absolute; left: 10px; top: 8px; font-size: 10px; font-weight: 800; color: #8FD3DC">CAM</div>
+</div>
+<div style="padding: 10px 12px; background: #1E2433; color: #F4E7C9; font-size: 12px; display: flex; justify-content: space-between">
+<span>Đưa tay vào khung</span><span style="color: #8FD3DC; font-weight: 600">chờ tay…</span>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"firstMeet":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() { return { firstMeet: this.props.firstMeet ?? true }; }
+}
+</script>
+</body>
+</html>
