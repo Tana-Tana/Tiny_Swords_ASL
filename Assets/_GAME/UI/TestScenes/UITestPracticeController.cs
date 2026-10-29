@@ -1,14 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Video;
 
 namespace SignQuest.UI.TestScenes
 {
     /// <summary>
     /// UITest_Practice: P starts a station round on T as drawn in Station.dc.html (turn 5 of 10); B opens the Sign
     /// Book and a card click practices that one sign. Keys stand in for the recognizer. No webcam or model server
-    /// needed; the sample video is a generated test clip.
+    /// needed; sample videos come from the <see cref="SignVideoLibrary"/>.
     /// </summary>
     public sealed class UITestPracticeController : MonoBehaviour
     {
@@ -18,8 +17,7 @@ namespace SignQuest.UI.TestScenes
         [SerializeField] private HudExploreScreen hud;
         [SerializeField] private SignBookScreen book;
         [SerializeField] private PracticeScreen practice;
-        [SerializeField] private VideoClip videoFront;
-        [SerializeField] private VideoClip videoAngle;
+        [SerializeField] private SignVideoLibrary library;
         [SerializeField] private GameObject help;
 
         private SignBookModel _book;
@@ -40,49 +38,52 @@ namespace SignQuest.UI.TestScenes
             return model;
         }
 
-        private PracticeModel SignT(PracticeSource source, string subtitle) => new PracticeModel
+        private PracticeModel SignT(PracticeSource source, string subtitle)
         {
-            Source = source,
-            Subtitle = subtitle,
-            ExpToday = 90, ExpCap = 150, CoinToday = 24, CoinCap = 40,
-            Sign = new SignLessonInfo
+            var model = new PracticeModel
             {
-                Kind = SignKind.Letter,
-                Glyph = "T",
-                Meaning = "chữ cái",
-                Handshape = "nắm tay, ngón cái kẹp giữa trỏ và giữa",
-                Movement = "không, giữ yên",
-                Video = videoFront,
-                VideoAngle = videoAngle,
-            },
-            Medal = SignMedal.Bronze,
-            LearnedAt = "Học Viện Lâu đài",
-            OftenConfusedAs = "S",
-            ConfusedCount = 2,
-            Confusables = new List<string> { "S", "A", "M", "N" },
-            Hint = new HintInfo
-            {
-                Level = 3,
-                Text = "Ngón cái nhô lên <b>giữa</b> ngón trỏ và ngón giữa. Với S, ngón cái vắt ngang <b>trước</b> các ngón.",
-            },
-            CameraFps = 30,
-            HoldSeconds = 0.28f,
-            TopGlyph = "T",
-            SecondGlyph = "S",
-            SecondProbability = 0.08f,
-            LastGlyph = "S",
-            LastCorrect = false,
-            Feedback = "Model thấy <b>S</b>: ngón cái đang vắt ngang. Đẩy ngón cái lên giữa hai ngón đầu.",
-            Mastery = 61,
-            CorrectCount = 7, CorrectNeeded = 15,
-            Accuracy = 58, AccuracyNeeded = 70,
-            Recent = new List<AttemptResult>
-            {
-                AttemptResult.Ok, AttemptResult.Wrong, AttemptResult.Ok, AttemptResult.Uncertain, AttemptResult.Wrong,
-                AttemptResult.Ok, AttemptResult.Ok, AttemptResult.Wrong, AttemptResult.Ok, AttemptResult.Wrong,
-            },
-            SeenIn = new List<string> { "Quái: goblin trại (35, 27)", "Rương Chữ sau nhà (31, 39)", "Cửa rune D1" },
-        };
+                Source = source,
+                Subtitle = subtitle,
+                ExpToday = 90, ExpCap = 150, CoinToday = 24, CoinCap = 40,
+                Sign = new SignLessonInfo
+                {
+                    Kind = SignKind.Letter,
+                    Glyph = "T",
+                    Meaning = "chữ cái",
+                    Handshape = "nắm tay, ngón cái kẹp giữa trỏ và giữa",
+                    Movement = "không, giữ yên",
+                },
+                Medal = SignMedal.Bronze,
+                LearnedAt = "Học Viện Lâu đài",
+                OftenConfusedAs = "S",
+                ConfusedCount = 2,
+                Confusables = new List<string> { "S", "A", "M", "N" },
+                Hint = new HintInfo
+                {
+                    Level = 3,
+                    Text = "Ngón cái nhô lên <b>giữa</b> ngón trỏ và ngón giữa. Với S, ngón cái vắt ngang <b>trước</b> các ngón.",
+                },
+                CameraFps = 30,
+                HoldSeconds = 0.28f,
+                TopGlyph = "T",
+                SecondGlyph = "S",
+                SecondProbability = 0.08f,
+                LastGlyph = "S",
+                LastCorrect = false,
+                Feedback = "Model thấy <b>S</b>: ngón cái đang vắt ngang. Đẩy ngón cái lên giữa hai ngón đầu.",
+                Mastery = 61,
+                CorrectCount = 7, CorrectNeeded = 15,
+                Accuracy = 58, AccuracyNeeded = 70,
+                Recent = new List<AttemptResult>
+                {
+                    AttemptResult.Ok, AttemptResult.Wrong, AttemptResult.Ok, AttemptResult.Uncertain, AttemptResult.Wrong,
+                    AttemptResult.Ok, AttemptResult.Ok, AttemptResult.Wrong, AttemptResult.Ok, AttemptResult.Wrong,
+                },
+                SeenIn = new List<string> { "Quái: goblin trại (35, 27)", "Rương Chữ sau nhà (31, 39)", "Cửa rune D1" },
+            };
+            library.Fill(model.Sign);
+            return model;
+        }
 
         private static PracticePhase Phase(string name, params AttemptResult[] turns) =>
             new PracticePhase { Name = name, Turns = new List<AttemptResult>(turns) };
@@ -92,7 +93,7 @@ namespace SignQuest.UI.TestScenes
         {
             if (entry.Glyph == "T") return SignT(PracticeSource.SignBook, BookSubtitle);
             bool hungry = entry.Glyph == "HUNGRY";
-            return new PracticeModel
+            var model = new PracticeModel
             {
                 Source = PracticeSource.SignBook,
                 Subtitle = BookSubtitle,
@@ -105,8 +106,6 @@ namespace SignQuest.UI.TestScenes
                     Handshape = hungry ? "chữ C, lòng tay hướng vào người" : "",
                     Location = hungry ? "ngực trên" : "",
                     Movement = hungry ? "vuốt thẳng xuống một lần" : "",
-                    Video = hungry ? videoFront : null,
-                    VideoAngle = hungry ? videoAngle : null,
                 },
                 Medal = entry.Medal,
                 CameraFps = 30,
@@ -116,6 +115,8 @@ namespace SignQuest.UI.TestScenes
                 AccuracyNeeded = 70,
                 SeenIn = new List<string> { "Sổ Ký Hiệu" },
             };
+            library.Fill(model.Sign);
+            return model;
         }
 
         private void Start()

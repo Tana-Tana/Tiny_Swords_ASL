@@ -31,6 +31,10 @@ namespace SignQuest.UI
         IReadOnlyList<Vector2[]> Hands { get; }
         /// <summary>Changes whenever <see cref="Hands"/> changes, so views redraw only then.</summary>
         int LandmarkVersion { get; }
+        /// <summary>Something failed that <see cref="Retry"/> may fix (recognizer error, webcam busy).</summary>
+        bool CanRetry { get; }
+
+        void Retry();
 
         void Tick(float unscaledTime);
     }

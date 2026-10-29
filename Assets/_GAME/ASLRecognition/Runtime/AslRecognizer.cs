@@ -18,6 +18,8 @@ namespace AslRecognition
         [SerializeField] private AslSettings settings;
         [SerializeField] private AslMode initialMode = AslMode.Alphabet;
         [SerializeField] private bool autoStart = true;
+        [Tooltip("Start without the webcam: the server starts, the camera opens on SetPaused(false).")]
+        [SerializeField] private bool startPaused;
 
         public UnityEvent<string> onSignRecognizedLabel = new UnityEvent<string>();
 
@@ -30,6 +32,7 @@ namespace AslRecognition
         public event Action<AslPrediction> OnPrediction;
         public event Action<AslConnectionState> OnStateChanged;
         public event Action<AslMode> OnModeChanged;
+        public event Action<bool> OnPausedChanged;
 
         public AslMode Mode { get; private set; }
         public AslConnectionState State { get; private set; } = AslConnectionState.Stopped;
@@ -39,6 +42,16 @@ namespace AslRecognition
         public Texture CameraTexture => _webcam?.Texture;
         public bool CameraVerticallyMirrored => _webcam != null && _webcam.VerticallyMirrored;
         public float MeasuredFps { get; private set; }
+        /// <summary>No frames are sent and the webcam is off; the server and the connection stay up.</summary>
+        public bool Paused { get; private set; }
+        /// <summary>Why the webcam could not be opened or stopped delivering frames; null while it works.
+        /// The server keeps running; <see cref="SetPaused"/>(false) tries the webcam again.</summary>
+        public string CameraError { get; private set; }
+        /// <summary>From <see cref="SetMode"/> (or reopening the webcam) while connected until the first result
+        /// of the current mode arrives.</summary>
+        public bool ModeSwitchPending { get; private set; }
+        /// <summary>Duration of the last <see cref="ModeSwitchPending"/> period; -1 before the first.</summary>
+        public float LastModeSwitchSeconds { get; private set; } = -1f;
 
         // If HasFrame stays false for this long while Connected, report it instead of silently stalling.
         private const float NoFrameTimeoutSec = 5f;
@@ -55,10 +68,12 @@ namespace AslRecognition
         private int _fpsCount;
         private float _fpsWindowStart;
         private float _lastFrameTime;
+        private float _modeSwitchStarted;
 
         private void Awake()
         {
             Mode = initialMode;
+            Paused = startPaused;
         }
 
         private void OnEnable()
@@ -79,7 +94,76 @@ namespace AslRecognition
             _wordFilter?.Reset();
             LatestPrediction = null;
             _backend?.SetMode(mode);
+            BeginModeSwitch();
             OnModeChanged?.Invoke(mode);
+        }
+
+        /// <summary>
+        /// Paused: the webcam is released and no frames are sent, so the server idles; it stays connected, so
+        /// resuming only waits for the webcam. Works in any <see cref="State"/>.
+        /// </summary>
+        public void SetPaused(bool paused)
+        {
+            if (paused)
+            {
+                if (Paused) return;
+                Paused = true;
+                CloseWebcam();
+                CameraError = null;
+                ModeSwitchPending = false;
+                MeasuredFps = 0f;
+                OnPausedChanged?.Invoke(true);
+                return;
+            }
+
+            bool changed = Paused;
+            Paused = false;
+            // Stopped / Error: StartRecognition or Restart opens the webcam.
+            if (_webcam == null && IsRunning) ReopenWebcam();
+            if (changed) OnPausedChanged?.Invoke(false);
+        }
+
+        private bool IsRunning => State == AslConnectionState.Starting || State == AslConnectionState.Connecting ||
+                                  State == AslConnectionState.Connected;
+
+        private void ReopenWebcam()
+        {
+            if (!TryOpenWebcam(out var error))
+            {
+                CameraError = error;
+                Debug.LogWarning("[ASL] " + error);
+                return;
+            }
+            CameraError = null;
+            _alphabetStabilizer?.Reset();
+            _wordFilter?.Reset();
+            LatestPrediction = null;
+            _lastFrameTime = Time.unscaledTime;
+            // Resending the mode resets the server's segmenter, so no recording spans the pause.
+            _backend?.SetMode(Mode);
+            BeginModeSwitch();
+        }
+
+        private void BeginModeSwitch()
+        {
+            ModeSwitchPending = State == AslConnectionState.Connected && !Paused;
+            _modeSwitchStarted = Time.realtimeSinceStartup;
+        }
+
+        private bool TryOpenWebcam(out string error)
+        {
+            _webcam = new WebcamFeed();
+            if (_webcam.TryStart(settings.cameraDeviceName, settings.requestedWidth, settings.requestedHeight,
+                    settings.requestedFps, out error))
+                return true;
+            CloseWebcam();
+            return false;
+        }
+
+        private void CloseWebcam()
+        {
+            _webcam?.Dispose();
+            _webcam = null;
         }
 
         public void StartRecognition()
@@ -96,9 +180,7 @@ namespace AslRecognition
             _alphabetStabilizer = new SignStabilizer(settings.alphabet);
             _wordFilter = new AslWordSignFilter(settings.wordsMinConfidence, settings.wordsEarlyMinConfidence);
 
-            _webcam = new WebcamFeed();
-            if (!_webcam.TryStart(settings.cameraDeviceName, settings.requestedWidth, settings.requestedHeight,
-                    settings.requestedFps, out var cameraError))
+            if (!Paused && !TryOpenWebcam(out var cameraError))
             {
                 Fail(cameraError);
                 return;
@@ -221,7 +303,9 @@ namespace AslRecognition
                 }
 
                 int elapsed = (int)(Time.realtimeSinceStartup - started);
-                string step = stage == ServerStartupStage.LoadingModels ? "Loading models" : "Starting model server";
+                string step = stage == ServerStartupStage.WarmingUp ? "Warming up detectors"
+                    : stage == ServerStartupStage.LoadingModels ? "Loading models"
+                    : "Starting model server";
                 SetState(AslConnectionState.Starting, $"{step}... {elapsed}s");
                 await Task.Delay(250, ct);
             }
@@ -245,6 +329,7 @@ namespace AslRecognition
             while (_backend.TryDequeue(out var message))
                 Handle(message);
 
+            if (Paused || _webcam == null) return;
             _webcam.Poll();
             if (_webcam.HasFrame)
             {
@@ -252,7 +337,10 @@ namespace AslRecognition
             }
             else if (Time.unscaledTime - _lastFrameTime > NoFrameTimeoutSec)
             {
-                Fail("Webcam is not delivering frames (in use by another app, or blocked in Windows camera privacy settings?)");
+                // A webcam problem, not a server one: keep the server, SetPaused(false) retries the webcam.
+                CameraError = "Webcam is not delivering frames (in use by another app, or blocked in Windows camera privacy settings?)";
+                Debug.LogWarning("[ASL] " + CameraError);
+                CloseWebcam();
                 return;
             }
 
@@ -285,6 +373,13 @@ namespace AslRecognition
         private void HandlePrediction(AslPrediction prediction)
         {
             if (prediction.Mode != Mode) return; // stale result from before SetMode
+
+            if (ModeSwitchPending)
+            {
+                ModeSwitchPending = false;
+                LastModeSwitchSeconds = Time.realtimeSinceStartup - _modeSwitchStarted;
+                Debug.Log($"[ASL] Mode switch to {Mode}: {LastModeSwitchSeconds * 1000f:0} ms");
+            }
 
             LatestPrediction = prediction;
             TrackFps();
@@ -356,8 +451,9 @@ namespace AslRecognition
             _backend = null;
             _launcher?.Dispose();
             _launcher = null;
-            _webcam?.Dispose();
-            _webcam = null;
+            CloseWebcam();
+            CameraError = null;
+            ModeSwitchPending = false;
             _alphabetStabilizer?.Reset();
             _wordFilter?.Reset();
             LatestPrediction = null;

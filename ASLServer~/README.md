@@ -94,3 +94,9 @@ starts this server for Unity in one of three modes (`AslSettings`):
   `StreamingAssets/ASLServer`) if that happens.
 - The server only binds `127.0.0.1`; it never listens on an external
   interface.
+- Startup prints `Importing libraries...` → `Loading models...` →
+  `Warming up detectors...` → `ASL_SERVER_READY port=N`; Unity's launcher
+  matches the start of these lines (`AslProtocol.ParseStartupLine`). The
+  warm-up creates the MediaPipe Hands and Holistic detectors once (shared by
+  every connection, `engine.Detectors`) and runs a blank frame through each,
+  so the first switch to the other mode does not stall (~0.3 s at startup).

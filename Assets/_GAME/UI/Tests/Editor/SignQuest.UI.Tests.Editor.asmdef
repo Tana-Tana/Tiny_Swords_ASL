@@ -4,6 +4,7 @@
     "references": [
         "SignQuest.UI",
         "SignQuest.Gameplay",
+        "ASL.Runtime",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

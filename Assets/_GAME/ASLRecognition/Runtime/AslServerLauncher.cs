@@ -14,6 +14,7 @@ namespace AslRecognition
         None,
         ImportingLibraries,
         LoadingModels,
+        WarmingUp,
         Ready
     }
 

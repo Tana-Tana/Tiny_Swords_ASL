@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7124329181821061378
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4664985209573906362}
+  - component: {fileID: 7804264160757659829}
+  - component: {fileID: 6991905984792805806}
+  - component: {fileID: 5825258722086216526}
+  - component: {fileID: 1653589930552034694}
+  m_Layer: 0
+  m_Name: SignInput
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4664985209573906362
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7124329181821061378}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7804264160757659829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7124329181821061378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac782fc759dc46c46850f7572070f879, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ASL.Runtime::AslRecognition.AslRecognizer
+  settings: {fileID: 11400000, guid: d59bf29cba98eeb4d91a3ed6a6b11db4, type: 2}
+  initialMode: 1
+  autoStart: 1
+  startPaused: 1
+  onSignRecognizedLabel:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &6991905984792805806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7124329181821061378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ffc353a31622774fbde3dbbb6955e48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SignQuest.UI::SignQuest.UI.CameraFeedService
+  mode: 0
+  recognizer: {fileID: 7804264160757659829}
+--- !u!114 &5825258722086216526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7124329181821061378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ecbc1029c5ff124385f815e7b775ecb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SignQuest.UI::SignQuest.UI.SignInputService
+  tuning:
+    LetterMinConfidence: 0.8
+    LetterHoldSeconds: 0.4
+    LetterWrongHoldSeconds: 0.8
+    LetterUncertainSeconds: 3
+    LetterGraceFrames: 1
+    IgnoredLetters:
+    - nothing
+    - del
+    - space
+    MaxJitter: 0.05
+    LetterFastSeconds: 1
+    LetterSlowSeconds: 4
+    WordFastFrames: 20
+    WordSlowFrames: 64
+    ChoiceMargin: 0.2
+    WeightConfidence: 0.6
+    WeightStability: 0.2
+    WeightSpeed: 0.2
+    FreeWordsFloor: 0.5
+    AutoRetryAfterConnectedSeconds: 60
+  feed: {fileID: 6991905984792805806}
+--- !u!114 &1653589930552034694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7124329181821061378}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 969c29a8862077d40b292ca26c16bb32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ASL.Runtime::AslRecognition.AslSignConsoleLogger
+  recognizer: {fileID: 7804264160757659829}
+  logWordSegments: 1
+  logEarlyScores: 1

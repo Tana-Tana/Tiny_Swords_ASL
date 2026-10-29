@@ -61,7 +61,17 @@ namespace SignQuest.UI.Editor
             Themed(status.GetComponent<Image>(), ThemeToken.CamBg, 0.85f);
             var statusText = Text(status.transform, "StatusText", "Camera đang tắt", 12f, ThemeFont.Body, 600,
                 ThemeToken.Parchment, TextAlignmentOptions.Center);
-            Stretch(statusText.rectTransform, 10f, 10f, 10f, 10f);
+            Stretch(statusText.rectTransform, 10f, 10f, 10f, 34f);
+            // Error messages are long and some camera boxes are small (170×112).
+            statusText.enableAutoSizing = true;
+            statusText.fontSizeMin = Px(8f);
+            statusText.fontSizeMax = Px(12f);
+            var retry = FlatButton(status.transform, "RetryButton", "Thử lại (R)", new Vector2(96f, 24f), ThemeToken.Teal,
+                ThemeToken.Teal, 0f, 6f, ThemeToken.Parchment, 11f, 600);
+            var retryRect = Rect(retry.gameObject);
+            retryRect.anchorMin = retryRect.anchorMax = retryRect.pivot = new Vector2(0.5f, 0f);
+            retryRect.anchoredPosition = Px(0f, 6f);
+            retry.gameObject.SetActive(false);
             status.SetActive(false);
 
             var view = root.AddComponent<CameraFeedView>();
@@ -69,6 +79,7 @@ namespace SignQuest.UI.Editor
             Assign(view, "overlay", overlay);
             Assign(view, "statusGroup", status);
             Assign(view, "statusText", statusText);
+            Assign(view, "retryButton", retry);
             return SavePrefab(root, CameraFeedViewPath);
         }
 

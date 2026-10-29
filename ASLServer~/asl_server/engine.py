@@ -39,9 +39,46 @@ def _result(mode, label, confidence, hand_present, buffer_fill, hands, pose):
     }
 
 
+class Detectors:
+    """The MediaPipe detectors of both modes. Creating one (and its first frame) takes a while, so the
+    server makes and warms both before it reports ready; otherwise the first switch to the other mode
+    stalls in the middle of a fight."""
+
+    def __init__(self):
+        self._hands = None
+        self._holistic = None
+
+    @property
+    def hands(self):
+        if self._hands is None:
+            self._hands = mp.solutions.hands.Hands(max_num_hands=1, min_detection_confidence=0.5)
+        return self._hands
+
+    @property
+    def holistic(self):
+        if self._holistic is None:
+            self._holistic = mp.solutions.holistic.Holistic(**HOLISTIC_CONFIG)
+        return self._holistic
+
+    def warm_up(self):
+        """Creates both detectors and runs one blank frame through each; returns the seconds it took."""
+        start = time.perf_counter()
+        blank = np.zeros((480, 640, 3), dtype=np.uint8)
+        self.hands.process(blank)
+        self.holistic.process(blank)
+        return time.perf_counter() - start
+
+    def close(self):
+        for detector in (self._hands, self._holistic):
+            if detector is not None:
+                detector.close()
+        self._hands = self._holistic = None
+
+
 class AslSession:
-    def __init__(self, models, lower_frames=LOWER_FRAMES, early_every=EARLY_EVERY):
-        """lower_frames=None and early_every=None reproduce realtime_words.py exactly."""
+    def __init__(self, models, lower_frames=LOWER_FRAMES, early_every=EARLY_EVERY, detectors=None):
+        """lower_frames=None and early_every=None reproduce realtime_words.py exactly.
+        detectors: shared, already warmed detectors (the server's); the session then does not close them."""
         self._models = models
         self._mode = "alphabet"
         self._segmenter = GameSegmenter(lower_frames=lower_frames)
@@ -51,8 +88,8 @@ class AslSession:
         self._timing = {}
         self._stats = []
         self._last_end = None
-        self._hands = None
-        self._holistic = None
+        self._owns_detectors = detectors is None
+        self._detectors = detectors if detectors is not None else Detectors()
 
     @property
     def mode(self):
@@ -100,10 +137,9 @@ class AslSession:
               f"mediapipe {detector:.1f} ms, total {total:.1f} ms, idle between frames {idle:.1f} ms", flush=True)
 
     def _process_alphabet(self, rgb):
-        if self._hands is None:
-            self._hands = mp.solutions.hands.Hands(max_num_hands=1, min_detection_confidence=0.5)
+        hands = self._detectors.hands
         t = time.perf_counter()
-        res = self._hands.process(rgb)
+        res = hands.process(rgb)
         self._timing["detector"] = (time.perf_counter() - t) * 1000.0
         if not res.multi_hand_landmarks:
             # No hand -> 'nothing' directly, without running the model (as in demo.py)
@@ -119,10 +155,9 @@ class AslSession:
                        True, 0, [_xy(hand)], None)
 
     def _process_words(self, rgb):
-        if self._holistic is None:
-            self._holistic = mp.solutions.holistic.Holistic(**HOLISTIC_CONFIG)
+        holistic = self._detectors.holistic
         t = time.perf_counter()
-        res = self._holistic.process(rgb)
+        res = holistic.process(rgb)
         self._timing["detector"] = (time.perf_counter() - t) * 1000.0
         # Pixel coordinates of this frame (the realtime script resizes to 640x360 first; Unity sends the
         # camera's own aspect, which keeps the geometry undistorted).
@@ -168,7 +203,5 @@ class AslSession:
                 "segment": self._segment_id}
 
     def close(self):
-        for detector in (self._hands, self._holistic):
-            if detector is not None:
-                detector.close()
-        self._hands = self._holistic = None
+        if self._owns_detectors:
+            self._detectors.close()

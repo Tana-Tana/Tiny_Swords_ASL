@@ -292,6 +292,7 @@ namespace SignQuest.UI.Editor
             Assign(controller, "target", target);
             Assign(controller, "dialogue", dialogue.GetComponent<DialogueScreen>());
             Assign(controller, "learn", learn.GetComponent<LearnSignScreen>());
+            Assign(controller, "library", SignVideoLibraryBuilder.Build());
             Assign(controller, "help", BuildHelp(hudCanvas));
 
             EditorSceneManager.SaveScene(scene, ScenePath);

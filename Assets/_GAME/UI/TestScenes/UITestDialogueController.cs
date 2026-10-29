@@ -18,6 +18,7 @@ namespace SignQuest.UI.TestScenes
         [SerializeField] private Transform target;
         [SerializeField] private DialogueScreen dialogue;
         [SerializeField] private LearnSignScreen learn;
+        [SerializeField] private SignVideoLibrary library;
         [SerializeField] private GameObject help;
 
         private InMemorySignBook _book;
@@ -123,7 +124,14 @@ namespace SignQuest.UI.TestScenes
             }
         }
 
-        private static SignLessonInfo Lesson(string glyph) => glyph == "NO"
+        private SignLessonInfo Lesson(string glyph)
+        {
+            var lesson = LessonText(glyph);
+            library.Fill(lesson);
+            return lesson;
+        }
+
+        private static SignLessonInfo LessonText(string glyph) => glyph == "NO"
             ? new SignLessonInfo
             {
                 Kind = SignKind.Word,

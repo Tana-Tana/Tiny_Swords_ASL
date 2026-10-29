@@ -27,6 +27,8 @@ namespace SignQuest.UI
         [SerializeField] private AslRecognizer recognizer;
 
         public CameraFeedMode Mode => mode;
+        /// <summary>Recognizer mode: the recognizer the picture comes from (null in Fake mode or before Awake).</summary>
+        public AslRecognizer Recognizer => mode == CameraFeedMode.Recognizer ? recognizer : null;
         public ICameraFeedSource Source { get; private set; }
         /// <summary>The fake source in Fake mode (to switch states in test scenes), otherwise null.</summary>
         public FakeFeedSource Fake => Source as FakeFeedSource;

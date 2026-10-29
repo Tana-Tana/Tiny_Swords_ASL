@@ -23,8 +23,6 @@ namespace SignQuest.UI.Editor
         public const string VideoViewPath = UIAssetSetup.Root + "/Prefabs/Shared/SignVideoView.prefab";
         public const string AttemptDotsPath = UIAssetSetup.Root + "/Prefabs/Shared/AttemptDots.prefab";
         private const string ScenePath = UIAssetSetup.Root + "/Scenes/UITest_LearnSign.unity";
-        private const string TestVideoFront = UIAssetSetup.Root + "/TestScenes/Videos/TestSign_HUNGRY.webm";
-        private const string TestVideoAngle = UIAssetSetup.Root + "/TestScenes/Videos/TestSign_HUNGRY_45.webm";
 
         // Mockup px per source px.
         private const float PanelScale = 0.375f;
@@ -90,12 +88,12 @@ namespace SignQuest.UI.Editor
             return SavePrefab(root, AttemptDotsPath);
         }
 
-        // ---- SignVideoView: video box 260 high + 2×2 buttons (0,5× · 1× · Mirror · Góc 45°) ----
+        // ---- SignVideoView: video box 260 high with an expand button + a row of two speed buttons (0,5× · 1×) ----
 
         public static GameObject BuildVideoView()
         {
             var root = New("SignVideoView", null);
-            Rect(root).sizeDelta = Px(260f, 352f);
+            Rect(root).sizeDelta = Px(260f, 310f);
             root.AddComponent<VideoPlayer>();
             Box<VerticalLayoutGroup>(root, 0f, 0f, 0f, 0f, 10f, TextAnchor.UpperLeft, true);
 
@@ -124,6 +122,9 @@ namespace SignQuest.UI.Editor
                 ThemeToken.Gold)));
             TopLeft(label.rectTransform, pad.x + 8f, pad.y + 6f, 120f, 14f);
 
+            var expand = IconButton(inner.transform, "Expand", UIAssetSetup.ExpandSprite, 28f);
+            BottomRight(Rect(expand.gameObject), 6f, 6f, 28f, 28f);
+
             var grid = New("Buttons", root.transform);
             var layout = grid.AddComponent<GridLayoutGroup>();
             layout.spacing = Px(6f, 6f);
@@ -134,13 +135,61 @@ namespace SignQuest.UI.Editor
             var view = root.AddComponent<SignVideoView>();
             ToggleButton(grid.transform, "HalfSpeed", "0,5×", view, "halfSpeedButton", "halfSpeedOn");
             ToggleButton(grid.transform, "NormalSpeed", "1×", view, "normalSpeedButton", "normalSpeedOn");
-            ToggleButton(grid.transform, "Mirror", "Mirror", view, "mirrorButton", "mirrorOn");
-            ToggleButton(grid.transform, "Angle", "Góc 45°", view, "angleButton", "angleOn");
             Assign(view, "screen", screen);
             Assign(view, "placeholder", placeholder);
             Assign(view, "placeholderText", placeholderText);
             Assign(view, "aspect", fitter);
+            Assign(view, "expandButton", expand);
+            BuildExpandedVideo(root, view);
             return SavePrefab(root, VideoViewPath);
+        }
+
+        /// <summary>
+        /// The expanded video: a sorting canvas that <see cref="SignVideoView"/> stretches over the whole screen at
+        /// runtime, with a dark backdrop (click = shrink), the video fitted inside a 48 px margin and a shrink button.
+        /// </summary>
+        private static void BuildExpandedVideo(GameObject root, SignVideoView view)
+        {
+            var expanded = New("Expanded", root.transform, typeof(Canvas), typeof(GraphicRaycaster));
+            Ignore(expanded);
+            Stretch(Rect(expanded));
+
+            var backdrop = New("Backdrop", expanded.transform);
+            Stretch(Rect(backdrop));
+            var backdropButton = backdrop.AddComponent<Button>();
+            backdropButton.targetGraphic = Rounded(backdrop, ThemeToken.Night, 0f, 0.85f);
+            backdropButton.transition = Selectable.Transition.None;
+
+            var frame = New("Frame", expanded.transform);
+            Stretch(Rect(frame), 48f, 48f, 48f, 48f);
+            var screen = New("Video", frame.transform, typeof(RawImage)).GetComponent<RawImage>();
+            Stretch(screen.rectTransform);
+            var fitter = screen.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fitter.aspectRatio = 16f / 9f;
+
+            var collapse = IconButton(expanded.transform, "Collapse", UIAssetSetup.CollapseSprite, 40f);
+            BottomRight(Rect(collapse.gameObject), 16f, 16f, 40f, 40f);
+
+            Assign(view, "expandedRoot", Rect(expanded));
+            Assign(view, "expandedScreen", screen);
+            Assign(view, "expandedAspect", fitter);
+            Assign(view, "collapseButton", collapse);
+            Assign(view, "expandedBackdrop", backdropButton);
+            expanded.SetActive(false);
+        }
+
+        /// <summary>Round dark button with a white icon (video expand / shrink).</summary>
+        private static Button IconButton(Transform parent, string name, Sprite icon, float size)
+        {
+            var go = New(name, parent);
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = Rounded(go, ThemeToken.Night, size * 0.5f, 0.7f);
+            var image = New("Icon", go.transform, typeof(Image)).GetComponent<Image>();
+            image.sprite = icon;
+            image.raycastTarget = false;
+            Stretch(image.rectTransform, size * 0.22f, size * 0.22f, size * 0.22f, size * 0.22f);
+            return button;
         }
 
         /// <summary>Blue button with a gold rim ("On") shown while its option is active.</summary>
@@ -349,8 +398,7 @@ namespace SignQuest.UI.Editor
             Assign(controller, "target", target);
             Assign(controller, "encounter", encounter.GetComponent<EncounterScreen>());
             Assign(controller, "learn", learn.GetComponent<LearnSignScreen>());
-            Assign(controller, "videoFront", AssetDatabase.LoadAssetAtPath<VideoClip>(TestVideoFront));
-            Assign(controller, "videoAngle", AssetDatabase.LoadAssetAtPath<VideoClip>(TestVideoAngle));
+            Assign(controller, "library", SignVideoLibraryBuilder.Build());
             Assign(controller, "help", BuildHelp(hudCanvas));
 
             EditorSceneManager.SaveScene(scene, ScenePath);

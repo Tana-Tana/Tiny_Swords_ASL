@@ -6,9 +6,11 @@ using UnityEngine.Video;
 namespace SignQuest.UI
 {
     /// <summary>
-    /// Sample video of a sign with 0,5× / 1× / Mirror / Góc 45° buttons (UI_LAYOUT_SPEC §2). VideoPlayer →
-    /// RenderTexture → RawImage; mirroring flips the RawImage uvRect. The player runs on its own clock, so the 0.25
-    /// time scale of Sign Stance does not slow it down. Without a clip the box says so and the buttons are off.
+    /// Sample video of a sign with 0,5× / 1× buttons and a YouTube-style expand button (UI_LAYOUT_SPEC §2).
+    /// VideoPlayer → RenderTexture → RawImage, always fitted inside its box (never cropped). The expanded view is a
+    /// child with its own sorting canvas, stretched over the whole root canvas and showing the same RenderTexture,
+    /// so playback simply carries on. The player runs on its own clock, so the 0.25 time scale of Sign Stance does
+    /// not slow it down. Without a clip the box says so and the buttons are off.
     /// </summary>
     [RequireComponent(typeof(VideoPlayer))]
     public sealed class SignVideoView : MonoBehaviour
@@ -22,25 +24,32 @@ namespace SignQuest.UI
         [SerializeField] private GameObject halfSpeedOn;
         [SerializeField] private Button normalSpeedButton;
         [SerializeField] private GameObject normalSpeedOn;
-        [SerializeField] private Button mirrorButton;
-        [SerializeField] private GameObject mirrorOn;
-        [SerializeField] private Button angleButton;
-        [SerializeField] private GameObject angleOn;
-        [Tooltip("Learners copy the sample like a mirror image, so mirroring starts on.")]
-        [SerializeField] private bool mirror = true;
-        [SerializeField] private bool halfSpeed = true;
+        [SerializeField] private bool halfSpeed;
+
+        [Header("Expanded")]
+        [SerializeField] private Button expandButton;
+        [Tooltip("Inactive child with an override-sorting Canvas: dark backdrop, big screen, collapse button.")]
+        [SerializeField] private RectTransform expandedRoot;
+        [SerializeField] private RawImage expandedScreen;
+        [SerializeField] private AspectRatioFitter expandedAspect;
+        [SerializeField] private Button collapseButton;
+        [Tooltip("The dark backdrop: clicking it collapses too.")]
+        [SerializeField] private Button expandedBackdrop;
+        [Tooltip("Drawn this many sorting orders above the popup's canvas.")]
+        [SerializeField] private int expandedSortingOffset = 50;
 
         private VideoPlayer _player;
         private RenderTexture _texture;
-        private VideoClip _front;
-        private VideoClip _angle;
+        private VideoClip _clip;
         private string _glyph;
-        private bool _useAngle;
         private bool _playing;
+        // False from a clip change until its first frame reaches the texture, so the last frame of the previous
+        // sign never shows.
+        private bool _hasFrame;
+        private bool _expanded;
 
-        public bool Mirror => mirror;
         public bool HalfSpeed => halfSpeed;
-        public bool UsingAngle => _useAngle && _angle != null;
+        public bool Expanded => _expanded;
 
         private void Awake()
         {
@@ -51,13 +60,34 @@ namespace SignQuest.UI
             _player.audioOutputMode = VideoAudioOutputMode.None;
             _player.timeReference = VideoTimeReference.Freerun;
             _player.skipOnDrop = true;
+            _player.frameReady += OnFrameReady;
             halfSpeedButton.onClick.AddListener(() => SetHalfSpeed(true));
             normalSpeedButton.onClick.AddListener(() => SetHalfSpeed(false));
-            mirrorButton.onClick.AddListener(() => SetMirror(!mirror));
-            angleButton.onClick.AddListener(() => SetAngle(!_useAngle));
-            // Play may have been asked for while the popup was still inactive.
-            if (_playing) Play();
-            else Apply();
+            expandButton.onClick.AddListener(() => SetExpanded(true));
+            collapseButton.onClick.AddListener(() => SetExpanded(false));
+            expandedBackdrop.onClick.AddListener(() => SetExpanded(false));
+            Apply();
+        }
+
+        // Play may have been asked for while the popup was still inactive, or the view was hidden while playing.
+        private void OnEnable()
+        {
+            // Closed while expanded (OnDisable could only clear the flag): no backdrop flash on reopen.
+            if (!_expanded && expandedRoot.gameObject.activeSelf) expandedRoot.gameObject.SetActive(false);
+            if (_playing && _player != null) Play();
+        }
+
+        private void OnDisable()
+        {
+            if (_player != null) _player.Stop();
+            // Hierarchy changes are not allowed while deactivating: LateUpdate hides the expanded view on return.
+            _expanded = false;
+        }
+
+        private void LateUpdate()
+        {
+            if (expandedRoot.gameObject.activeSelf != _expanded) expandedRoot.gameObject.SetActive(_expanded);
+            if (_expanded) CoverRootCanvas();
         }
 
         private void OnDestroy()
@@ -67,14 +97,17 @@ namespace SignQuest.UI
             Destroy(_texture);
         }
 
-        /// <summary>Sets the clips of a sign. Keeps playing when they did not change.</summary>
-        public void SetClips(string glyph, VideoClip front, VideoClip angle)
+        /// <summary>Sets the clip of a sign. Keeps playing (and the chosen speed) when it did not change.</summary>
+        public void SetClip(string glyph, VideoClip clip)
         {
             _glyph = glyph;
-            if (front == _front && angle == _angle) return;
-            _front = front;
-            _angle = angle;
-            _useAngle = false;
+            if (clip == _clip)
+            {
+                Apply();
+                return;
+            }
+            _clip = clip;
+            _hasFrame = false;
             if (_playing) Play();
             else Apply();
         }
@@ -82,18 +115,23 @@ namespace SignQuest.UI
         public void Play()
         {
             _playing = true;
-            if (_player == null) return; // Awake not run yet: Apply there.
-            var clip = UsingAngle ? _angle : _front;
-            if (clip == null)
+            if (_player == null) return; // Awake not run yet: OnEnable plays.
+            if (_clip == null)
             {
                 _player.Stop();
                 Apply();
                 return;
             }
-            EnsureTexture(clip);
-            if (_player.clip != clip) _player.clip = clip;
+            EnsureTexture(_clip);
+            if (_player.clip != _clip)
+            {
+                _hasFrame = false;
+                _player.clip = _clip;
+                ClearTexture();
+            }
+            if (!_hasFrame) _player.sendFrameReadyEvents = true;
             _player.playbackSpeed = halfSpeed ? 0.5f : 1f;
-            _player.Play();
+            if (isActiveAndEnabled) _player.Play();
             Apply();
         }
 
@@ -101,6 +139,8 @@ namespace SignQuest.UI
         {
             _playing = false;
             if (_player != null) _player.Stop();
+            // May run while the popup is being deactivated (UIScreen.OnDisable → OnClosed): LateUpdate hides it.
+            _expanded = false;
         }
 
         public void SetHalfSpeed(bool value)
@@ -110,22 +150,56 @@ namespace SignQuest.UI
             Apply();
         }
 
-        public void SetMirror(bool value)
+        public void SetExpanded(bool value)
         {
-            mirror = value;
-            Apply();
+            _expanded = value && _clip != null && isActiveAndEnabled;
+            if (expandedRoot.gameObject.activeSelf == _expanded) return;
+            expandedRoot.gameObject.SetActive(_expanded);
+            if (!_expanded) return;
+            // After SetActive: a nested canvas drops overrideSorting set while it was inactive.
+            var canvas = expandedRoot.GetComponent<Canvas>();
+            var parentCanvas = screen.canvas;
+            canvas.overrideSorting = true;
+            canvas.sortingLayerID = parentCanvas.sortingLayerID;
+            canvas.sortingOrder = parentCanvas.sortingOrder + expandedSortingOffset;
+            CoverRootCanvas();
         }
 
-        public void SetAngle(bool value)
+        public void ToggleExpanded() => SetExpanded(!_expanded);
+
+        /// <summary>Stretches the expanded view over the root canvas, wherever this view sits in the layout.</summary>
+        private void CoverRootCanvas()
         {
-            _useAngle = value && _angle != null;
-            if (_playing) Play();
-            else Apply();
+            var root = (RectTransform)screen.canvas.rootCanvas.transform;
+            var parent = (RectTransform)expandedRoot.parent;
+            expandedRoot.anchorMin = expandedRoot.anchorMax = expandedRoot.pivot = new Vector2(0.5f, 0.5f);
+            expandedRoot.rotation = root.rotation;
+            expandedRoot.position = root.TransformPoint(root.rect.center);
+            float scale = parent.lossyScale.x > 0f ? root.lossyScale.x / parent.lossyScale.x : 1f;
+            expandedRoot.sizeDelta = root.rect.size * scale;
+        }
+
+        /// <summary>The texture may be reused by the next sign: never let its last frame show again.</summary>
+        private void ClearTexture()
+        {
+            var previous = RenderTexture.active;
+            RenderTexture.active = _texture;
+            GL.Clear(false, true, Color.clear);
+            RenderTexture.active = previous;
+        }
+
+        private void OnFrameReady(VideoPlayer player, long frame)
+        {
+            player.sendFrameReadyEvents = false;
+            _hasFrame = true;
+            Apply();
         }
 
         private void EnsureTexture(VideoClip clip)
         {
             int width = (int)clip.width, height = (int)clip.height;
+            float ratio = height > 0 ? (float)width / height : 16f / 9f;
+            aspect.aspectRatio = expandedAspect.aspectRatio = ratio;
             if (_texture != null && _texture.width == width && _texture.height == height) return;
             if (_texture != null)
             {
@@ -133,24 +207,21 @@ namespace SignQuest.UI
                 Destroy(_texture);
             }
             _texture = new RenderTexture(width, height, 0) { name = "SignVideo" };
-            if (aspect != null && height > 0) aspect.aspectRatio = (float)width / height;
             _player.targetTexture = _texture;
-            screen.texture = _texture;
+            screen.texture = expandedScreen.texture = _texture;
         }
 
         private void Apply()
         {
-            bool hasClip = _front != null;
-            screen.enabled = hasClip && _texture != null;
-            screen.uvRect = mirror ? new Rect(1f, 0f, -1f, 1f) : new Rect(0f, 0f, 1f, 1f);
+            bool hasClip = _clip != null;
+            screen.enabled = expandedScreen.enabled = hasClip && _texture != null && _hasFrame;
             placeholder.SetActive(!hasClip);
             if (!hasClip) placeholderText.text = $"Chưa có video mẫu {_glyph}";
-            halfSpeedButton.interactable = normalSpeedButton.interactable = mirrorButton.interactable = hasClip;
-            angleButton.interactable = hasClip && _angle != null;
+            halfSpeedButton.interactable = normalSpeedButton.interactable = hasClip;
             halfSpeedOn.SetActive(hasClip && halfSpeed);
             normalSpeedOn.SetActive(hasClip && !halfSpeed);
-            mirrorOn.SetActive(hasClip && mirror);
-            angleOn.SetActive(UsingAngle);
+            expandButton.gameObject.SetActive(hasClip);
+            if (!hasClip) _expanded = false;
         }
     }
 }

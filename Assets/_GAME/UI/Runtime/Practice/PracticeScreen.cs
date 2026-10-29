@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace SignQuest.UI
@@ -125,7 +126,7 @@ namespace SignQuest.UI
                 video.gameObject.SetActive(showVideo);
                 if (showVideo && IsOpen) video.Play();
             }
-            video.SetClips(sign.Glyph, sign.Video, sign.VideoAngle);
+            video.SetClip(sign.Glyph, sign.Video);
             hint.Render(m.Hint);
 
             cameraInfo.text = m.CameraFps > 0 ? $"CAM · mirror · {m.CameraFps} fps" : "CAM · mirror";
@@ -197,7 +198,28 @@ namespace SignQuest.UI
 
         protected override void OnOpened()
         {
+            _openedFrame = Time.frameCount;
+            video.SetHalfSpeed(false);
             if (video.gameObject.activeSelf) video.Play();
+        }
+
+        /// <summary>Esc first shrinks an expanded video, then closes the popup.</summary>
+        public override void OnEscape()
+        {
+            if (video.Expanded) video.SetExpanded(false);
+            else base.OnEscape();
+        }
+
+        // F expands / shrinks the video like on YouTube; keys only reach the top popup. F is also the world's
+        // interact key, so the press that opened this popup is ignored.
+        private int _openedFrame = -1;
+
+        private void Update()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard == null || !IsOpen || Time.frameCount == _openedFrame) return;
+            if (UIScreenStack.Instance == null || UIScreenStack.Instance.Top != this) return;
+            if (keyboard.fKey.wasPressedThisFrame && video.gameObject.activeInHierarchy) video.ToggleExpanded();
         }
 
         protected override void OnClosed() => video.Stop();

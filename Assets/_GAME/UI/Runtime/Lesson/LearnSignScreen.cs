@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace SignQuest.UI
 {
@@ -55,7 +56,7 @@ namespace SignQuest.UI
             context.text = m.Context;
             dots.Render(m.Dots());
 
-            video.SetClips(lesson.Glyph, lesson.Video, lesson.VideoAngle);
+            video.SetClip(lesson.Glyph, lesson.Video);
             cameraInfo.text = m.CameraFps > 0 ? $"CAM CỦA BẠN · mirror · {m.CameraFps} fps" : "CAM CỦA BẠN · mirror";
             bool attempted = m.LastScore >= 0;
             lastAttempt.SetActive(attempted || !string.IsNullOrEmpty(m.Feedback));
@@ -80,7 +81,31 @@ namespace SignQuest.UI
             rewardText.text = "<b>Lần đầu học</b> " + lesson.FirstReward;
         }
 
-        protected override void OnOpened() => video.Play();
+        protected override void OnOpened()
+        {
+            _openedFrame = Time.frameCount;
+            video.SetHalfSpeed(false);
+            video.Play();
+        }
+
+        /// <summary>Esc first shrinks an expanded video, then closes the lesson.</summary>
+        public override void OnEscape()
+        {
+            if (video.Expanded) video.SetExpanded(false);
+            else base.OnEscape();
+        }
+
+        // F expands / shrinks the video like on YouTube; keys only reach the top popup. F is also the world's
+        // interact key, so the press that opened this popup is ignored.
+        private int _openedFrame = -1;
+
+        private void Update()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard == null || !IsOpen || Time.frameCount == _openedFrame) return;
+            if (UIScreenStack.Instance == null || UIScreenStack.Instance.Top != this) return;
+            if (keyboard.fKey.wasPressedThisFrame) video.ToggleExpanded();
+        }
 
         protected override void OnClosed()
         {
