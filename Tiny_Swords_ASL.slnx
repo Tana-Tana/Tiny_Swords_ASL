@@ -6,6 +6,7 @@
   <Project Path="SignQuest.UI.csproj" />
   <Project Path="UniTask.Linq.csproj" />
   <Project Path="SignQuest.UI.Editor.csproj" />
+  <Project Path="SignQuest.Demo.csproj" />
   <Project Path="IngameDebugConsole.Runtime.csproj" />
   <Project Path="SignQuest.Gameplay.csproj" />
   <Project Path="Febucci.TextAnimator.Editor.csproj" />
