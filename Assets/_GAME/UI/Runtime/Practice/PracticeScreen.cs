@@ -203,6 +203,9 @@ namespace SignQuest.UI
             if (video.gameObject.activeSelf) video.Play();
         }
 
+        /// <summary>Plays the sample video at 0.5× (hint level 2); opening the popup resets it to 1×.</summary>
+        public void SetVideoHalfSpeed(bool value) => video.SetHalfSpeed(value);
+
         /// <summary>Esc first shrinks an expanded video, then closes the popup.</summary>
         public override void OnEscape()
         {
