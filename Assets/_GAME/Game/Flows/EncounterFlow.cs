@@ -22,6 +22,8 @@ namespace SignQuest.Game
         public Action<bool> Done;
         /// <summary>Chest/door: how many correct signs open it (a rune door asks F then OPEN = 2).</summary>
         public int Locks = 1;
+        /// <summary>Lesson text when the first sign is not learned yet; empty = a default by kind.</summary>
+        public string TeachContext;
     }
 
     /// <summary>
@@ -84,6 +86,7 @@ namespace SignQuest.Game
             bool monster = request.Kind == EncounterKind.Monster;
             string what = _ctx.KindOf(pick.Glyph) == SignKind.Letter ? "chữ " + pick.Glyph : pick.Glyph;
             _lessons.Require(pick.Glyph,
+                !string.IsNullOrEmpty(request.TeachContext) ? request.TeachContext :
                 monster ? $"{request.Name} chặn đường! Học {what} để ra đòn." : $"{request.Name} khoá bằng ký hiệu {pick.Glyph}. Ký đúng 3 lần để học.",
                 () => Open(pick), () => End(false));
         }
