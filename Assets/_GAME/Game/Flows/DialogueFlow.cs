@@ -76,6 +76,13 @@ namespace SignQuest.Game
             _hintLevel = 0;
             _hintGlyph = null;
             _model = _runner.BuildModel();
+            if (_model.Choices.Count == 0)
+            {
+                UnityEngine.Debug.LogWarning($"[Game] {_runner.Data.NpcName}: no usable answer on line {_runner.LineIndex}; skipped");
+                if (_runner.SkipUnanswerable()) ShowLine();
+                else Finish(true);
+                return;
+            }
             var first = _model.Choices.Count > 0 ? _model.Choices[0] : null;
             if (first != null && !first.Learned)
             {

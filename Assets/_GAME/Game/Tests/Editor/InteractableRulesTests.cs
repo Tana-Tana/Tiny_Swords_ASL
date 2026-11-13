@@ -51,6 +51,17 @@ namespace SignQuest.Game.Tests
         }
 
         [Test]
+        public void ReplayIfDone_FlagSetButStepWaiting_RaisesEvent()
+        {
+            var ctx = new GameContext { Progress = _p, Events = _events, Quests = _log };
+            Assert.IsFalse(Interactable.ReplayIfDone(ctx, "met:ba-vu", "talk:ba-vu"));
+            Assert.AreEqual("talk:ba-vu", _log.CurrentTarget);
+            _p.Flags.Add("met:ba-vu"); // e.g. saved mid thank-you, before the event
+            Assert.IsTrue(Interactable.ReplayIfDone(ctx, "met:ba-vu", "talk:ba-vu"));
+            Assert.AreEqual("talk:dan-lang-1", _log.CurrentTarget);
+        }
+
+        [Test]
         public void Available_HiddenByFlag()
         {
             _p.Flags.Add("defeated:goblin-1");

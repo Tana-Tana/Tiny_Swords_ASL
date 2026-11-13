@@ -25,6 +25,8 @@ namespace SignQuest.Game
             _quests = (quests ?? Array.Empty<QuestData>()).Where(q => q != null && !string.IsNullOrEmpty(q.Id)).ToList();
             Current = Find(progress.QuestId);
             events.Raised += OnEvent;
+            // A quest finished in a build where it had no next quest: go on to the one added since.
+            if (IsFinished && Find(Current.NextId) != null) Start(Current.NextId);
         }
 
         public QuestData Current { get; private set; }

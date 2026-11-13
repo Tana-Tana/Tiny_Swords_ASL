@@ -101,6 +101,31 @@ namespace SignQuest.Game.Tests
         }
 
         [Test]
+        public void LineWithNoUsableCard_IsSkippedAlongItsFirstCard()
+        {
+            var data = BaVu();
+            data.Lines[0].Choices[0].Sign = "WE"; // off, no fallback: line 0 has no card left
+            var runner = new DialogueRunner(data, Catalog(), new InMemorySignBook(), firstMeet: false);
+            runner.BuildModel();
+            Assert.IsTrue(runner.SkipUnanswerable());
+            Assert.AreEqual(1, runner.LineIndex);
+            Assert.IsFalse(runner.SkipUnanswerable()); // line 1 has cards: nothing to skip
+            Assert.AreEqual(1, runner.LineIndex);
+        }
+
+        [Test]
+        public void LastLineWithNoUsableCard_Ends()
+        {
+            var data = BaVu();
+            data.Lines[0].Choices[0].Sign = "WE";
+            data.Lines[0].Choices[0].NextLine = -1;
+            var runner = new DialogueRunner(data, Catalog(), new InMemorySignBook(), firstMeet: false);
+            runner.BuildModel();
+            Assert.IsFalse(runner.SkipUnanswerable());
+            Assert.IsTrue(runner.Ended);
+        }
+
+        [Test]
         public void SingleLine_HasNoStepLabel()
         {
             var data = new DialogueData

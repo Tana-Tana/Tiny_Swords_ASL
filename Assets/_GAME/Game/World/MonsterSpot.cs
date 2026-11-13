@@ -36,7 +36,7 @@ namespace SignQuest.Game
 
         public override void Restore(GameContext ctx)
         {
-            if (ctx.Progress.Flags.Contains(DefeatedFlag)) gameObject.SetActive(false);
+            if (ReplayIfDone(ctx, DefeatedFlag, EventId)) gameObject.SetActive(false);
         }
 
         protected override void Run(GameContext ctx, GameFlows flows)

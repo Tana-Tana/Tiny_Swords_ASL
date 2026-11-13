@@ -44,6 +44,18 @@ namespace SignQuest.Game
             Run(ctx, flows);
         }
 
+        /// <summary>
+        /// When the object is already done (<paramref name="doneFlag"/> set) its event is raised again, so a quest step
+        /// still waiting for it (saved between the flag and the event, or a quest replayed) moves on. Raising twice is
+        /// harmless: only the current step's event advances a quest. True when the object was done.
+        /// </summary>
+        public static bool ReplayIfDone(GameContext ctx, string doneFlag, string eventId)
+        {
+            if (string.IsNullOrEmpty(doneFlag) || !ctx.Progress.Flags.Contains(doneFlag)) return false;
+            ctx.Events.Raise(eventId);
+            return true;
+        }
+
         /// <summary>Puts the object in its saved state (opened chest, beaten monster) after loading.</summary>
         public virtual void Restore(GameContext ctx)
         {

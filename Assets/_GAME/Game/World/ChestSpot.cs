@@ -48,7 +48,7 @@ namespace SignQuest.Game
 
         protected override void Run(GameContext ctx, GameFlows flows)
         {
-            if (ctx.Progress.Flags.Contains(OpenedFlag(ctx.Progress)))
+            if (ReplayIfDone(ctx, OpenedFlag(ctx.Progress), EventId))
             {
                 Toast.Show(lockMode == ChestLock.Review ? "Rương Ôn đã mở hôm nay, mai quay lại nhé" : "Rương đã mở rồi");
                 return;

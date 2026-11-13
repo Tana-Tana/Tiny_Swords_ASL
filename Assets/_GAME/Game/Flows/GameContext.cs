@@ -56,20 +56,13 @@ namespace SignQuest.Game
                 Mode = kind == SignKind.Letter ? AslMode.Alphabet : AslMode.Words,
                 Target = target,
                 ChoiceIndex = correct ? 0 : -1,
-                Seen = correct ? target : WrongGuess(target, kind),
+                // No known confusable: "unsure", which the book does not count as a confusion.
+                Seen = correct ? target : Catalog.Find(target)?.FirstConfusable?.Glyph ?? "?",
                 Score = correct
                     ? new SignScoreResult { Score = 86, Confidence = 0.92f, Stability = 0.88f, Speed = 0.74f }
                     : new SignScoreResult { Score = 31, Confidence = 0.35f, Stability = 0.42f, Speed = 0.5f },
                 Owner = Input?.Owner,
             };
-        }
-
-        private string WrongGuess(string target, SignKind kind)
-        {
-            var confusable = Catalog.Find(target)?.FirstConfusable;
-            if (!string.IsNullOrEmpty(confusable?.Glyph)) return confusable.Glyph;
-            if (kind == SignKind.Letter) return target == "A" ? "S" : "A";
-            return target == "NO" ? "YES" : "NO";
         }
     }
 }

@@ -80,6 +80,27 @@ namespace SignQuest.Game
             return true;
         }
 
+        /// <summary>The conversation ran past its last line.</summary>
+        public bool Ended { get; private set; }
+
+        /// <summary>
+        /// A line whose cards are all unusable (signs turned off, no fallback) cannot be answered: follow its first
+        /// card's next line instead. True when it moved to another line; false when the line has cards, or when
+        /// there was no next line (then <see cref="Ended"/>).
+        /// </summary>
+        public bool SkipUnanswerable()
+        {
+            if (_shown.Count > 0 || Line == null) return false;
+            var first = Line.Choices != null && Line.Choices.Count > 0 ? Line.Choices[0] : null;
+            if (first != null && first.NextLine >= 0 && first.NextLine < _data.Lines.Count && first.NextLine != LineIndex)
+            {
+                LineIndex = first.NextLine;
+                return true;
+            }
+            Ended = true;
+            return false;
+        }
+
         /// <summary>Every sign the conversation asks for, in order, for the first-meeting card.</summary>
         private IEnumerable<string> Teaches() =>
             _data.Lines.SelectMany(l => l.Choices ?? new List<DialogueChoice>())

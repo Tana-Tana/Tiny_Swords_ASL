@@ -101,6 +101,19 @@ namespace SignQuest.Game.Tests
         }
 
         [Test]
+        public void Restore_FinishedQuestWithNewNext_StartsNext()
+        {
+            _p.QuestId = "M03";
+            _p.QuestStep = 3; // finished in a build where M03 had no next quest
+            var chapter = Chapter();
+            chapter[2].NextId = "M04";
+            chapter.Add(Quest("M04", null, ("Lên lâu đài", "open:cong-lau-dai", 0)));
+            var restored = new QuestLog(_p, new GameEvents(), chapter);
+            Assert.AreEqual("M04", restored.Current.Id);
+            Assert.AreEqual("open:cong-lau-dai", restored.CurrentTarget);
+        }
+
+        [Test]
         public void Restore_UnknownQuest_NoCurrent()
         {
             _p.QuestId = "M99";
