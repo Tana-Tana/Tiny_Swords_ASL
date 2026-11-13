@@ -138,6 +138,20 @@ namespace SignQuest.Game.Tests
         }
 
         [Test]
+        public void Station_StrongSignInWeakSlot_IsCalledReview()
+        {
+            var catalog = Catalog();
+            var p = new PlayerProgress(catalog);
+            p.Add("HELLO");
+            p.Add("YES");
+            Times(p, "HELLO", 4, 0);
+            Times(p, "YES", 5, 0);
+            var plan = new SignQueue(p, catalog).BuildStationPlan();
+            Assert.AreEqual("HELLO", plan[1].Glyph);
+            Assert.AreEqual("Ôn lại · đúng 4/4", plan[1].Reason);
+        }
+
+        [Test]
         public void Station_TwoSigns_FillsFiveTurns()
         {
             var catalog = Catalog();

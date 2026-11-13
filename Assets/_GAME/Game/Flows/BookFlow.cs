@@ -49,7 +49,7 @@ namespace SignQuest.Game
                     Medal = Mastery.Medal(s),
                     Accuracy = learned && s.Attempts > 0 ? s.Accuracy : -1,
                     ReviewTag = Mastery.ReviewTag(s),
-                    SeenAt = string.IsNullOrEmpty(info.SeenAt) ? "chưa gặp" : info.SeenAt,
+                    SeenAt = string.IsNullOrEmpty(info.SeenAt) ? "nơi chưa khám phá" : info.SeenAt,
                     LearnedOrder = s?.LearnedOrder ?? 0,
                 });
             }

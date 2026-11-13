@@ -60,6 +60,14 @@ namespace SignQuest.Game.Tests
         }
 
         [Test]
+        public void FirstMeet_SkippedWhenNpcHasNoIntro()
+        {
+            var data = BaVu();
+            data.IntroDescription = "";
+            Assert.IsNull(new DialogueRunner(data, Catalog(), new InMemorySignBook(), firstMeet: true).BuildModel().FirstMeet);
+        }
+
+        [Test]
         public void Model_UsesFallbackGlyph_DropsUnusableChoiceWithoutFallback()
         {
             var runner = new DialogueRunner(BaVu(), Catalog(), new InMemorySignBook(), firstMeet: false);

@@ -82,7 +82,9 @@ namespace SignQuest.Game
             var weak = learned.Where(s => s != warm).Take(2).ToList();
             while (weak.Count < 2) weak.Add(weak[0]);
             foreach (var s in weak)
-                plan.Add(new SignPick(s.Glyph, "Ôn điểm yếu · AI chọn vì " + Mastery.WhyReview(s).ToLowerInvariant()));
+                plan.Add(new SignPick(s.Glyph, IsWeak(s)
+                    ? "Ôn điểm yếu · AI chọn vì " + Mastery.WhyReview(s).ToLowerInvariant()
+                    : $"Ôn lại · đúng {s.Correct}/{s.Attempts}"));
 
             var rest = learned.Where(s => s != warm && !weak.Contains(s)).OrderBy(s => s.LearnedOrder).ToList();
             rest.AddRange(learned.OrderBy(s => s.LearnedOrder));

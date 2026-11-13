@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b26d336925ce2e4eb30aba7f8b58be3, type: 3}
+  m_Name: BaVu_M01
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.DialogueAsset
+  NpcName: "B\xE0 V\xFA"
+  Portrait: {fileID: 0}
+  IntroChapter: "CH\u01AF\u01A0NG 0"
+  IntroDescription: "Ng\u01B0\u1EDDi nu\xF4i Pim t\u1EEB nh\u1ECF, hi\u1EC3u Pim
+    h\u01A1n ai h\u1EBFt."
+  IntroLocation: "Nh\xE0 B\xE0 V\xFA \xB7 L\xE0ng Kh\u1EDFi \u0110\u1EA7u"
+  QuestLabel: "M01 \xB7 Bu\u1ED5i s\xE1ng \u1EDF l\xE0ng"
+  Lines:
+  - Text: "\u201CPim d\u1EADy r\u1ED3i \xE0? Ch\xE0o b\xE0 m\u1ED9t ti\u1EBFng n\xE0o.\u201D"
+    TeachContext: "B\xE0 V\xFA: \u201CPim d\u1EADy r\u1ED3i \xE0? Ch\xE0o b\xE0 \u0111i
+      ch\xE1u!\u201D K\xFD \u0111\xFAng 3 l\u1EA7n \u0111\u1EC3 th\xEAm HELLO v\xE0o
+      S\u1ED5."
+    Choices:
+    - Sign: HELLO
+      FallbackSign: 
+      Meaning: "\u201CCh\xE1u ch\xE0o b\xE0 \u1EA1\u201D"
+      NextLine: 1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: 
+  - Text: "\u201CNgoan l\u1EAFm! Ch\xE1u c\xF3 \u0111\xF3i kh\xF4ng?\u201D"
+    TeachContext: "B\xE0 V\xFA h\u1ECFi \u201CCh\xE1u c\xF3 \u0111\xF3i kh\xF4ng?\u201D.
+      H\u1ECDc YES \u0111\u1EC3 tr\u1EA3 l\u1EDDi b\xE0."
+    Choices:
+    - Sign: YES
+      FallbackSign: 
+      Meaning: "\u201CC\xF3 \u1EA1, ch\xE1u \u0111\xF3i\u201D"
+      NextLine: -1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: "B\xE0 V\xFA: \u201CV\u1EADy \u0103n s\xE1ng th\xF4i! \u0102n
+        xong ra l\xE0ng ch\xE0o m\u1ECDi ng\u01B0\u1EDDi nh\xE9.\u201D"
+    - Sign: NO
+      FallbackSign: 
+      Meaning: "\u201CCh\xE1u kh\xF4ng \u0111\xF3i\u201D"
+      NextLine: -1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: "B\xE0 V\xFA: \u201CKh\xF4ng \u0111\xF3i \xE0? V\u1EADy ra l\xE0ng
+        ch\xE0o m\u1ECDi ng\u01B0\u1EDDi nh\xE9.\u201D"
+  AfterFirstTime: {fileID: 11400000, guid: 85c9c5bc9c524da4b89a5f62616f6fb5, type: 2}

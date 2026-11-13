@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b26d336925ce2e4eb30aba7f8b58be3, type: 3}
+  m_Name: DanLang2
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.DialogueAsset
+  NpcName: "Ng\u01B0\u1EDDi b\xE1n h\xE0ng"
+  Portrait: {fileID: 0}
+  IntroChapter: 
+  IntroDescription: 
+  IntroLocation: 
+  QuestLabel: "M02 \xB7 Kh\xF4ng ai hi\u1EC3u"
+  Lines:
+  - Text: "\u201CC\u1EADu mu\u1ED1n mua g\xEC \xE0?\u201D"
+    TeachContext: "Ng\u01B0\u1EDDi b\xE1n h\xE0ng h\u1ECFi \u201CC\u1EADu mu\u1ED1n
+      mua g\xEC \xE0?\u201D. H\u1ECDc NO \u0111\u1EC3 tr\u1EA3 l\u1EDDi."
+    Choices:
+    - Sign: NO
+      FallbackSign: 
+      Meaning: "\u201CKh\xF4ng \u1EA1\u201D"
+      NextLine: -1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: "Ng\u01B0\u1EDDi b\xE1n h\xE0ng nh\xFAn vai. Kh\xF4ng ai \u1EDF
+        \u0111\xE2y hi\u1EC3u k\xFD hi\u1EC7u\u2026"
+  AfterFirstTime: {fileID: 0}

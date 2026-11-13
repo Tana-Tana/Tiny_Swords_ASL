@@ -42,7 +42,7 @@ namespace SignQuest.Game
                 Step = count > 1 ? $"{LineIndex + 1} / {count}" : "",
                 Line = line?.Text,
             };
-            if (_firstMeet && LineIndex == 0)
+            if (_firstMeet && LineIndex == 0 && !string.IsNullOrEmpty(_data.IntroDescription))
             {
                 m.FirstMeet = new NpcIntroInfo
                 {

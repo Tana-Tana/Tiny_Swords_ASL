@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7627a0634eb2de243afd0da1ebd01505, type: 3}
+  m_Name: M03
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.QuestDefinition
+  Id: M03
+  Type: 0
+  Chapter: "CH\u01AF\u01A0NG 0"
+  Title: "R\u01B0\u01A1ng T\u1EADp S\u1EF1"
+  Next: {fileID: 0}
+  Steps:
+  - Text: "M\u1EDF R\u01B0\u01A1ng T\u1EADp S\u1EF1 b\xEAn h\u1ED3 (OPEN)"
+    CompleteOn: open:ruong-tap-su
+    StartToast: 
+    RewardExp: 0
+    RewardCoins: 0
+  - Text: "Luy\u1EC7n \u1EDF Tr\u1EA1m Luy\u1EC7n T\u1EADp (nh\xE0 l\xEDnh)"
+    CompleteOn: station:done
+    StartToast: 
+    RewardExp: 0
+    RewardCoins: 0
+  - Text: "M\u1EDF S\u1ED5 K\xFD Hi\u1EC7u (ph\xEDm B)"
+    CompleteOn: book:open
+    StartToast: 
+    RewardExp: 0
+    RewardCoins: 0
