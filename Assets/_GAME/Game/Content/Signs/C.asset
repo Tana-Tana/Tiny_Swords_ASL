@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b203070ff1451ea4d9aaeb763359e0f5, type: 3}
+  m_Name: C
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.SignDefinition
+  Glyph: C
+  Kind: 0
+  Meaning: "Ch\u1EEF C"
+  Handshape: "C\xE1c ng\xF3n v\xE0 ng\xF3n c\xE1i cong l\u1EA1i th\xE0nh h\xECnh
+    ch\u1EEF C"
+  Location: "Tr\u01B0\u1EDBc vai"
+  Movement: "Gi\u1EEF y\xEAn"
+  Hints: []
+  Confusables:
+  - Glyph: O
+    Note: "\u0111\u1EA7u c\xE1c ng\xF3n ch\u1EA1m ng\xF3n c\xE1i, kh\xE9p th\xE0nh
+      v\xF2ng tr\xF2n."
+  Tier: 0
+  EnabledInGame: 1
+  ModelSupported: 1
+  SeenAt: Goblin

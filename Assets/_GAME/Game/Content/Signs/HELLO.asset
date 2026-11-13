@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b203070ff1451ea4d9aaeb763359e0f5, type: 3}
+  m_Name: HELLO
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.SignDefinition
+  Glyph: HELLO
+  Kind: 1
+  Meaning: "\u201Cxin ch\xE0o\u201D"
+  Handshape: "B\xE0n tay m\u1EDF, b\u1ED1n ng\xF3n kh\xE9p"
+  Location: "C\u1EA1nh tr\xE1n"
+  Movement: "\u0110\u01B0a tay t\u1EEB tr\xE1n ra ngo\xE0i, nh\u01B0 ch\xE0o ki\u1EC3u
+    nh\xE0 binh"
+  Hints: []
+  Confusables: []
+  Tier: 0
+  EnabledInGame: 1
+  ModelSupported: 1
+  SeenAt: "B\xE0 V\xFA"
