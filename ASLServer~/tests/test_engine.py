@@ -8,7 +8,13 @@ from asl_server.engine import AslSession, Detectors, _xy
 from asl_server.words_v4.features import raw_to_feats
 from asl_server.words_v4.segmenter import DEFAULTS as SEG_DEFAULTS
 
-ALPHABET_TEST_DIR = r"D:\Do_An\Data\alphabet\asl_alphabet_test\asl_alphabet_test"
+# Kaggle ASL Alphabet test images (<letter>_test.jpg): ASL_ALPHABET_TEST_DIR, else the training repo next to
+# this one (Game_ASL/Data/alphabet_v2/raw), else D:\Do_An. Skipped when none exists.
+ALPHABET_TEST_DIR = next(
+    (d for d in (os.environ.get("ASL_ALPHABET_TEST_DIR", ""),
+                 os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "Game_ASL", "Data", "alphabet_v2",
+                              "raw", "asl-alphabet", "asl_alphabet_test", "asl_alphabet_test"),
+                 r"D:\Do_An\Data\alphabet\asl_alphabet_test\asl_alphabet_test") if d and os.path.isdir(d)), "")
 BLACK = np.zeros((480, 640, 3), dtype=np.uint8)
 RESULT_KEYS = {"mode", "label", "confidence", "hand_present", "buffer_fill",
                "hands", "pose", "latency_ms"}

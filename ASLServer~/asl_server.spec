@@ -1,9 +1,9 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_data_files
 
-# Only the ONNX models: models/alphabet_cnn.keras is the export source (tools/export_alphabet_onnx.py).
+# Only the ONNX models (the old alphabet_cnn.keras/.onnx are no longer used).
 datas = collect_data_files("mediapipe") + [
-    ("models/alphabet_cnn.onnx", "models"),
+    ("models/alphabet_v2", "models/alphabet_v2"),  # ONNX ensemble from Game_ASL alphabet_v2/train.py
     ("models/words_v4", "models/words_v4"),     # ONNX ensemble + labels.json + calibration.json
     ("labels", "labels"),
 ]

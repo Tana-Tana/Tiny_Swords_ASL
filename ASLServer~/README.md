@@ -6,9 +6,10 @@ local WebSocket connection, runs landmark extraction (MediaPipe) and the models,
 and streams back predictions. Only binds to `127.0.0.1` — it is never exposed
 to the network.
 
-- **Alphabet**: `models/alphabet_cnn.onnx` (onnxruntime), per frame. Exported once
-  from `models/alphabet_cnn.keras` (the trained model, kept as the export source;
-  not bundled) — see *Updating the Alphabet model* below.
+- **Alphabet v2**: `models/alphabet_v2/*.onnx` — 3-seed MLP ensemble on hand-geometry
+  features (`asl_server/alphabet_v2.py`), per frame, probabilities smoothed over frames
+  (`ALPHABET_SMOOTHING`). Trained in Game_ASL `alphabet_v2/` on ~57k hands from 15
+  signer groups. The old `alphabet_cnn.*` files are no longer used or bundled.
 - **Words v4**: `models/words_v4/` — 6 ONNX models (onnxruntime) + `labels.json`
   (100 words + `NONE`) + `calibration.json` (temperature, per-word thresholds,
   confusers). Holistic landmarks → `SignSegmenter` cuts one sign (hands raised →
@@ -17,19 +18,14 @@ to the network.
 
 ## Updating the Alphabet model
 
-The server has no keras/torch. To take a new `alphabet_cnn.keras`, re-export it on a
-machine that has keras 3 + torch (the dev machine does):
+The model is trained in the Game_ASL repo (`python alphabet_v2/train.py final --seeds 3`):
 
-1. Copy the new model to `models/alphabet_cnn.keras` (labels: `labels/alphabet.json`).
-2. Install `onnx` into a separate folder — **not** into the server's environment:
-   current onnx wheels upgrade numpy to 2.x, which breaks mediapipe 0.10.14.
-   ```powershell
-   python -m pip install --no-deps --target $env:TEMP\onnx_pkgs onnx==1.17.0
-   $env:PYTHONPATH = "$env:TEMP\onnx_pkgs"; python tools/export_alphabet_onnx.py; Remove-Item Env:PYTHONPATH
-   ```
-3. `python -m pytest tests/test_alphabet_onnx.py` — compares Keras and ONNX on random
-   landmarks and on the sample images in `D:\Do_An\Data\alphabet` (skipped where
-   keras is not installed). Then `python -m pytest` and `./build.ps1`.
+1. Copy `Game_ASL/models/alphabet_v2/*.onnx` to `models/alphabet_v2/`, and
+   `Game_ASL/alphabet_v2/features.py` to `asl_server/alphabet_v2.py` if it changed
+   (keep the header line). Output order = `labels/alphabet.json` (A–Z, del, nothing, space).
+2. Regenerate `tests/fixtures/alphabet_v2_golden.npz` from Game_ASL (pts → features →
+   ensemble probabilities) so `tests/test_alphabet_v2.py` pins the copy to the original.
+3. `python -m pytest`, then `./build.ps1`.
 
 ## Updating Words v4 from the training repo
 
