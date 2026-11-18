@@ -37,16 +37,18 @@ Người **chỉ chơi bản game đã build** thì không cần Python: server 
 ## 1. Chạy trong Unity Editor
 
 1. Clone repo và mở bằng Unity **6000.3.7f1**.
-2. Cài Python 3.11 từ python.org, tick **"Add python.exe to PATH"** khi cài.
-3. Cài thư viện cho server (chạy **một lần**):
+2. Cài Python 3.11 (hoặc 3.10–3.12) từ python.org, có kèm **py launcher**.
+3. Tạo môi trường riêng cho server (chạy **một lần**):
    ```powershell
    cd <repo>\ASLServer~
-   python -m pip install -r requirements.txt
+   powershell -ExecutionPolicy Bypass -File setup_venv.ps1
    ```
-   Bộ này gồm mediapipe, opencv và onnxruntime; chạy bằng CPU, không cần GPU.
+   Script tạo `ASLServer~\.venv` và cài mediapipe, opencv, onnxruntime, websockets (chạy bằng CPU, không cần GPU).
+   Unity (chế độ PythonScript) và `build.ps1` **tự dùng** `.venv` này, nên Python chung trên máy không cần cài gì.
+   Nếu thiếu `.venv`, Unity dùng `python` trong PATH; khi đó Console báo `ModuleNotFoundError` và camera không lên.
 4. Kiểm tra server chạy được **ngoài Unity**:
    ```powershell
-   python -m asl_server.server --port 8765
+   .venv\Scripts\python.exe -m asl_server.server --port 8765
    ```
    Chờ tới khi thấy dòng `ASL_SERVER_READY port=8765` (vài giây; lần đầu sau khi bật máy có thể 10–20 giây), rồi `Ctrl+C` để tắt.
 5. Trong Unity: mở một scene (ví dụ `Assets/_GAME/Scenes/TestCam.unity`) và kéo prefab
