@@ -27,12 +27,8 @@ namespace SignQuest.UI
         [SerializeField] private Color jointColor = Color.white;
         [SerializeField, Min(0.5f)] private float boneWidth = 3f;
         [SerializeField, Min(1f)] private float jointSize = 7f;
-        [Tooltip("Display only: drawn points glide to each new result over about this many seconds, so the skeleton " +
-                 "moves at the game's frame rate instead of jumping at the recognizer's (~15-20 results/s). 0 = jump.")]
-        [SerializeField, Min(0f)] private float smoothingSeconds = 0.06f;
 
-        private readonly List<Vector2> _points = new List<Vector2>();   // drawn
-        private readonly List<Vector2> _targets = new List<Vector2>();  // latest result
+        private readonly List<Vector2> _points = new List<Vector2>();
         private readonly List<int> _handSizes = new List<int>();
         private Rect _window = new Rect(0f, 0f, 1f, 1f);
 
@@ -44,44 +40,18 @@ namespace SignQuest.UI
 
         public void SetHands(IReadOnlyList<Vector2[]> hands)
         {
-            var sizes = new List<int>();
-            _targets.Clear();
+            _points.Clear();
+            _handSizes.Clear();
             if (hands != null)
             {
                 foreach (var hand in hands)
                 {
                     if (hand == null) continue;
-                    _targets.AddRange(hand);
-                    sizes.Add(hand.Length);
+                    _points.AddRange(hand);
+                    _handSizes.Add(hand.Length);
                 }
             }
-            // A hand appeared/disappeared: nothing sensible to glide from, so jump.
-            bool sameLayout = sizes.Count == _handSizes.Count;
-            for (int i = 0; sameLayout && i < sizes.Count; i++) sameLayout = sizes[i] == _handSizes[i];
-            if (!sameLayout || smoothingSeconds <= 0f)
-            {
-                _handSizes.Clear();
-                _handSizes.AddRange(sizes);
-                _points.Clear();
-                _points.AddRange(_targets);
-            }
             SetVerticesDirty();
-        }
-
-        private void Update()
-        {
-            if (smoothingSeconds <= 0f || _points.Count != _targets.Count || _points.Count == 0) return;
-            float k = 1f - Mathf.Exp(-Time.unscaledDeltaTime / smoothingSeconds);
-            bool moved = false;
-            for (int i = 0; i < _points.Count; i++)
-            {
-                var p = _points[i];
-                var target = _targets[i];
-                if ((target - p).sqrMagnitude < 1e-8f) continue;
-                _points[i] = Vector2.Lerp(p, target, k);
-                moved = true;
-            }
-            if (moved) SetVerticesDirty();
         }
 
         /// <summary>Part of the displayed frame this overlay covers (see <see cref="CameraFeedLayout.Cover"/>).</summary>
