@@ -6,6 +6,7 @@ import pytest
 
 from asl_server.engine import AslSession, Detectors, _xy
 from asl_server.words_v4.features import raw_to_feats
+from asl_server.words_v4.segmenter import DEFAULTS as SEG_DEFAULTS
 
 ALPHABET_TEST_DIR = r"D:\Do_An\Data\alphabet\asl_alphabet_test\asl_alphabet_test"
 BLACK = np.zeros((480, 640, 3), dtype=np.uint8)
@@ -119,7 +120,8 @@ def test_early_scores_while_signing(models, golden):
         word = results[i]["word"]
         n = i - start + 1                         # frames recorded so far
         assert word["partial"] is True and word["segment"] == 1 and word["frames"] == n
-        assert n >= 10 and (n - 10) % 4 == 0
+        min_frames = SEG_DEFAULTS["min_frames"]
+        assert n >= min_frames and (n - min_frames) % 4 == 0
         want = models.predict_words(raw_to_feats(stream[start:i + 1], None))
         np.testing.assert_allclose(word["logits"], want, atol=1e-4)
     final = results[first_end]["word"]

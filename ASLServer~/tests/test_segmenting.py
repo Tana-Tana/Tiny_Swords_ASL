@@ -71,3 +71,15 @@ def test_short_segment_ended_by_lowering_is_dropped():
 def test_invalid_lower_frames(lower_frames):
     with pytest.raises(ValueError):
         GameSegmenter(lower_frames=lower_frames)
+
+
+def test_small_sign_held_then_lowered_is_emitted():
+    # STUCK-like: a small move up to the throat, held still longer than still_frames, then lowered. The hold must
+    # not cut the segment (motion < min_motion), and lowering must emit it despite the small motion.
+    seg = GameSegmenter(lower_frames=3)
+    moving = [_frame(200 - 2 * t, t=0) for t in range(10)]
+    held = [_frame(182, t=0)] * 12
+    lowered = [_frame(400, t=0) for _ in range(3)]
+    out = _push_all(seg, moving + held + lowered)
+    assert all(o is None for o in out[:-1])
+    assert out[-1] is not None and len(out[-1]) == 10 - 2 + 12 + 3
