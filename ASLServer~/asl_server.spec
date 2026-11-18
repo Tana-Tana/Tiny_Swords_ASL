@@ -5,6 +5,7 @@ from PyInstaller.utils.hooks import collect_data_files
 datas = collect_data_files("mediapipe") + [
     ("models/alphabet_v2", "models/alphabet_v2"),  # ONNX ensemble from Game_ASL alphabet_v2/train.py
     ("models/words_v4", "models/words_v4"),     # ONNX ensemble + labels.json + calibration.json
+    ("models/mp_tasks", "models/mp_tasks"),     # hand / pose / face landmarkers (engine.WORDS_DETECTOR "parallel")
     ("labels", "labels"),
 ]
 

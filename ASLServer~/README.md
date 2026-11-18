@@ -12,7 +12,10 @@ to the network.
   signer groups. The old `alphabet_cnn.*` files are no longer used or bundled.
 - **Words v4**: `models/words_v4/` — 6 ONNX models (onnxruntime) + `labels.json`
   (100 words + `NONE`) + `calibration.json` (temperature, per-word thresholds,
-  confusers). Holistic landmarks → `SignSegmenter` cuts one sign (hands raised →
+  confusers). Landmarks from `words_v4/parallel_landmarks.py` (hand / pose / face Tasks
+  landmarkers in `models/mp_tasks/`, run on 3 threads: ~36 ms/frame vs ~47 ms for Holistic;
+  same accuracy on the 2,244 ASL Citizen test clips — see Game_ASL `results/words_v4/speed/`;
+  `engine.WORDS_DETECTOR = "holistic"` switches back) → `SignSegmenter` cuts one sign (hands raised →
   lowered/still) → features → ensemble, scored once per segment. Unity verifies a
   target word with that calibration (protocol v2 hello).
 
