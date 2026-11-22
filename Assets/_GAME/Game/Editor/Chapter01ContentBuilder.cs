@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using SignQuest.UI;
@@ -9,194 +8,296 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using static SignQuest.UI.Editor.UIBuilder;
+using L = SignQuest.Game.Editor.Chapter01Layout;
 
 namespace SignQuest.Game.Editor
 {
     /// <summary>
-    /// Tools/SignQuest/Build Chapter 0–1 Content: the quest and dialogue assets of the chapter and the content scene
-    /// with its interactables, placed on Map.unity. Assets and scene objects that already exist are left alone (only
-    /// missing ones are added), so positions and text tuned by hand survive a rebuild.
+    /// Tools/SignQuest/Build Chapter 0–1 Content: the chapter's assets (<see cref="Chapter01Assets"/>) and the content
+    /// scene with its regions and interactables, placed on Map.unity (<see cref="Chapter01Layout"/>). Objects that
+    /// already exist are left alone (only missing ones are added), so positions tuned by hand survive a rebuild;
+    /// layout upgrades run once, tracked by <see cref="ContentVersion"/>.
     /// </summary>
     public static class Chapter01ContentBuilder
     {
         public const string ScenePath = "Assets/_GAME/Scenes/Chapter01_Content.unity";
-        private const string Content = "Assets/_GAME/Game/Content";
+        private const int LayoutVersion = 2;
+
         private const string NannyPrefab = "Assets/_GAME/Prefabs/NPC/Gwen.prefab";
         private const string Villager1Prefab = "Assets/_GAME/Prefabs/NPC/Maokai.prefab";
         private const string Villager2Prefab = "Assets/_GAME/Prefabs/NPC/Ryze.prefab";
         private const string GoblinPrefab = "Assets/HeroEditor4D/FantasyHeroes/Prefabs/Goblin.prefab";
-
-        // World positions on Map.unity around Pim's start (20, -8), on the same ground level (the demo's spots).
-        private static readonly Vector3 NannyAt = new Vector3(22.8f, -7.4f, 0f);
-        private static readonly Vector3 Villager1At = new Vector3(21.0f, -10.2f, 0f);
-        private static readonly Vector3 Villager2At = new Vector3(23.6f, -9.2f, 0f);
-        private static readonly Vector3 ChestAt = new Vector3(17.6f, -9.9f, 0f);
-        private static readonly Vector3 GoblinAt = new Vector3(13.0f, -3.8f, 0f);
-        // The map's red barracks north of Bà Vú: the spot at its door, the ribbon on its roof.
-        private static readonly Vector3 StationAt = new Vector3(23.5f, 2.6f, 0f);
-        private static readonly Vector3 StationSignAt = new Vector3(23.5f, 4.95f, 0f);
+        private const string HumanPrefab = "Assets/HeroEditor4D/FantasyHeroes/Prefabs/Human.prefab";
+        private const string Rocks = "Assets/Tiny Swords/Terrain/Decorations/Rocks/";
+        private const string GoldStones = "Assets/Tiny Swords/Pawn and Resources/Gold/Gold Stones/";
 
         [MenuItem("Tools/SignQuest/Build Chapter 0–1 Content")]
         public static void Build()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            var dialogues = Dialogues();
-            Quests();
+            Chapter01Assets.Dialogues();
+            Chapter01Assets.Quests();
+            Chapter01Assets.Regions();
 
             bool exists = File.Exists(ScenePath);
             var scene = exists
                 ? EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single)
                 : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             // Assets loaded after NewScene/OpenScene (they unload unused assets).
-            dialogues = Dialogues();
+            var dialogues = Chapter01Assets.Dialogues();
+            var regions = Chapter01Assets.Regions();
             var chest = TinyArt.ChestClosed.Sprite;
 
             var world = Root(scene, "Chapter01");
+            var version = world.GetComponent<ContentVersion>() ?? world.gameObject.AddComponent<ContentVersion>();
+            if (!exists) version.Version = LayoutVersion;
+
+            BuildRegions(world, regions);
+            BuildVillage(world, dialogues, chest);
+            BuildCastle(world, dialogues);
+            BuildOutskirts(world, dialogues);
+            BuildIsland(world, chest);
+            BuildDungeon(world, dialogues, chest);
+            Upgrade(world, version);
+            BuildLabels(world);
+
+            EditorUtility.SetDirty(world.gameObject);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            Debug.Log($"[Game] Content scene {(exists ? "updated" : "written")}: {ScenePath} (layout v{version.Version})");
+        }
+
+        // ---- layout upgrades (once each) ----
+
+        private static void Upgrade(Transform world, ContentVersion version)
+        {
+            if (version.Version < 2)
+            {
+                // v2: the demo's goblin becomes M07's first goblin, at the outskirts (unless Tân already moved it).
+                var goblin = world.Find("Goblin1");
+                var spot = goblin != null ? goblin.GetComponent<MonsterSpot>() : null;
+                if (spot != null)
+                {
+                    spot.Setup("Goblin", "Đánh Goblin", "defeat:goblin-1", 2f, "M07", 1);
+                    spot.SetupFight(new[] { "B" }, new string[0], "bìa làng");
+                    if (Vector2.Distance(goblin.position, L.OldGoblin) < 0.05f) goblin.position = L.Goblin1;
+                    EditorUtility.SetDirty(spot);
+                    Debug.Log($"[Game] Upgrade v2: Goblin1 → M07 at {goblin.position}");
+                }
+                version.Version = 2;
+                EditorUtility.SetDirty(version);
+            }
+        }
+
+        // ---- regions ----
+
+        private static void BuildRegions(Transform world, System.Collections.Generic.Dictionary<string, RegionDefinition> regions)
+        {
+            var root = Child(world, "Regions");
+            Area(root, regions["lang-khoi-dau"], L.Village);
+            Area(root, regions["bia-lang"], L.Outskirts);
+            Area(root, regions["lau-dai"], L.Castle);
+            Area(root, regions["dao-nho"], L.Island);
+            Area(root, regions["ham-d1"], L.Dungeon);
+        }
+
+        private static void Area(Transform parent, RegionDefinition region, Rect box)
+        {
+            string name = "Area_" + region.Id;
+            if (!Missing(parent, name)) return;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<AreaTrigger>().Setup(region, box);
+        }
+
+        // ---- Làng Khởi Đầu ----
+
+        private static void BuildVillage(Transform world, System.Collections.Generic.Dictionary<string, DialogueAsset> dialogues, Sprite chest)
+        {
             if (Missing(world, "BaVu"))
             {
-                var nanny = Character(NannyPrefab, world, "BaVu", NannyAt);
-                var spot = nanny.AddComponent<NpcSpot>();
+                var spot = Character(NannyPrefab, world, "BaVu", L.Nanny).AddComponent<NpcSpot>();
                 spot.Setup("Bà Vú", "Nói chuyện với Bà Vú", "talk:ba-vu");
                 spot.Dialogue = dialogues["BaVu_M01"];
             }
             if (Missing(world, "DanLang1"))
             {
-                var go = Character(Villager1Prefab, world, "DanLang1", Villager1At);
-                var spot = go.AddComponent<NpcSpot>();
+                var spot = Character(Villager1Prefab, world, "DanLang1", L.Villager1).AddComponent<NpcSpot>();
                 spot.Setup("Dân làng", "Chào dân làng", "talk:dan-lang-1", 1.6f, "M02");
                 spot.Dialogue = dialogues["DanLang1"];
             }
             if (Missing(world, "DanLang2"))
             {
-                var go = Character(Villager2Prefab, world, "DanLang2", Villager2At);
-                var spot = go.AddComponent<NpcSpot>();
+                var spot = Character(Villager2Prefab, world, "DanLang2", L.Villager2).AddComponent<NpcSpot>();
                 spot.Setup("Người bán hàng", "Nói chuyện", "talk:dan-lang-2", 1.6f, "M02", 1);
                 spot.Dialogue = dialogues["DanLang2"];
             }
             if (Missing(world, "RuongTapSu"))
             {
-                var go = new GameObject("RuongTapSu", typeof(SpriteRenderer));
-                go.transform.SetParent(world, false);
-                go.transform.position = ChestAt;
-                go.transform.localScale = Vector3.one * 0.6f;
-                go.GetComponent<SpriteRenderer>().sprite = chest;
-                var spot = go.AddComponent<ChestSpot>();
+                var spot = Prop(world, "RuongTapSu", chest, L.TrainingChest, 0.6f).AddComponent<ChestSpot>();
                 spot.Setup("Rương Tập Sự", "Mở Rương Tập Sự", "open:ruong-tap-su", 1.5f, "M03");
                 spot.SetupLock(ChestLock.Fixed, "OPEN", null, "THANK-YOU", chest, "bờ hồ · Làng Khởi Đầu");
-            }
-            if (Missing(world, "Goblin1"))
-            {
-                var goblin = Character(GoblinPrefab, world, "Goblin1", GoblinAt);
-                goblin.transform.localScale = Vector3.one * 0.75f; // as the NPC prefabs
-                var spot = goblin.AddComponent<MonsterSpot>();
-                spot.Setup("Goblin", "Đánh Goblin", "defeat:goblin-1", 2f);
-                spot.SetupFight(new[] { "B" }, new[] { "O", "C" }, "bìa làng");
             }
             if (Missing(world, "TramLuyenTap"))
             {
                 var go = new GameObject("TramLuyenTap");
                 go.transform.SetParent(world, false);
-                go.transform.position = StationAt;
+                go.transform.position = L.Station;
                 go.AddComponent<StationSpot>().Setup("Trạm Luyện Tập", "Vào Trạm Luyện Tập", "station:done", 1.8f);
             }
-            if (Missing(world, "Labels")) BuildLabels(world);
-
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            Debug.Log($"[Game] Content scene {(exists ? "updated" : "written")}: {ScenePath} · Bà Vú {NannyAt}, dân làng {Villager1At} / {Villager2At}, " +
-                      $"rương {ChestAt}, goblin {GoblinAt}, trạm {StationAt}");
-        }
-
-        // ---- assets ----
-
-        /// <summary>The chapter's quests in story order, created when missing.</summary>
-        public static QuestDefinition[] Quests()
-        {
-            var m03 = Quest("M03", "Rương Tập Sự", null,
-                Step("Mở Rương Tập Sự bên hồ (OPEN)", "open:ruong-tap-su"),
-                Step("Luyện ở Trạm Luyện Tập (nhà lính)", "station:done"),
-                Step("Mở Sổ Ký Hiệu (phím B)", "book:open"));
-            var m02 = Quest("M02", "Không ai hiểu", m03,
-                Step("Chào dân làng (HELLO)", "talk:dan-lang-1"),
-                Step("Trả lời người bán hàng (NO)", "talk:dan-lang-2", 10));
-            var m01 = Quest("M01", "Buổi sáng ở làng", m02, Step("Chào Bà Vú (HELLO, YES)", "talk:ba-vu", 10));
-            AssetDatabase.SaveAssets();
-            return new[] { m01, m02, m03 };
-        }
-
-        private static QuestStepDef Step(string text, string on, int exp = 0) =>
-            new QuestStepDef { Text = text, CompleteOn = on, RewardExp = exp };
-
-        private static QuestDefinition Quest(string id, string title, QuestDefinition next, params QuestStepDef[] steps)
-        {
-            string path = $"{Content}/Quests/{id}.asset";
-            var quest = AssetDatabase.LoadAssetAtPath<QuestDefinition>(path);
-            if (quest != null) return quest;
-            EnsureFolder($"{Content}/Quests");
-            quest = ScriptableObject.CreateInstance<QuestDefinition>();
-            quest.Id = id;
-            quest.Type = QuestType.Main;
-            quest.Chapter = "CHƯƠNG 0";
-            quest.Title = title;
-            quest.Next = next;
-            quest.Steps = steps.ToList();
-            AssetDatabase.CreateAsset(quest, path);
-            return quest;
-        }
-
-        private static Dictionary<string, DialogueAsset> Dialogues()
-        {
-            var again = Dialogue("BaVu_Again", "Bà Vú", null, null,
-                Line("“Đi cẩn thận nhé cháu! Xong việc thì ghé Trạm Luyện Tập ở nhà lính phía bắc mà ôn bài.”", null,
-                    Card("HELLO", "“Vâng, chào bà”", toast: "Bà Vú cười hiền."),
-                    Card("THANK-YOU", "“Cảm ơn bà”", toast: "Bà Vú: “Ngoan lắm!”")));
-            var nanny = Dialogue("BaVu_M01", "Bà Vú", "M01 · Buổi sáng ở làng", again,
-                Line("“Pim dậy rồi à? Chào bà một tiếng nào.”",
-                    "Bà Vú: “Pim dậy rồi à? Chào bà đi cháu!” Ký đúng 3 lần để thêm HELLO vào Sổ.",
-                    Card("HELLO", "“Cháu chào bà ạ”", next: 1)),
-                Line("“Ngoan lắm! Cháu có đói không?”",
-                    "Bà Vú hỏi “Cháu có đói không?”. Học YES để trả lời bà.",
-                    Card("YES", "“Có ạ, cháu đói”", fallback: null, toast: "Bà Vú: “Vậy ăn sáng thôi! Ăn xong ra làng chào mọi người nhé.”"),
-                    Card("NO", "“Cháu không đói”", toast: "Bà Vú: “Không đói à? Vậy ra làng chào mọi người nhé.”")));
-            nanny.IntroChapter = "CHƯƠNG 0";
-            nanny.IntroDescription = "Người nuôi Pim từ nhỏ, hiểu Pim hơn ai hết.";
-            nanny.IntroLocation = "Nhà Bà Vú · Làng Khởi Đầu";
-            EditorUtility.SetDirty(nanny);
-            var villager1 = Dialogue("DanLang1", "Dân làng", "M02 · Không ai hiểu", null,
-                Line("“Ơ, cậu bé này làng mình à? Làm gì mà vẫy tay thế?”", null,
-                    Card("HELLO", "“Chào bác”", toast: "Dân làng lắc đầu, không hiểu Pim.")));
-            var villager2 = Dialogue("DanLang2", "Người bán hàng", "M02 · Không ai hiểu", null,
-                Line("“Cậu muốn mua gì à?”",
-                    "Người bán hàng hỏi “Cậu muốn mua gì à?”. Học NO để trả lời.",
-                    Card("NO", "“Không ạ”", toast: "Người bán hàng nhún vai. Không ai ở đây hiểu ký hiệu…")));
-            AssetDatabase.SaveAssets();
-            return new Dictionary<string, DialogueAsset>
+            if (Missing(world, "DenGhiNho"))
             {
-                ["BaVu_M01"] = nanny, ["BaVu_Again"] = again, ["DanLang1"] = villager1, ["DanLang2"] = villager2,
-            };
+                var go = Prop(world, "DenGhiNho", LoadSprite(GoldStones + "Gold Stone 6.png"), L.Shrine, 1f);
+                var respawn = new GameObject("Respawn").transform;
+                respawn.SetParent(go.transform, false);
+                respawn.position = L.ShrineRespawn;
+                var spot = go.AddComponent<ShrineSpot>();
+                spot.Setup("Đền Ghi Nhớ", "Kích hoạt Đền Ghi Nhớ", "save:den-ghi-nho", 1.6f, "M06");
+                spot.SetupShrine("C", respawn, L.ShrineRespawnLevel, "Làng Khởi Đầu");
+            }
+            if (Missing(world, "RuongChu"))
+            {
+                var spot = Prop(world, "RuongChu", chest, L.LetterChest, 0.6f).AddComponent<ChestSpot>();
+                spot.Setup("Rương Chữ", "Mở Rương Chữ", "open:ruong-chu", 1.5f, "M07");
+                spot.SetupLock(ChestLock.Letter, null, null, null, chest, "Làng Khởi Đầu");
+            }
+            for (int i = 0; i < L.ReviewChests.Length; i++)
+            {
+                string name = "RuongOn" + (i + 1);
+                if (!Missing(world, name)) continue;
+                var spot = Prop(world, name, chest, L.ReviewChests[i], 0.55f).AddComponent<ChestSpot>();
+                spot.Setup("Rương Ôn", "Mở Rương Ôn", "open:ruong-on-" + (i + 1), 1.2f, "M07");
+                spot.SetupLock(ChestLock.Review, null, null, null, chest, "hồi lại mỗi ngày · Làng Khởi Đầu", i);
+                spot.SetupReward(5, 3);
+            }
+            if (Missing(world, "CuaHam"))
+            {
+                var go = Prop(world, "CuaHam", LoadSprite(Rocks + "Rock4.png"), L.DungeonDoor, 1f);
+                var target = Point(world, "D1_Arrival", L.DungeonArrival);
+                var spot = go.AddComponent<DungeonGateSpot>();
+                spot.Setup("Cửa hầm D1", "Vào Hầm D1", "enter:d1", 1.6f, "M08");
+                spot.SetupGate(true, "D1 · Hầm Rễ Cây", "M08 · Thử thách thứ nhất", 4, "100 coin · 300 EXP", "Ấn Đất",
+                    "F, OPEN, A/T", target, L.DungeonArrivalLevel);
+            }
         }
 
-        private static DialogueLine Line(string text, string teach, params DialogueChoice[] cards) =>
-            new DialogueLine { Text = text, TeachContext = teach, Choices = cards.ToList() };
+        // ---- Lâu Đài Bình Minh ----
 
-        private static DialogueChoice Card(string sign, string meaning, int next = -1, string fallback = null, string toast = null) =>
-            new DialogueChoice { Sign = sign, FallbackSign = fallback, Meaning = meaning, NextLine = next, RewardToast = toast };
-
-        private static DialogueAsset Dialogue(string file, string npc, string quest, DialogueAsset after, params DialogueLine[] lines)
+        private static void BuildCastle(Transform world, System.Collections.Generic.Dictionary<string, DialogueAsset> dialogues)
         {
-            string path = $"{Content}/Dialogue/{file}.asset";
-            var asset = AssetDatabase.LoadAssetAtPath<DialogueAsset>(path);
-            if (asset != null) return asset;
-            EnsureFolder($"{Content}/Dialogue");
-            asset = ScriptableObject.CreateInstance<DialogueAsset>();
-            asset.NpcName = npc;
-            asset.QuestLabel = quest;
-            asset.Lines = lines.ToList();
-            asset.AfterFirstTime = after;
-            AssetDatabase.CreateAsset(asset, path);
-            return asset;
+            if (Missing(world, "LinhGac"))
+            {
+                var spot = Character(HumanPrefab, world, "LinhGac", L.Guard).AddComponent<GateSpot>();
+                spot.Setup("Lính gác", "Nói chuyện với lính gác", "open:cong-lau-dai", 1.8f);
+                spot.SetupGate(new[] { "OPEN" }, null, "M04", 0,
+                    "Lính gác: “Lâu đài không mở cho người lạ. Xong việc ở làng đã nhé.”", "cổng Lâu Đài Bình Minh");
+            }
+            if (Missing(world, "QuanChuLe"))
+            {
+                var spot = Character(Villager1Prefab, world, "QuanChuLe", L.Herald).AddComponent<NpcSpot>();
+                spot.Setup("Quan chủ lễ", "Dự Lễ Chọn Kế Vị", "talk:le-chon-ke-vi", 1.6f, "M04", 1);
+                spot.Dialogue = dialogues["LeChonKeVi"];
+            }
+            if (Missing(world, "PhapSuLam"))
+            {
+                var spot = Character(Villager2Prefab, world, "PhapSuLam", L.Mage).AddComponent<NpcSpot>();
+                spot.Setup("Pháp sư Lam", "Nói chuyện với Pháp sư Lam", "talk:phap-su-lam", 1.6f, "M05");
+                spot.Dialogue = dialogues["PhapSuLam"];
+            }
+            if (Missing(world, "HocVien"))
+            {
+                var go = new GameObject("HocVien");
+                go.transform.SetParent(world, false);
+                go.transform.position = L.Academy;
+                var spot = go.AddComponent<AcademySpot>();
+                spot.Setup("Học Viện", "Vào Học Viện", "academy:hoc-vien", 1.6f, "M05", 1);
+                spot.SetupAcademy(new[] { "B", "C", "L", "I" }, "HỌC VIỆN · LÂU ĐÀI BÌNH MINH", "Pháp sư Lam");
+            }
         }
 
-        // ---- scene ----
+        // ---- Bìa Làng ----
+
+        private static void BuildOutskirts(Transform world, System.Collections.Generic.Dictionary<string, DialogueAsset> dialogues)
+        {
+            if (Missing(world, "BaVuBiVay"))
+            {
+                var spot = Character(NannyPrefab, world, "BaVuBiVay", L.NannyBesieged).AddComponent<NpcSpot>();
+                spot.Setup("Bà Vú", "Giúp Bà Vú", "talk:ba-vu-bi-vay", 1.6f, "M07");
+                spot.Dialogue = dialogues["BaVu_BiVay"];
+            }
+            Goblin(world, "Goblin1", L.Goblin1, "Goblin", "defeat:goblin-1", "M07", 1, new[] { "B" }, new string[0], false, "bìa làng");
+            Goblin(world, "Goblin2", L.Goblin2, "Goblin", "defeat:goblin-2", "M07", 2, new[] { "O" }, new[] { "C" }, false, "bìa làng");
+            Goblin(world, "GoblinLangThang", L.WanderingGoblin, "Goblin lang thang", "defeat:goblin-lang-thang", "M07", 0,
+                new string[0], new[] { "F", "H", "P" }, true, "bìa làng");
+        }
+
+        private static void Goblin(Transform world, string name, Vector3 at, string display, string eventId, string fromQuest,
+            int fromStep, string[] fixedSigns, string[] pool, bool daily, string sub)
+        {
+            if (!Missing(world, name)) return;
+            var goblin = Character(GoblinPrefab, world, name, at);
+            goblin.transform.localScale = Vector3.one * 0.75f; // as the NPC prefabs
+            var spot = goblin.AddComponent<MonsterSpot>();
+            spot.Setup(display, "Đánh " + display, eventId, 2f, fromQuest, fromStep);
+            spot.SetupFight(fixedSigns, pool, sub);
+            spot.RespawnDaily = daily;
+        }
+
+        // ---- Đảo Nhỏ ----
+
+        private static void BuildIsland(Transform world, Sprite chest)
+        {
+            if (!Missing(world, "RuongAn")) return;
+            var spot = Prop(world, "RuongAn", chest, L.HiddenChest, 0.6f).AddComponent<ChestSpot>();
+            spot.Setup("Rương ẩn", "Mở rương ẩn", "open:ruong-an", 1.5f, "M05");
+            spot.SetupLock(ChestLock.Letter, null, null, null, chest, "Đảo Nhỏ");
+            spot.SetupReward(20, 15);
+        }
+
+        // ---- Hầm D1 ----
+
+        private static void BuildDungeon(Transform world, System.Collections.Generic.Dictionary<string, DialogueAsset> dialogues, Sprite chest)
+        {
+            if (Missing(world, "CongVeLang"))
+            {
+                var go = Prop(world, "CongVeLang", LoadSprite(GoldStones + "Gold Stone 2.png"), L.WayBack, 1f);
+                var target = Point(world, "VeLang_Arrival", L.BackFromDungeon);
+                var spot = go.AddComponent<DungeonGateSpot>();
+                spot.Setup("Làng Khởi Đầu", "Về làng", "exit:d1", 1.4f, "M08", 1);
+                spot.SetupGate(false, null, null, 0, null, null, null, target, L.BackFromDungeonLevel);
+            }
+            if (Missing(world, "CuaRune"))
+            {
+                var rock = LoadSprite(Rocks + "Rock3.png");
+                var spot = Prop(world, "CuaRune", rock, L.RuneDoor, 1.2f).AddComponent<DoorSpot>();
+                spot.Setup("Cửa rune", "Mở cửa rune", "open:cua-rune", 1.6f, "M08", 1);
+                spot.SetupDoor(DoorMode.Sequence, new[] { "F", "OPEN" }, null, rock, "cửa khắc chữ F · Hầm D1");
+            }
+            if (Missing(world, "PhongCapAT"))
+            {
+                var rock = LoadSprite(Rocks + "Rock2.png");
+                var spot = Prop(world, "PhongCapAT", rock, L.PairRoom, 1.2f).AddComponent<DoorSpot>();
+                spot.Setup("Phòng cặp dễ nhầm", "Chọn cửa", "open:phong-cap-at", 1.6f, "M08", 2);
+                spot.SetupDoor(DoorMode.Choices, null, dialogues["PhongCap_AT"], rock, "Hầm D1");
+            }
+            if (Missing(world, "AnDat"))
+            {
+                var spot = Prop(world, "AnDat", chest, L.EarthSeal, 0.7f).AddComponent<ChestSpot>();
+                spot.Setup("Ấn Đất", "Nhận Ấn Đất", "seal:an-dat", 1.5f, "M08", 3);
+                spot.SetupLock(ChestLock.Fixed, "OPEN", null, "THANK-YOU", chest, "phần thưởng Hầm D1");
+                spot.SetupReward(300, 100);
+            }
+            if (Missing(world, "BoRe"))
+            {
+                var bug = Character(GoblinPrefab, world, "BoRe", L.RootBug);
+                bug.transform.localScale = Vector3.one * 0.65f;
+                var spot = bug.AddComponent<MonsterSpot>();
+                spot.Setup("Bọ rễ", "Đánh Bọ rễ", "defeat:bo-re", 2f, "M08", 1);
+                spot.SetupFight(new string[0], new[] { "E", "N" }, "Hầm D1");
+                spot.RespawnDaily = true;
+            }
+        }
+
+        // ---- helpers ----
 
         private static Transform Root(Scene scene, string name)
         {
@@ -204,7 +305,44 @@ namespace SignQuest.Game.Editor
             return existing != null ? existing.transform : new GameObject(name).transform;
         }
 
+        private static Transform Child(Transform parent, string name)
+        {
+            var found = parent.Find(name);
+            if (found != null) return found;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            return go.transform;
+        }
+
         private static bool Missing(Transform root, string child) => root.Find(child) == null;
+
+        private static Transform Point(Transform world, string name, Vector3 at)
+        {
+            var points = Child(world, "Points");
+            var found = points.Find(name);
+            if (found != null) return found;
+            var go = new GameObject(name);
+            go.transform.SetParent(points, false);
+            go.transform.position = at;
+            return go.transform;
+        }
+
+        private static Sprite LoadSprite(string path)
+        {
+            var sprite = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().FirstOrDefault();
+            if (sprite == null) Debug.LogWarning("[Game] Missing sprite " + path);
+            return sprite;
+        }
+
+        private static GameObject Prop(Transform parent, string name, Sprite sprite, Vector3 at, float scale)
+        {
+            var go = new GameObject(name, typeof(SpriteRenderer));
+            go.transform.SetParent(parent, false);
+            go.transform.position = at;
+            go.transform.localScale = Vector3.one * scale;
+            go.GetComponent<SpriteRenderer>().sprite = sprite;
+            return go;
+        }
 
         private static GameObject Character(string prefabPath, Transform parent, string name, Vector3 at)
         {
@@ -231,37 +369,42 @@ namespace SignQuest.Game.Editor
             }
         }
 
-        /// <summary>World labels on an overlay canvas below the HUD: "TRẠM LUYỆN TẬP" over the barracks.</summary>
+        /// <summary>World labels on an overlay canvas below the HUD: "TRẠM LUYỆN TẬP" over the barracks, and the rest.</summary>
         private static void BuildLabels(Transform world)
         {
-            var canvasGo = new GameObject("Labels", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
-            canvasGo.transform.SetParent(world, false);
-            var canvas = canvasGo.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = -10;
-            var scaler = canvasGo.GetComponent<UnityEngine.UI.CanvasScaler>();
-            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
+            var canvasTransform = world.Find("Labels");
+            if (canvasTransform == null)
+            {
+                var canvasGo = new GameObject("Labels", typeof(RectTransform), typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
+                canvasGo.transform.SetParent(world, false);
+                var canvas = canvasGo.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = -10;
+                var scaler = canvasGo.GetComponent<UnityEngine.UI.CanvasScaler>();
+                scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.matchWidthOrHeight = 0.5f;
+                canvasTransform = canvasGo.transform;
+            }
+            Label(canvasTransform, "StationSign", "TRẠM LUYỆN TẬP", L.StationSign);
+            Label(canvasTransform, "AcademySign", "HỌC VIỆN", L.AcademySign);
+            Label(canvasTransform, "ShrineSign", "ĐỀN GHI NHỚ", L.ShrineSign);
+            Label(canvasTransform, "DungeonSign", "HẦM D1", L.DungeonDoorSign);
+        }
 
-            var ribbon = SmallRibbon(canvasGo.transform, "StationSign", 0.45f, 6f, TinyArt.SmallRibbonYellow);
+        private static void Label(Transform canvas, string name, string text, Vector3 at)
+        {
+            if (canvas.Find(name) != null) return;
+            var ribbon = SmallRibbon(canvas, name, 0.45f, 6f, TinyArt.SmallRibbonYellow);
             var rt = Rect(ribbon);
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0f);
-            Outlined(NoWrap(Text(ribbon.transform, "Text", "TRẠM LUYỆN TẬP", 12f, ThemeFont.Body, 800, ThemeToken.White,
+            Outlined(NoWrap(Text(ribbon.transform, "Text", text, 12f, ThemeFont.Body, 800, ThemeToken.White,
                 TextAlignmentOptions.Center)));
             var label = ribbon.AddComponent<WorldLabel>();
             var so = new SerializedObject(label);
-            so.FindProperty("worldPosition").vector3Value = StationSignAt;
+            so.FindProperty("worldPosition").vector3Value = at;
             so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path)) return;
-            string parent = Path.GetDirectoryName(path)?.Replace('\\', '/');
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
         }
     }
 }

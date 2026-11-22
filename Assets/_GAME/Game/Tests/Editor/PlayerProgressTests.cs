@@ -134,7 +134,7 @@ namespace SignQuest.Game.Tests
             p.Record("C", Ok(88));
             p.QuestId = "M03";
             p.QuestStep = 1;
-            p.Flags.Add("chest:ruong-tap-su");
+            p.Flags.Add("done:open:ruong-tap-su");
             p.CoachSeen.Add("intro");
             p.RespawnId = "ba-vu";
 
@@ -147,7 +147,7 @@ namespace SignQuest.Game.Tests
             Assert.AreEqual(2, back.Day);
             Assert.AreEqual("M03", back.QuestId);
             Assert.AreEqual(1, back.QuestStep);
-            Assert.IsTrue(back.Flags.Contains("chest:ruong-tap-su"));
+            Assert.IsTrue(back.Flags.Contains("done:open:ruong-tap-su"));
             Assert.IsTrue(back.CoachSeen.Contains("intro"));
             Assert.AreEqual("ba-vu", back.RespawnId);
             var c = back.Get("C");
@@ -181,6 +181,32 @@ namespace SignQuest.Game.Tests
             var back = PlayerProgress.FromSave(p.ToSave(), Catalog());
             Assert.IsTrue(back.Contains("HUNGRY"));
             Assert.AreEqual(SignKind.Word, back.Get("HUNGRY").Kind);
+        }
+
+        [Test]
+        public void FromSave_LegacyFlags_BecomeDoneFlags()
+        {
+            var data = new SaveData
+            {
+                Flags = new System.Collections.Generic.List<string>
+                {
+                    "chest:open:ruong-tap-su", "defeated:defeat:goblin-1", "chest:open:x:day2", "met:talk:ba-vu",
+                },
+            };
+            var p = PlayerProgress.FromSave(data, Catalog());
+            Assert.IsTrue(p.Flags.Contains("done:open:ruong-tap-su"));
+            Assert.IsTrue(p.Flags.Contains("done:defeat:goblin-1"));
+            Assert.IsTrue(p.Flags.Contains("done:open:x:day2"));
+            Assert.IsTrue(p.Flags.Contains("met:talk:ba-vu"));
+            Assert.IsFalse(p.Flags.Contains("chest:open:ruong-tap-su"));
+            Assert.IsFalse(p.Flags.Contains("defeated:defeat:goblin-1"));
+        }
+
+        [Test]
+        public void FromSave_NegativeQuestStep_IsZero()
+        {
+            var p = PlayerProgress.FromSave(new SaveData { QuestId = "M02", QuestStep = -3 }, Catalog());
+            Assert.AreEqual(0, p.QuestStep);
         }
     }
 }

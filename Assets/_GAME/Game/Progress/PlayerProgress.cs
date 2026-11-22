@@ -25,6 +25,8 @@ namespace SignQuest.Game
         public int Coins;
         /// <summary>Play day: review picks call a sign "due" once a day has passed since its last attempt.</summary>
         public int Day;
+        /// <summary>Calendar date of the last launch (yyyy-MM-dd), for <see cref="DayClock"/>.</summary>
+        public string LastLoginDate;
         public string QuestId;
         public int QuestStep;
         public string RespawnId;
@@ -98,6 +100,9 @@ namespace SignQuest.Game
                 .ThenBy(s => s.LearnedOrder)
                 .ToList();
 
+        /// <summary>A new play day ("new login"): review chests refill, learned signs not tried today become due.</summary>
+        public void NewDay() => Day++;
+
         // ---- rewards ----
 
         /// <summary>Adds EXP (levelling up past <see cref="ExpMax"/>) and coins; true on a level-up.</summary>
@@ -123,7 +128,7 @@ namespace SignQuest.Game
         {
             var data = new SaveData
             {
-                Level = Level, Exp = Exp, ExpMax = ExpMax, Hp = Hp, HpMax = HpMax, Coins = Coins, Day = Day,
+                Level = Level, Exp = Exp, ExpMax = ExpMax, Hp = Hp, HpMax = HpMax, Coins = Coins, Day = Day, LastLoginDate = LastLoginDate,
                 QuestId = QuestId, QuestStep = QuestStep, RespawnId = RespawnId,
                 Flags = Flags.ToList(), CoachSeen = CoachSeen.ToList(),
             };
@@ -152,10 +157,11 @@ namespace SignQuest.Game
             p.HpMax = data.HpMax;
             p.Coins = data.Coins;
             p.Day = data.Day;
+            p.LastLoginDate = data.LastLoginDate;
             p.QuestId = data.QuestId;
-            p.QuestStep = data.QuestStep;
+            p.QuestStep = Math.Max(0, data.QuestStep);
             p.RespawnId = data.RespawnId;
-            foreach (var f in data.Flags ?? new List<string>()) p.Flags.Add(f);
+            foreach (var f in data.Flags ?? new List<string>()) p.Flags.Add(UpgradeFlag(f));
             foreach (var c in data.CoachSeen ?? new List<string>()) p.CoachSeen.Add(c);
             foreach (var save in data.Signs ?? new List<SignSave>())
             {
@@ -175,6 +181,15 @@ namespace SignQuest.Game
                 p._learnedCount = Math.Max(p._learnedCount, s.LearnedOrder);
             }
             return p;
+        }
+
+        /// <summary>Saves from plan 1 named done flags "chest:{event}" and "defeated:{event}"; now they are "done:{event}".</summary>
+        private static string UpgradeFlag(string flag)
+        {
+            if (string.IsNullOrEmpty(flag)) return flag;
+            if (flag.StartsWith("chest:", StringComparison.OrdinalIgnoreCase)) return "done:" + flag.Substring("chest:".Length);
+            if (flag.StartsWith("defeated:", StringComparison.OrdinalIgnoreCase)) return "done:" + flag.Substring("defeated:".Length);
+            return flag;
         }
 
         private SignStats Stats(string glyph)

@@ -78,5 +78,17 @@ namespace SignQuest.Game.Tests
             Service().Delete();
             Assert.IsFalse(Service().TryLoad(PlayerProgressTests.Catalog(), out _));
         }
+
+        [Test]
+        public void Save_DirectoryIsAFile_ReturnsFalse()
+        {
+            Directory.CreateDirectory(_dir);
+            string blocker = Path.Combine(_dir, "notadir");
+            File.WriteAllText(blocker, "x");
+            var service = new SaveService(Path.Combine(blocker, "save.json"), _warnings.Add);
+            bool saved = service.Save(new PlayerProgress(PlayerProgressTests.Catalog()));
+            Assert.IsFalse(saved);
+            Assert.AreEqual(1, _warnings.Count);
+        }
     }
 }

@@ -17,6 +17,8 @@ namespace SignQuest.Game
         public int HpMax = 100;
         public int Coins;
         public int Day;
+        /// <summary>Calendar date of the last launch (yyyy-MM-dd), for <see cref="DayClock"/>.</summary>
+        public string LastLoginDate;
         public string QuestId;
         public int QuestStep;
         public string RespawnId;

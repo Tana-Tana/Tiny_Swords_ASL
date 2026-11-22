@@ -135,5 +135,24 @@ namespace SignQuest.Game.Tests
             };
             Assert.AreEqual("", new DialogueRunner(data, Catalog(), new InMemorySignBook(), false).BuildModel().Step);
         }
+
+        [Test]
+        public void HintFor_HintCard_GivesLevel3OfAnswer()
+        {
+            var a = SignCatalogTests.Sign("A", SignKind.Letter);
+            a.Confusables.Add(new Confusable { Glyph = "T", Note = "T kẹp ngón cái giữa ngón trỏ và ngón giữa." });
+            var catalog = new SignCatalog(new[] { a, SignCatalogTests.Sign("T", SignKind.Letter), SignCatalogTests.Sign("STUCK") });
+            var runner = new DialogueRunner(BaVu(), catalog, new PlayerProgress(catalog), false);
+            var hint = runner.HintFor(new DialogueChoice { Sign = "STUCK", HintSign = "A", HintLevel = 3 });
+            Assert.AreEqual(3, hint.Level);
+            StringAssert.StartsWith("Đừng nhầm với T:", hint.Text);
+        }
+
+        [Test]
+        public void HintFor_NormalCard_Null()
+        {
+            var runner = new DialogueRunner(BaVu(), Catalog(), new PlayerProgress(Catalog()), false);
+            Assert.IsNull(runner.HintFor(Choice("HELLO", "“Chào”")));
+        }
     }
 }

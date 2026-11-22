@@ -69,6 +69,9 @@ namespace AslRecognition
         private float _fpsWindowStart;
         private float _lastFrameTime;
         private float _modeSwitchStarted;
+        private bool _frameRateCapped;
+        private int _savedVSyncCount;
+        private int _savedTargetFrameRate;
 
         private void Awake()
         {
@@ -186,8 +189,32 @@ namespace AslRecognition
                 return;
             }
 
+            CapFrameRate();
             _startCts = new CancellationTokenSource();
             _ = StartServerAsync(_startCts.Token);
+        }
+
+        private void CapFrameRate()
+        {
+            // The Editor Game view does not follow QualitySettings.vSyncCount.
+            int vSync = Application.isEditor ? 0 : QualitySettings.vSyncCount;
+            var cap = UnityFrameRateCap.Decide(settings.maxUnityFps, vSync,
+                Screen.currentResolution.refreshRateRatio.value);
+            if (!cap.Apply) return;
+            _savedVSyncCount = QualitySettings.vSyncCount;
+            _savedTargetFrameRate = Application.targetFrameRate;
+            QualitySettings.vSyncCount = cap.VSyncCount;
+            Application.targetFrameRate = cap.TargetFrameRate;
+            _frameRateCapped = true;
+            Debug.Log($"[ASL] Unity frame rate capped at {cap.TargetFrameRate} fps while recognizing");
+        }
+
+        private void RestoreFrameRate()
+        {
+            if (!_frameRateCapped) return;
+            QualitySettings.vSyncCount = _savedVSyncCount;
+            Application.targetFrameRate = _savedTargetFrameRate;
+            _frameRateCapped = false;
         }
 
         public void StopRecognition()
@@ -458,6 +485,7 @@ namespace AslRecognition
             _wordFilter?.Reset();
             LatestPrediction = null;
             MeasuredFps = 0f;
+            RestoreFrameRate();
         }
 
         private void SetState(AslConnectionState state, string message)

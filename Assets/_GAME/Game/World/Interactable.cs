@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace SignQuest.Game
@@ -18,10 +20,23 @@ namespace SignQuest.Game
         [Tooltip("Quest đã tới (trống = luôn hiện)")]
         [SerializeField] private string activeFromQuest;
         [SerializeField] private int activeFromStep;
-        [Tooltip("Ẩn khi có cờ này (ví dụ defeated:goblin-1)")]
+        [Tooltip("Ẩn khi có cờ này (ví dụ done:defeat:goblin-1)")]
         [SerializeField] private string hiddenWhenFlag;
         [Tooltip("Hiện phím E trong khoảng cách này (đơn vị world)")]
         [SerializeField] private float radius = 1.6f;
+        [Tooltip("Nhân vật có SortingGroup (prefab HeroEditor để order 200): đưa về layer Default / order 0 để sắp theo " +
+                 "trục Y cùng Pim và các prop của map (như MapProp), thay vì luôn vẽ đè lên Pim")]
+        [SerializeField] private bool sortWithActors = true;
+
+        /// <summary>The layer Pim, map props and characters share, sorted along Y (ElevationManager.ActorLayer).</summary>
+        public const string ActorLayer = "Default";
+
+        protected virtual void Awake()
+        {
+            if (!sortWithActors || !TryGetComponent<UnityEngine.Rendering.SortingGroup>(out var group)) return;
+            group.sortingLayerName = ActorLayer;
+            group.sortingOrder = 0;
+        }
 
         public string DisplayName => displayName;
         public string PromptAction => promptAction;
@@ -34,8 +49,20 @@ namespace SignQuest.Game
             (string.IsNullOrEmpty(hiddenWhenFlag) || !progress.Flags.Contains(hiddenWhenFlag)) &&
             quests.HasReached(activeFromQuest, activeFromStep);
 
-        public bool IsAvailable(GameContext ctx) =>
-            isActiveAndEnabled && Available(activeFromQuest, activeFromStep, hiddenWhenFlag, ctx.Progress, ctx.Quests);
+        public bool IsAvailable(GameContext ctx) => isActiveAndEnabled && QuestReady(ctx);
+
+        /// <summary>The quest has reached this object's step and no hiding flag is set (whether or not it is shown).</summary>
+        public bool QuestReady(GameContext ctx) =>
+            Available(activeFromQuest, activeFromStep, hiddenWhenFlag, ctx.Progress, ctx.Quests);
+
+        /// <summary>
+        /// Shows or hides the object for the current quest step. Scenery (chests, doors, stones) stays visible; characters
+        /// (NPCs, monsters) override this to appear only from their step, so the world does not show people and
+        /// monsters the player cannot talk to or fight yet.
+        /// </summary>
+        public virtual void UpdateVisibility(GameContext ctx)
+        {
+        }
 
         public void Interact(GameContext ctx, GameFlows flows)
         {
@@ -43,6 +70,9 @@ namespace SignQuest.Game
             ctx.Source = Source;
             Run(ctx, flows);
         }
+
+        /// <summary>The save flag of a finished object: "done:open:ruong-tap-su".</summary>
+        public static string DoneFlag(string eventId) => "done:" + eventId;
 
         /// <summary>
         /// When the object is already done (<paramref name="doneFlag"/> set) its event is raised again, so a quest step
@@ -59,6 +89,46 @@ namespace SignQuest.Game
         /// <summary>Puts the object in its saved state (opened chest, beaten monster) after loading.</summary>
         public virtual void Restore(GameContext ctx)
         {
+        }
+
+        // ---- content validation (Tools/SignQuest/Validate Content) ----
+
+        /// <summary>The signs this object may ask, for the validator.</summary>
+        public virtual IEnumerable<SignRef> SignRefs() => Enumerable.Empty<SignRef>();
+
+        /// <summary>Every event this object can raise (its own, and its dialogue's choices).</summary>
+        public virtual IEnumerable<string> RaisedEvents()
+        {
+            if (!string.IsNullOrEmpty(eventId)) yield return eventId;
+        }
+
+        public SpotInfo Describe() => new SpotInfo
+        {
+            Name = name, Type = GetType().Name, EventId = eventId, Position = transform.position,
+            Signs = SignRefs().ToList(), Raises = RaisedEvents().ToList(),
+        };
+
+        /// <summary>The answer cards of a conversation (and its later-visit talk).</summary>
+        protected static IEnumerable<SignRef> DialogueSigns(DialogueAsset dialogue)
+        {
+            var data = dialogue != null ? dialogue.ToData() : null;
+            for (int depth = 0; data != null && depth < 3; depth++, data = data.AfterFirstTime)
+                foreach (var line in data.Lines)
+                foreach (var c in line.Choices ?? new List<DialogueChoice>())
+                {
+                    yield return new SignRef(c.Sign, c.FallbackSign);
+                    if (!string.IsNullOrEmpty(c.HintSign)) yield return new SignRef(c.HintSign, null, optional: true);
+                }
+        }
+
+        /// <summary>The events a conversation's answer cards raise.</summary>
+        protected static IEnumerable<string> DialogueEvents(DialogueAsset dialogue)
+        {
+            var data = dialogue != null ? dialogue.ToData() : null;
+            for (int depth = 0; data != null && depth < 3; depth++, data = data.AfterFirstTime)
+                foreach (var line in data.Lines)
+                foreach (var c in line.Choices ?? new List<DialogueChoice>())
+                    if (!string.IsNullOrEmpty(c.RaiseEvent)) yield return c.RaiseEvent;
         }
 
         /// <summary>"npc", "chest", "monster", "station": stamped on the learning log.</summary>

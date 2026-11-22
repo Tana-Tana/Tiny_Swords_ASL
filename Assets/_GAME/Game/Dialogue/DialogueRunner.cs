@@ -26,6 +26,10 @@ namespace SignQuest.Game
 
         public DialogueData Data => _data;
 
+        /// <summary>The hint a "give me a hint" card (STUCK) shows; null for an ordinary answer.</summary>
+        public HintInfo HintFor(DialogueChoice choice) =>
+            string.IsNullOrEmpty(choice?.HintSign) ? null : SignHints.For(_catalog.Find(choice.HintSign), choice.HintLevel);
+
         public int LineIndex { get; private set; }
 
         public DialogueLine Line => LineIndex >= 0 && LineIndex < _data.Lines.Count ? _data.Lines[LineIndex] : null;

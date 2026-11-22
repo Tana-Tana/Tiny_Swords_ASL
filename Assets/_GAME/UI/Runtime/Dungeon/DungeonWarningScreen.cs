@@ -94,8 +94,9 @@ namespace SignQuest.UI
         {
             var keyboard = Keyboard.current;
             if (keyboard == null || !IsOpen || UIScreenStack.Instance == null || UIScreenStack.Instance.Top != this) return;
-            if (keyboard.digit1Key.wasPressedThisFrame) Pick(DungeonWarningModel.YesChoice);
-            else if (keyboard.digit2Key.wasPressedThisFrame) Pick(DungeonWarningModel.NoChoice);
+            int key = ChoiceKeys.Pressed(keyboard);
+            if (key == 0) Pick(DungeonWarningModel.YesChoice);
+            else if (key == 1) Pick(DungeonWarningModel.NoChoice);
         }
     }
 }

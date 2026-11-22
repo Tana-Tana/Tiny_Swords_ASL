@@ -42,6 +42,10 @@ namespace AslRecognition
                  "instead of idling while Unity encodes and sends (~15 ms per frame). 1 = strict request/response.")]
         [Range(1, 4)] public int maxFramesInFlight = 2;
         [Range(30, 100)] public int jpegQuality = 75;
+        [Tooltip("Max Unity fps while recognition runs, so the game leaves CPU to the model server (an uncapped " +
+                 "Editor Game view or a 144 Hz display slows MediaPipe down). vSync that already stays within it is " +
+                 "kept. Restored on stop. 0 = leave the frame rate alone.")]
+        [Min(0)] public int maxUnityFps = 60;
 
         [Header("Stable sign detection")]
         public StabilizerSettings alphabet = StabilizerSettings.AlphabetDefaults();

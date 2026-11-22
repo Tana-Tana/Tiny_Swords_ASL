@@ -21,6 +21,7 @@ namespace SignQuest.Game
         private DialogueRunner _runner;
         private DialogueModel _model;
         private int[] _map = new int[0];
+        private SignKind _kind = SignKind.Word;
         private Action<bool> _onDone;
         private int _hintLevel;
         private string _hintGlyph;
@@ -63,7 +64,7 @@ namespace SignQuest.Game
         public bool TryForce(bool correct)
         {
             if (!LessonFlow.IsTop(_screen) || _model == null) return false;
-            var (targets, _) = SignInputApply.Choices(_model.Choices);
+            var (_, targets) = Targets();
             if (targets.Count == 0) return false;
             OnAttempt(_ctx.ForcedAttempt(targets[0], correct));
             return true;
@@ -86,7 +87,9 @@ namespace SignQuest.Game
             var first = _model.Choices.Count > 0 ? _model.Choices[0] : null;
             if (first != null && !first.Learned)
             {
-                // Teach the line's first answer before asking it (Bà Vú: HELLO, then YES).
+                // Teach the line's first answer before asking it (Bà Vú: HELLO, then YES). The new line shows
+                // under the lesson, not the previous one.
+                _screen.Show(_model);
                 _lessons.Require(first.Glyph, TeachContext(first.Glyph), ShowLine, () => Finish(false));
                 return;
             }
@@ -100,12 +103,15 @@ namespace SignQuest.Game
             return string.IsNullOrEmpty(context) ? $"Học {glyph} để trả lời {_runner.Data.NpcName}." : context;
         }
 
+        // One kind at a time (the recognizer runs one model): a STUCK hint card on a letter line is picked by key.
         private (SignKind kind, IReadOnlyList<string> targets) Targets()
         {
             if (_model == null) return (SignKind.Word, Array.Empty<string>());
-            var (targets, map) = SignInputApply.Choices(_model.Choices);
+            var hints = new bool[_model.Choices.Count];
+            for (int i = 0; i < hints.Length; i++) hints[i] = !string.IsNullOrEmpty(_runner?.ChoiceAt(i)?.HintSign);
+            var (kind, targets, map) = DialogueTargets.Listen(_model.Choices, hints, _ctx.KindOf);
             _map = map;
-            var kind = targets.Count > 0 ? _ctx.KindOf(targets[0]) : SignKind.Word;
+            _kind = kind;
             return (kind, targets);
         }
 
@@ -114,6 +120,8 @@ namespace SignQuest.Game
             if (_model == null) return;
             if (!string.IsNullOrEmpty(a.Target)) _ctx.Progress.Record(a.Target, a);
             int index = SignInputApply.ChoiceIndex(a, _map);
+            // Letters listen for one answer: a sign seen as another answer on the line picks that card (door T).
+            if (index < 0 && a.Result == AttemptResult.Wrong) index = DialogueTargets.CardForSeen(_model.Choices, a.Seen, _kind, _ctx.KindOf);
             if (index >= 0)
             {
                 _screen.Pick(index);
@@ -142,6 +150,15 @@ namespace SignQuest.Game
             if (!_ctx.Progress.Contains(glyph))
             {
                 _lessons.Require(glyph, TeachContext(glyph), ShowLine);
+                return;
+            }
+            var hint = _runner.HintFor(choice);
+            if (hint != null)
+            {
+                // A "give me a hint" card (STUCK): show the hint, no event or reward, then the line it points to.
+                Toast.Show($"Gợi ý {hint.Level}: {hint.Text}");
+                if (_runner.Advance(choice)) ShowLine();
+                else Finish(true);
                 return;
             }
             _ctx.Events.Raise(choice.RaiseEvent);

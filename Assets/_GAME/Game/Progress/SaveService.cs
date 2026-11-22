@@ -40,13 +40,31 @@ namespace SignQuest.Game
             }
         }
 
-        public void Save(PlayerProgress progress)
+        /// <summary>Writes the save; false (and a warning) when the disk refuses, never an exception.</summary>
+        public bool Save(PlayerProgress progress)
         {
-            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_path));
             string temp = _path + ".tmp";
-            File.WriteAllText(temp, JsonConvert.SerializeObject(progress.ToSave(), Formatting.Indented));
-            if (File.Exists(_path)) File.Replace(temp, _path, null);
-            else File.Move(temp, _path);
+            try
+            {
+                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_path));
+                File.WriteAllText(temp, JsonConvert.SerializeObject(progress.ToSave(), Formatting.Indented));
+                if (File.Exists(_path)) File.Replace(temp, _path, null);
+                else File.Move(temp, _path);
+                return true;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                _warn($"[Save] Could not write {_path} ({e.Message})");
+                try
+                {
+                    if (File.Exists(temp)) File.Delete(temp);
+                }
+                catch (Exception)
+                {
+                    // The temp file is harmless; the next save overwrites it.
+                }
+                return false;
+            }
         }
 
         public void Delete()

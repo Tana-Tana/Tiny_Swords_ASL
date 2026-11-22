@@ -22,7 +22,7 @@ namespace SignQuest.Game.Editor
         /// <summary>The demo script's must-work set: 6 words + 12 letters.</summary>
         public static readonly HashSet<string> Core = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "HELLO", "YES", "NO", "OPEN", "THANK-YOU", "STUCK",
+            "HELLO", "YES", "NO", "OPEN", "THANK-YOU", "STUCK", "PLEASE",
             "A", "B", "C", "E", "F", "H", "I", "L", "N", "O", "P", "T",
         };
 
@@ -64,6 +64,12 @@ namespace SignQuest.Game.Editor
             {
                 Kind = SignKind.Word, Meaning = "“bị kẹt”", Handshape = "Ngón trỏ và ngón giữa cong như chữ V",
                 Location = "Trước cổ", Movement = "Chạm nhẹ đầu hai ngón vào cổ",
+            };
+            // Stand-in for STUCK while the game's segmenter drops its small motion (2026-11-16).
+            all["PLEASE"] = new SeedText
+            {
+                Kind = SignKind.Word, Meaning = "“làm ơn / xin giúp”", Handshape = "Bàn tay mở, các ngón khép, lòng bàn tay áp vào ngực",
+                Location = "Giữa ngực", Movement = "Xoa một vòng tròn trên ngực",
             };
 
             foreach (var pair in all) pair.Value.Tier = Core.Contains(pair.Key) ? SignTier.Core : SignTier.Extension;

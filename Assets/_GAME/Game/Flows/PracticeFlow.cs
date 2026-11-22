@@ -164,6 +164,8 @@ namespace SignQuest.Game
 
         private void NextTurn(bool skip)
         {
+            // Skip pressed during the automatic pause: cancel the pending move so it does not advance a second turn.
+            _nextTurnAt = -1f;
             if (_model == null || !_screen.IsOpen || !_model.IsSession) return;
             if (skip) _model.Skip();
             _turn++;

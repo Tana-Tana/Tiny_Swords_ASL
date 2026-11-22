@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7627a0634eb2de243afd0da1ebd01505, type: 3}
+  m_Name: M07
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.QuestDefinition
+  Id: M07
+  Type: 0
+  Chapter: "CH\u01AF\u01A0NG 1"
+  Title: "Goblin \u1EDF b\xECa l\xE0ng"
+  Next: {fileID: 11400000, guid: 3340b74f387b589439465b327e2118bb, type: 2}
+  Steps:
+  - Text: "Ra b\xECa l\xE0ng gi\xFAp B\xE0 V\xFA (xin gi\xFAp)"
+    CompleteOn: talk:ba-vu-bi-vay
+    StartToast: 
+    RewardExp: 0
+    RewardCoins: 0
+  - Text: "\u0110u\u1ED5i goblin th\u1EE9 nh\u1EA5t"
+    CompleteOn: defeat:goblin-1
+    StartToast: 
+    RewardExp: 0
+    RewardCoins: 0
+  - Text: "\u0110u\u1ED5i goblin th\u1EE9 hai"
+    CompleteOn: defeat:goblin-2
+    StartToast: 
+    RewardExp: 20
+    RewardCoins: 0

@@ -84,9 +84,8 @@ namespace SignQuest.UI
         {
             var keyboard = Keyboard.current;
             if (keyboard == null || !IsOpen || UIScreenStackTop() != this) return;
-            if (keyboard.digit1Key.wasPressedThisFrame) Pick(0);
-            else if (keyboard.digit2Key.wasPressedThisFrame) Pick(1);
-            else if (keyboard.digit3Key.wasPressedThisFrame) Pick(2);
+            int key = ChoiceKeys.Pressed(keyboard);
+            if (key >= 0) Pick(key);
         }
 
         // Keys only reach the top popup (a lesson opened over the dialogue takes them).

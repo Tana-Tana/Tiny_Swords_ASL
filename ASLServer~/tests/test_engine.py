@@ -70,7 +70,7 @@ def test_words_blank_frames_stay_idle(session):
 @pytest.fixture
 def original_session(models):
     """Words exactly as realtime_words.py: no lowered-hands rule, no early scoring."""
-    s = AslSession(models, lower_frames=None, early_every=None)
+    s = AslSession(models, lower_frames=None, early_every=None, adapt_to_fps=False)
     s.set_mode("words")
     yield s
     s.close()
@@ -167,6 +167,33 @@ def test_prints_timing_stats(session, capsys, monkeypatch):
         session.process_jpeg(buf.tobytes())
     out = capsys.readouterr().out
     assert "[stats] alphabet 640x480" in out and "mediapipe" in out and "idle between frames" in out
+
+
+def test_words_segmenter_follows_the_frame_rate(session, golden):
+    session.set_mode("words")
+    for i in range(30):
+        session._track_frame(i * 0.1)   # 10 fps
+    session._words_step(golden["stream"][0], golden["hip_y"][0], [], None)
+    assert session._segmenter.min_frames == 5 and session._segmenter.rise_frames == 2
+
+
+def test_words_segmenter_keeps_counts_without_adapting(models, golden):
+    s = AslSession(models, adapt_to_fps=False)
+    s.set_mode("words")
+    for i in range(30):
+        s._track_frame(i * 0.1)
+    s._words_step(golden["stream"][0], golden["hip_y"][0], [], None)
+    assert s._segmenter.min_frames == 10
+    s.close()
+
+
+def test_words_stats_show_stream_fps_and_segmenter_counts(session, capsys, monkeypatch):
+    monkeypatch.setattr("asl_server.engine.STATS_EVERY", 3)
+    session.set_mode("words")
+    for _ in range(3):
+        session.process_bgr(BLACK)
+    out = capsys.readouterr().out
+    assert "fps" in out and "segmenter rise/lost/still/min/lower" in out
 
 
 def test_process_jpeg_roundtrip(session):

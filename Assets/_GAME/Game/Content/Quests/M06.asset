@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7627a0634eb2de243afd0da1ebd01505, type: 3}
+  m_Name: M06
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.QuestDefinition
+  Id: M06
+  Type: 0
+  Chapter: "CH\u01AF\u01A0NG 1"
+  Title: "\u0110\u1EC1n Ghi Nh\u1EDB"
+  Next: {fileID: 11400000, guid: 1bb3b22aaabfa104d9e21506babe938f, type: 2}
+  Steps:
+  - Text: "K\xEDch ho\u1EA1t \u0110\u1EC1n (C) v\xE0 l\u01B0u (YES)"
+    CompleteOn: save:den-ghi-nho
+    StartToast: 
+    RewardExp: 0
+    RewardCoins: 0

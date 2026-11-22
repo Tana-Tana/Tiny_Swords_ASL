@@ -40,6 +40,7 @@ namespace SignQuest.UI
         private bool _filteredWithLabels;
         private bool _freeRecognition;
         private readonly SignLive _live = new SignLive();
+        private readonly WebcamRetryPolicy _webcamRetry = new WebcamRetryPolicy();
 
         public SignInputTuning Tuning => tuning;
         public AslRecognizer Recognizer => _recognizer;
@@ -143,6 +144,12 @@ namespace SignQuest.UI
 
             bool run = SignInputDemand.ShouldRun(_owner != null, _freeRecognition);
             if (_recognizer.Paused == run) _recognizer.SetPaused(!run);
+            // The webcam was dropped (often a false alarm after a long frame, e.g. a scene reload): reopen it by itself.
+            if (_webcamRetry.ShouldRetry(_recognizer.CameraError != null, run && !_recognizer.Paused, Time.unscaledTime))
+            {
+                Debug.Log("[SignInput] Reopening the webcam after: " + _recognizer.CameraError);
+                _recognizer.SetPaused(false);
+            }
 
             var mode = SignInputDemand.ModeFor(_owner != null, _kind);
             if (_recognizer.Mode != mode)

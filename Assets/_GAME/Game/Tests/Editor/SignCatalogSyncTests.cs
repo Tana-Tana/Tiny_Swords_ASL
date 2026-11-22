@@ -74,5 +74,12 @@ namespace SignQuest.Game.Tests
             }
             Assert.AreEqual("C", SignSeed.All["O"].Confusables[0].Glyph);
         }
+
+        [Test]
+        public void Plan_NoModelLabels_Throws()
+        {
+            Assert.Throws<System.IO.InvalidDataException>(() =>
+                SignCatalogSync.Plan(new List<SignData> { SignCatalogTests.Sign("HELLO") }, new string[0], new HashSet<string>()));
+        }
     }
 }

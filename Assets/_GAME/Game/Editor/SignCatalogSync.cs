@@ -32,6 +32,8 @@ namespace SignQuest.Game.Editor
         {
             var plan = new SyncPlan();
             var model = new HashSet<string>(modelGlyphs ?? Enumerable.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+            // An unreadable or empty labels file would mark every sign unsupported: refuse instead.
+            if (model.Count == 0) throw new InvalidDataException("model has no labels");
             var videos = new HashSet<string>(videoGlyphs ?? new HashSet<string>(), StringComparer.OrdinalIgnoreCase);
             var have = new Dictionary<string, SignData>(StringComparer.OrdinalIgnoreCase);
             foreach (var s in existing ?? Enumerable.Empty<SignData>())
@@ -60,14 +62,35 @@ namespace SignQuest.Game.Editor
             var videos = new HashSet<string>(library.Entries.Where(e => e.Clip != null).Select(e => e.Glyph),
                 StringComparer.OrdinalIgnoreCase);
 
-            EnsureFolder(SignsFolder);
-            var assets = AssetDatabase.FindAssets("t:SignDefinition", new[] { SignsFolder })
-                .Select(guid => AssetDatabase.LoadAssetAtPath<SignDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
-                .Where(a => a != null)
-                .ToDictionary(a => a.Glyph, StringComparer.OrdinalIgnoreCase);
-
-            var kinds = letters.ToDictionary(l => l, _ => SignKind.Letter, StringComparer.OrdinalIgnoreCase);
+            var kinds = new Dictionary<string, SignKind>(StringComparer.OrdinalIgnoreCase);
+            foreach (var l in letters) kinds[l] = SignKind.Letter;
             foreach (var w in words) kinds[w] = SignKind.Word;
+            if (kinds.Count == 0)
+            {
+                Debug.LogError($"[SignCatalog] No labels read from {SignLabels.WordsPath} / {SignLabels.AlphabetPath}; nothing changed");
+                return;
+            }
+
+            EnsureFolder(SignsFolder);
+            var assets = new Dictionary<string, SignDefinition>(StringComparer.OrdinalIgnoreCase);
+            foreach (var guid in AssetDatabase.FindAssets("t:SignDefinition", new[] { SignsFolder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var asset = AssetDatabase.LoadAssetAtPath<SignDefinition>(path);
+                if (asset == null) continue;
+                if (string.IsNullOrWhiteSpace(asset.Glyph))
+                {
+                    Debug.LogWarning($"[SignCatalog] {path} has no glyph; skipped", asset);
+                    continue;
+                }
+                string key = asset.Glyph.Trim();
+                if (assets.ContainsKey(key))
+                {
+                    Debug.LogWarning($"[SignCatalog] {path} repeats glyph {key}; kept {AssetDatabase.GetAssetPath(assets[key])}", asset);
+                    continue;
+                }
+                assets[key] = asset;
+            }
 
             foreach (var glyph in kinds.Keys)
             {

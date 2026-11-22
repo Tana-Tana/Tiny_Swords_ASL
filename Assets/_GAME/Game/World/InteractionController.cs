@@ -13,10 +13,11 @@ namespace SignQuest.Game
         private GameContext _ctx;
         private GameFlows _flows;
         private Transform _player;
-        private Interactable[] _all = new Interactable[0];
+        private Interactable[] _everything = new Interactable[0];
         private Interactable _near;
 
-        public Interactable[] All => _all;
+        /// <summary>The interactables shown right now.</summary>
+        public Interactable[] All => _everything.Where(i => i != null && i.isActiveAndEnabled).ToArray();
 
         public void Init(GameContext ctx, GameFlows flows, Transform player)
         {
@@ -24,22 +25,42 @@ namespace SignQuest.Game
             _flows = flows;
             _player = player;
             Rescan();
+            ctx.Quests.Changed += RefreshVisibility;
         }
 
-        /// <summary>Finds every interactable (after a scene loads) and restores its saved state.</summary>
+        private void OnDestroy()
+        {
+            if (_ctx != null) _ctx.Quests.Changed -= RefreshVisibility;
+        }
+
+        /// <summary>A new quest step: characters of that step appear, ones of an earlier step may leave.</summary>
+        public void RefreshVisibility()
+        {
+            foreach (var i in _everything)
+                if (i != null) i.UpdateVisibility(_ctx);
+        }
+
+        /// <summary>
+        /// Finds every interactable (after a scene loads, or on a new play day) and restores its saved state. Hidden
+        /// ones are included, so a daily monster beaten yesterday can come back.
+        /// </summary>
         public void Rescan()
         {
-            _all = FindObjectsByType<Interactable>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            if (_ctx == null) return;
-            foreach (var i in _all) i.Restore(_ctx);
-            _all = _all.Where(i => i != null && i.isActiveAndEnabled).ToArray();
+            var found = FindObjectsByType<Interactable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (_ctx != null)
+                foreach (var i in found)
+                    i.Restore(_ctx);
+            _everything = found;
         }
+
+        /// <summary>Every interactable of the loaded content, hidden ones too (shrine summary: chests opened).</summary>
+        public Interactable[] Everything => _everything;
 
         /// <summary>The available interactable that raises <paramref name="eventId"/>, for the quest arrow.</summary>
         public Interactable Find(string eventId) =>
             string.IsNullOrEmpty(eventId) || _ctx == null
                 ? null
-                : _all.FirstOrDefault(i => i != null && i.EventId == eventId && i.IsAvailable(_ctx));
+                : _everything.FirstOrDefault(i => i != null && i.EventId == eventId && i.IsAvailable(_ctx));
 
         private void Update()
         {
@@ -51,7 +72,7 @@ namespace SignQuest.Game
             }
             Interactable best = null;
             float bestDistance = float.MaxValue;
-            foreach (var spot in _all)
+            foreach (var spot in _everything)
             {
                 if (spot == null || !spot.IsAvailable(_ctx)) continue;
                 float d = Vector2.Distance(spot.transform.position, _player.position);

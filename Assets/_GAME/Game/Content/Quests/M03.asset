@@ -16,7 +16,7 @@ MonoBehaviour:
   Type: 0
   Chapter: "CH\u01AF\u01A0NG 0"
   Title: "R\u01B0\u01A1ng T\u1EADp S\u1EF1"
-  Next: {fileID: 0}
+  Next: {fileID: 11400000, guid: 3c5e4b907d72484499ece4ac9b8a9c19, type: 2}
   Steps:
   - Text: "M\u1EDF R\u01B0\u01A1ng T\u1EADp S\u1EF1 b\xEAn h\u1ED3 (OPEN)"
     CompleteOn: open:ruong-tap-su

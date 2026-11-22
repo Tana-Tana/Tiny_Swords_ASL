@@ -1,3 +1,4 @@
+using System;
 using SignQuest.UI;
 using SignQuest.UI.Editor;
 using SignQuest.UI.TestScenes;
@@ -17,6 +18,12 @@ namespace SignQuest.Game.Editor
     /// </summary>
     public static class GameSceneBuilder
     {
+        /// <summary>
+        /// Raised after the scene is assembled and before it is saved, so other editor code (the demo layer) can add its
+        /// objects without the game depending on it.
+        /// </summary>
+        public static event Action<GameSceneParts> SceneBuilt;
+
         public const string ScenePath = "Assets/_GAME/Scenes/Game.unity";
         public const string QuestsFolder = "Assets/_GAME/Game/Content/Quests";
 
@@ -42,7 +49,8 @@ namespace SignQuest.Game.Editor
                 FoundationBuilder.UIRootPath, HudExploreBuilder.HudPath, HudExploreBuilder.ToastPath,
                 HudExploreBuilder.KeyPromptPath, LearnSignBuilder.PopupPath, PracticeBuilder.PopupPath,
                 EncounterBuilder.PopupPath, DialogueBuilder.PopupPath, SignBookBuilder.PopupPath,
-                SignInputBuilder.PrefabPath,
+                SignInputBuilder.PrefabPath, ShrineBuilder.PopupPath, DungeonWarningBuilder.PopupPath,
+                AcademyBuilder.PopupPath, NewAreaBuilder.BannerPath,
             };
             var p = new GameObject[paths.Length];
             for (int i = 0; i < paths.Length; i++)
@@ -65,6 +73,8 @@ namespace SignQuest.Game.Editor
             var popups = uiRoot.transform.Find("PopupCanvas");
             var toastCanvas = uiRoot.transform.Find("ToastCanvas");
             var hud = UIBuilder.Instantiate(p[1], hudCanvas);
+            var banner = UIBuilder.Instantiate(p[13], hudCanvas);
+            banner.SetActive(false);
             var guide = BuildGuide(hudCanvas);
             var keyPrompt = UIBuilder.Instantiate(p[3], hudCanvas);
             keyPrompt.SetActive(false);
@@ -73,6 +83,9 @@ namespace SignQuest.Game.Editor
             var practice = UIBuilder.Instantiate(p[5], popups);
             var encounter = UIBuilder.Instantiate(p[6], popups);
             var dialogue = UIBuilder.Instantiate(p[7], popups);
+            var academy = UIBuilder.Instantiate(p[12], popups);
+            var shrine = UIBuilder.Instantiate(p[10], popups);
+            var dungeon = UIBuilder.Instantiate(p[11], popups);
             // The lesson opens over the dialogue and the fight, so it must draw on top.
             var learn = UIBuilder.Instantiate(p[4], popups);
             var coach = BuildCoach(popups);
@@ -87,20 +100,31 @@ namespace SignQuest.Game.Editor
             Assign(game, "encounter", encounter.GetComponent<EncounterScreen>());
             Assign(game, "dialogue", dialogue.GetComponent<DialogueScreen>());
             Assign(game, "book", book.GetComponent<SignBookScreen>());
+            Assign(game, "shrine", shrine.GetComponent<ShrineScreen>());
+            Assign(game, "dungeon", dungeon.GetComponent<DungeonWarningScreen>());
+            Assign(game, "academy", academy.GetComponent<AcademyScreen>());
+            Assign(game, "banner", banner.GetComponent<NewAreaBanner>());
+            Assign(game, "regions", root.AddComponent<RegionTracker>());
             Assign(game, "guide", guide);
             Assign(game, "coach", coach);
             Assign(game, "interaction", interaction);
-            Assign(game, "help", BuildHelp(hudCanvas));
-            Assign(game, "debugPanel", BuildDebugPanel(toastCanvas));
+            var help = BuildHelp(hudCanvas);
+            Assign(game, "help", help);
+            var debugPanel = BuildDebugPanel(toastCanvas);
+            debugPanel.SetActive(false);
             Assign(game, "catalog", catalog);
             Assign(game, "videos", library);
             var so = new SerializedObject(game);
             var list = so.FindProperty("quests");
-            var quests = Chapter01ContentBuilder.Quests();
+            var quests = Chapter01Assets.Quests();
             list.arraySize = quests.Length;
             for (int i = 0; i < quests.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = quests[i];
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            SceneBuilt?.Invoke(new GameSceneParts
+            {
+                Root = root, Game = game, HudCanvas = hudCanvas, ToastCanvas = toastCanvas, Help = help, DebugPanel = debugPanel,
+            });
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("[Game] Scene written to " + ScenePath + ". Play it: Map.unity and the content scene load on top.");
         }
@@ -108,14 +132,13 @@ namespace SignQuest.Game.Editor
         private static GameObject BuildHelp(Transform hudCanvas)
         {
             var panel = New("DemoHelp", hudCanvas);
-            Center(Rect(panel), 600f, 250f);
+            Center(Rect(panel), 600f, 220f);
             Rounded(panel, ThemeToken.NightPanel, 10f).raycastTarget = false;
             var text = Text(panel.transform, "Text",
                 "<b>SIGNQUEST · DEMO</b>  (F1 ẩn/hiện)\n" +
                 "WASD / mũi tên · đi     E · nói chuyện, mở rương, đánh quái, vào trạm\n" +
                 "B · Sổ Ký Hiệu     C · camera HUD (nhận diện tự do)     R · thử lại máy nhận diện\n" +
-                "Đi theo mũi tên vàng: Bà Vú → Rương bên hồ → Goblin phía tây → Trạm Luyện Tập (nhà lính) → Sổ\n" +
-                "<b>Dự phòng:</b> F5 · ép ký ĐÚNG     F6 · ép ký SAI     F2 · bảng debug\n" +
+                "Đi theo mũi tên vàng tới việc tiếp theo · Đền Ghi Nhớ (giữa làng) là chỗ duy nhất lưu game\n" +
                 "Esc · đóng popup     1 / 2 / 3 · chọn câu trả lời bằng phím",
                 13f, ThemeFont.Body, 400, ThemeToken.Parchment);
             text.lineSpacing = 12f;
@@ -244,5 +267,21 @@ namespace SignQuest.Game.Editor
             Assign(debug, "text", text);
             return panel;
         }
+    }
+}
+
+namespace SignQuest.Game.Editor
+{
+    /// <summary>The parts of a freshly built Game.unity, for <see cref="GameSceneBuilder.SceneBuilt"/>.</summary>
+    public sealed class GameSceneParts
+    {
+        public GameObject Root;
+        public Game Game;
+        public Transform HudCanvas;
+        public Transform ToastCanvas;
+        /// <summary>The F1 key panel (centred on the HUD canvas, hidden).</summary>
+        public GameObject Help;
+        /// <summary>The sign input debug panel (toast canvas, bottom left, hidden): nothing toggles it until a tool does.</summary>
+        public GameObject DebugPanel;
     }
 }

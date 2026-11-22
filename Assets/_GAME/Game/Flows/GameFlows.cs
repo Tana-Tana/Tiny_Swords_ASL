@@ -10,10 +10,14 @@ namespace SignQuest.Game
         public EncounterFlow Encounter;
         public PracticeFlow Practice;
         public BookFlow Book;
+        public ShrineFlow Shrine;
+        public AcademyFlow Academy;
+        public DungeonGateFlow DungeonGate;
 
         /// <summary>F5 / F6 on stage: a made-up right / wrong attempt on whichever popup waits for a sign on top.</summary>
         public bool TryForce(bool correct) =>
-            Lessons.TryForce(correct) || Encounter.TryForce(correct) || Dialogue.TryForce(correct) || Practice.TryForce(correct);
+            Lessons.TryForce(correct) || Encounter.TryForce(correct) || Dialogue.TryForce(correct) || Practice.TryForce(correct) ||
+            (Shrine != null && Shrine.TryForce(correct)) || (DungeonGate != null && DungeonGate.TryForce(correct));
 
         public void Dispose()
         {
@@ -21,6 +25,8 @@ namespace SignQuest.Game
             Dialogue?.Dispose();
             Encounter?.Dispose();
             Practice?.Dispose();
+            Shrine?.Dispose();
+            DungeonGate?.Dispose();
         }
     }
 }

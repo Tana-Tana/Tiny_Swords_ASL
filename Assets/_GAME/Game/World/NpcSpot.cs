@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace SignQuest.Game
@@ -14,6 +16,15 @@ namespace SignQuest.Game
         }
 
         protected override string Source => "npc";
+
+        public override IEnumerable<SignRef> SignRefs() => DialogueSigns(dialogue);
+
+        public override IEnumerable<string> RaisedEvents() => base.RaisedEvents().Concat(DialogueEvents(dialogue));
+
+        public override void Restore(GameContext ctx) => UpdateVisibility(ctx);
+
+        /// <summary>An NPC stands on the map only from its quest step (Bà Vú besieged appears at M07).</summary>
+        public override void UpdateVisibility(GameContext ctx) => gameObject.SetActive(QuestReady(ctx));
 
         private string MetFlag => "met:" + (string.IsNullOrEmpty(EventId) ? DisplayName : EventId);
 

@@ -14,13 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.SignDefinition
   Glyph: PLEASE
   Kind: 1
-  Meaning: 
-  Handshape: 
-  Location: 
-  Movement: 
+  Meaning: "\u201Cl\xE0m \u01A1n / xin gi\xFAp\u201D"
+  Handshape: "B\xE0n tay m\u1EDF, c\xE1c ng\xF3n kh\xE9p, l\xF2ng b\xE0n tay \xE1p
+    v\xE0o ng\u1EF1c"
+  Location: "Gi\u1EEFa ng\u1EF1c"
+  Movement: "Xoa m\u1ED9t v\xF2ng tr\xF2n tr\xEAn ng\u1EF1c"
   Hints: []
   Confusables: []
-  Tier: 1
+  Tier: 0
   EnabledInGame: 1
   ModelSupported: 1
   SeenAt: 

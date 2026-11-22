@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using System;
 using SignQuest.UI;
 using UnityEngine;
@@ -22,8 +24,19 @@ namespace SignQuest.Game
         [SerializeField] private string[] newPool = Array.Empty<string>();
         [SerializeField] private int rewardExp = 25;
         [SerializeField] private int rewardCoins = 5;
+        [Tooltip("Quái lang thang: thua rồi thì hôm sau (login mới) quay lại")]
+        [SerializeField] private bool respawnDaily;
 
         protected override string Source => "monster";
+
+        public override IEnumerable<SignRef> SignRefs() =>
+            fixedSigns.Concat(newPool).Where(s => !string.IsNullOrEmpty(s)).Select(s => new SignRef(s, null, optional: true));
+
+        public bool RespawnDaily
+        {
+            get => respawnDaily;
+            set => respawnDaily = value;
+        }
 
         public void SetupFight(string[] fixedSignList, string[] newSignPool, string subtitle)
         {
@@ -32,12 +45,18 @@ namespace SignQuest.Game
             sub = subtitle;
         }
 
-        private string DefeatedFlag => "defeated:" + EventId;
+        private string DefeatedFlag(PlayerProgress p) => respawnDaily ? $"{DoneFlag(EventId)}:day{p.Day}" : DoneFlag(EventId);
 
+        /// <summary>Hidden while beaten; a daily monster comes back on the next play day.</summary>
         public override void Restore(GameContext ctx)
         {
-            if (ReplayIfDone(ctx, DefeatedFlag, EventId)) gameObject.SetActive(false);
+            ReplayIfDone(ctx, DefeatedFlag(ctx.Progress), EventId);
+            UpdateVisibility(ctx);
         }
+
+        /// <summary>Shown from its quest step until beaten.</summary>
+        public override void UpdateVisibility(GameContext ctx) =>
+            gameObject.SetActive(QuestReady(ctx) && !ctx.Progress.Flags.Contains(DefeatedFlag(ctx.Progress)));
 
         protected override void Run(GameContext ctx, GameFlows flows)
         {
@@ -54,7 +73,7 @@ namespace SignQuest.Game
                 Done = won =>
                 {
                     if (!won) return;
-                    ctx.Progress.Flags.Add(DefeatedFlag);
+                    ctx.Progress.Flags.Add(DefeatedFlag(ctx.Progress));
                     ctx.Reward(rewardExp, rewardCoins, $"{DisplayName} bỏ chạy! +{rewardCoins} coin · +{rewardExp} EXP");
                     ctx.Events.Raise(EventId);
                     gameObject.SetActive(false);
@@ -69,11 +88,10 @@ namespace SignQuest.Game
                 string glyph = ctx.Catalog.Resolve(fixedSigns[turn], null);
                 if (glyph != null)
                 {
-                    bool isNew = !ctx.Progress.Contains(glyph);
-                    return new SignPick(glyph, isNew ? "CHỮ MỚI" : "ĐÃ HỌC", isNew);
+                    return new SignPick(glyph, ctx.Queue.ReasonFor(glyph), !ctx.Progress.Contains(glyph));
                 }
             }
-            var pick = ctx.Queue.PickEncounterSign(signKind, newPool);
+            var pick = ctx.Queue.PickEncounterSign(signKind, newPool, EventId);
             return pick.Glyph == null ? pick : new SignPick(pick.Glyph, "AI CHỌN · " + pick.Reason, pick.IsNew);
         }
     }

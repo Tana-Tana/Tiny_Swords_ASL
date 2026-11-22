@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using SignQuest.UI;
 using UnityEngine;
 
@@ -17,6 +19,8 @@ namespace SignQuest.Game
     public sealed class ChestSpot : Interactable
     {
         [SerializeField] private ChestLock lockMode;
+        [Tooltip("Rương Ôn: 0 = ký hiệu yếu nhất, 1 = yếu thứ hai… (quay vòng khi Sổ ít ký hiệu yếu)")]
+        [SerializeField] private int reviewRank;
         [SerializeField] private string sign = "OPEN";
         [SerializeField] private string fallbackSign;
         [Tooltip("Nhãn trên thẻ ký hiệu")]
@@ -31,9 +35,17 @@ namespace SignQuest.Game
 
         protected override string Source => "chest";
 
-        public void SetupLock(ChestLock mode, string lockSign, string fallback, string thank, Sprite chestPicture, string subtitle)
+        public override IEnumerable<SignRef> SignRefs()
+        {
+            if (lockMode == ChestLock.Fixed) yield return new SignRef(sign, fallbackSign);
+            if (!string.IsNullOrEmpty(thankSign)) yield return new SignRef(thankSign, null, optional: true);
+        }
+
+        public void SetupLock(ChestLock mode, string lockSign, string fallback, string thank, Sprite chestPicture, string subtitle,
+            int rank = 0)
         {
             lockMode = mode;
+            reviewRank = rank;
             sign = lockSign;
             fallbackSign = fallback;
             thankSign = thank;
@@ -41,10 +53,19 @@ namespace SignQuest.Game
             sub = subtitle;
         }
 
-        private string OpenedFlag(PlayerProgress p) =>
-            lockMode == ChestLock.Review ? $"chest:{EventId}:day{p.Day}" : "chest:" + EventId;
+        public void SetupReward(int exp, int coins)
+        {
+            rewardExp = exp;
+            rewardCoins = coins;
+        }
 
-        public override void Restore(GameContext ctx) => Tint(ctx.Progress.Flags.Contains(OpenedFlag(ctx.Progress)));
+        private string OpenedFlag(PlayerProgress p) =>
+            lockMode == ChestLock.Review ? $"{DoneFlag(EventId)}:day{p.Day}" : DoneFlag(EventId);
+
+        /// <summary>Opened (today, for a review chest).</summary>
+        public bool IsOpened(GameContext ctx) => ctx.Progress.Flags.Contains(OpenedFlag(ctx.Progress));
+
+        public override void Restore(GameContext ctx) => Tint(IsOpened(ctx));
 
         protected override void Run(GameContext ctx, GameFlows flows)
         {
@@ -73,11 +94,11 @@ namespace SignQuest.Game
         {
             switch (lockMode)
             {
-                case ChestLock.Letter: return ctx.Queue.PickChestSign(ChestMode.Letter);
-                case ChestLock.Review: return ctx.Queue.PickChestSign(ChestMode.Review);
+                case ChestLock.Letter: return ctx.Queue.PickChestSign(ChestMode.Letter, 0, EventId);
+                case ChestLock.Review: return ctx.Queue.PickChestSign(ChestMode.Review, reviewRank, EventId);
                 default:
                     string glyph = ctx.Catalog.Resolve(sign, fallbackSign);
-                    return glyph != null ? new SignPick(glyph, reason, !ctx.Progress.Contains(glyph)) : ctx.Queue.PickChestSign(ChestMode.Letter);
+                    return glyph != null ? new SignPick(glyph, reason, !ctx.Progress.Contains(glyph)) : ctx.Queue.PickChestSign(ChestMode.Letter, 0, EventId);
             }
         }
 

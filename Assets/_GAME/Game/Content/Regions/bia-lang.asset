@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67ec7027fae883941b82f2e4d9138306, type: 3}
+  m_Name: bia-lang
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.RegionDefinition
+  Id: bia-lang
+  Name: "B\xECa L\xE0ng"
+  Subtitle: "Ch\u01B0\u01A1ng 0 \xB7 cao nguy\xEAn ph\xEDa t\xE2y"
+  Chapter: "CH\u01AF\u01A0NG 0"
+  RecommendedLevel: 2
+  Points:
+  - Kind: 2
+    Name: Goblin
+    Detail: "Ch\u1EB7n \u0111\u01B0\u1EDDng b\xECa l\xE0ng"
+    Hidden: 0
+  - Kind: 2
+    Name: Goblin lang thang
+    Detail: "Quay l\u1EA1i m\u1ED7i ng\xE0y"
+    Hidden: 0

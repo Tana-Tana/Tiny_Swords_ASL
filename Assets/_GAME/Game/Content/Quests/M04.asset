@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7627a0634eb2de243afd0da1ebd01505, type: 3}
+  m_Name: M04
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.QuestDefinition
+  Id: M04
+  Type: 0
+  Chapter: "CH\u01AF\u01A0NG 1"
+  Title: "L\xE2u \u0111\xE0i B\xECnh Minh"
+  Next: {fileID: 11400000, guid: 6bbe56c1867b2b442918ff7255dd34cd, type: 2}
+  Steps:
+  - Text: "M\u1EDF c\u1ED5ng l\xE2u \u0111\xE0i (OPEN)"
+    CompleteOn: open:cong-lau-dai
+    StartToast: 
+    RewardExp: 0
+    RewardCoins: 0
+  - Text: "D\u1EF1 L\u1EC5 Ch\u1ECDn K\u1EBF V\u1ECB (HELLO)"
+    CompleteOn: talk:le-chon-ke-vi
+    StartToast: 
+    RewardExp: 10
+    RewardCoins: 0

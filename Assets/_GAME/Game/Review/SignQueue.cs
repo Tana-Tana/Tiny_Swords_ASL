@@ -12,6 +12,7 @@ namespace SignQuest.Game
     {
         public const string DueReason = "ĐẾN HẠN";
         public const string NewReason = "CHỮ MỚI";
+        public const string NewWordReason = "TỪ MỚI";
         public const string ReviewReason = "ÔN LẠI";
         public const string SureLetterReason = "CHỮ ĐÃ CHẮC";
         /// <summary>Below this accuracy a learned sign counts as weak.</summary>
@@ -30,11 +31,12 @@ namespace SignQuest.Game
 
         /// <summary>
         /// The sign of the next blow in a fight: forced pick → due for review → weak → the first unlearned sign of
-        /// <paramref name="newPool"/> (taught on the spot) → the surest learned sign → none.
+        /// <paramref name="newPool"/> (taught on the spot) → the surest learned sign → none. <paramref name="spotId"/> is
+        /// the monster's event id, for a forced pick.
         /// </summary>
-        public SignPick PickEncounterSign(SignKind kind, IReadOnlyList<string> newPool)
+        public SignPick PickEncounterSign(SignKind kind, IReadOnlyList<string> newPool, string spotId = null)
         {
-            if (TryForced(PickContext.Encounter, out var forced)) return forced;
+            if (TryForced(PickContext.Encounter, spotId, out var forced)) return forced;
 
             var learned = Learned(kind);
             var due = learned.FirstOrDefault(IsDue);
@@ -47,23 +49,36 @@ namespace SignQuest.Game
             {
                 if (!_catalog.IsUsable(glyph) || _progress.Contains(glyph)) continue;
                 var sign = _catalog.Find(glyph);
-                if (sign.Kind == kind) return new SignPick(sign.Glyph, NewReason, isNew: true);
+                if (sign.Kind == kind) return new SignPick(sign.Glyph, NewReasonFor(kind), isNew: true);
             }
 
             var sure = Surest(learned);
             return sure != null ? new SignPick(sure.Glyph, ReviewReason) : default;
         }
 
-        public SignPick PickChestSign(ChestMode mode)
+        /// <summary>
+        /// Rương Chữ: the surest letter. Rương Ôn: the <paramref name="rank"/>-th sign needing review (wrapping around
+        /// when the book has fewer of them than chests, so 3 chests over HELLO and O give HELLO, O, HELLO).
+        /// <paramref name="spotId"/> is the chest's event id, for a forced pick.
+        /// </summary>
+        public SignPick PickChestSign(ChestMode mode, int rank = 0, string spotId = null)
         {
-            if (TryForced(PickContext.Chest, out var forced)) return forced;
+            if (TryForced(PickContext.Chest, spotId, out var forced)) return forced;
             if (mode == ChestMode.Letter)
             {
                 var sure = Surest(Learned(SignKind.Letter));
                 return sure != null ? new SignPick(sure.Glyph, SureLetterReason) : default;
             }
-            var weakest = Learned(null).FirstOrDefault();
-            return weakest != null ? new SignPick(weakest.Glyph, Mastery.WhyReview(weakest)) : default;
+            // Candidates: the weak signs; none → the due ones; none → the whole book. Weak first because after a new
+            // day every sign is due, and the chests must still bring back what the player got wrong. Ordered by when
+            // they were learned, so the three chests of one day keep their signs while one of them gets opened.
+            var book = Learned(null);
+            var weak = book.Where(IsWeak).ToList();
+            var due = book.Where(IsDue).ToList();
+            var candidates = (weak.Count > 0 ? weak : due.Count > 0 ? due : book).OrderBy(s => s.LearnedOrder).ToList();
+            if (candidates.Count == 0) return default;
+            var pick = candidates[((rank % candidates.Count) + candidates.Count) % candidates.Count];
+            return new SignPick(pick.Glyph, IsDue(pick) && !IsWeak(pick) ? DueReason : Mastery.WhyReview(pick));
         }
 
         /// <summary>
@@ -92,6 +107,22 @@ namespace SignQuest.Game
             return plan;
         }
 
+        /// <summary>"CHỮ MỚI" for a letter, "TỪ MỚI" for a word.</summary>
+        public static string NewReasonFor(SignKind kind) => kind == SignKind.Word ? NewWordReason : NewReason;
+
+        /// <summary>
+        /// The card label of a set sign (a monster's fixed blow): due → "ĐẾN HẠN", weak → why, not learned → new,
+        /// otherwise "ÔN LẠI". Same rules as <see cref="PickEncounterSign"/>.
+        /// </summary>
+        public string ReasonFor(string glyph)
+        {
+            var s = _progress.Get(glyph);
+            if (s == null || !s.Learned) return NewReasonFor(_catalog.Find(glyph)?.Kind ?? (glyph?.Length == 1 ? SignKind.Letter : SignKind.Word));
+            if (IsDue(s)) return DueReason;
+            if (IsWeak(s)) return Mastery.WhyReview(s);
+            return ReviewReason;
+        }
+
         /// <summary>The next unlearned, usable sign of a lesson set, in order; null when all are learned.</summary>
         public string NextNewSign(IEnumerable<string> lessonSet) =>
             (lessonSet ?? Enumerable.Empty<string>()).FirstOrDefault(g => _catalog.IsUsable(g) && !_progress.Contains(g));
@@ -110,12 +141,13 @@ namespace SignQuest.Game
             learned.OrderByDescending(s => s.Accuracy).ThenByDescending(s => s.Correct).ThenBy(s => s.LearnedOrder)
                 .FirstOrDefault();
 
-        private bool TryForced(PickContext context, out SignPick pick)
+        /// <summary>A forced sign, labelled by the usual rules ("ĐẾN HẠN", "CHỮ MỚI"…).</summary>
+        private bool TryForced(PickContext context, string spotId, out SignPick pick)
         {
             pick = default;
-            if (_override == null || !_override.TryNext(context, out var glyph) || !_catalog.IsUsable(glyph)) return false;
-            bool isNew = !_progress.Contains(glyph);
-            pick = new SignPick(_catalog.Find(glyph).Glyph, isNew ? NewReason : ReviewReason, isNew);
+            if (_override == null || !_override.TryNext(context, spotId, out var glyph) || !_catalog.IsUsable(glyph)) return false;
+            var found = _catalog.Find(glyph);
+            pick = new SignPick(found.Glyph, ReasonFor(found.Glyph), !_progress.Contains(found.Glyph));
             return true;
         }
     }

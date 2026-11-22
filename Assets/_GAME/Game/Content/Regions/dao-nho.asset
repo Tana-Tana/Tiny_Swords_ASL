@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67ec7027fae883941b82f2e4d9138306, type: 3}
+  m_Name: dao-nho
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.RegionDefinition
+  Id: dao-nho
+  Name: "\u0110\u1EA3o Nh\u1ECF"
+  Subtitle: "Ch\u01B0\u01A1ng 0 \xB7 ph\xEDa \u0111\xF4ng l\xE0ng"
+  Chapter: "CH\u01AF\u01A0NG 0"
+  RecommendedLevel: 1
+  Points:
+  - Kind: 3
+    Name: "R\u01B0\u01A1ng \u1EA9n"
+    Detail: "Ai ch\u1ECBu kh\xE1m ph\xE1 m\u1EDBi th\u1EA5y"
+    Hidden: 1

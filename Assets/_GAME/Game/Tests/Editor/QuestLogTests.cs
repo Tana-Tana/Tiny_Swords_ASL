@@ -148,5 +148,56 @@ namespace SignQuest.Game.Tests
             Assert.IsTrue(_log.HasReached(null, 0));
             Assert.IsTrue(_log.HasReached("", 0));
         }
+
+        [Test]
+        public void QuestLog_StepBeyondEnd_IsFinished()
+        {
+            var p = new PlayerProgress(PlayerProgressTests.Catalog()) { QuestId = "M02", QuestStep = 9 };
+            var chapter = Chapter();
+            chapter[1].NextId = null;
+            var log = new QuestLog(p, new GameEvents(), chapter);
+            Assert.IsTrue(log.IsFinished);
+            Assert.IsNull(log.CurrentStep);
+            Assert.IsNotNull(log.Tracker());
+        }
+
+        [Test]
+        public void StepReward_RaisesStepRewarded_WithLevelUp()
+        {
+            _p.Exp = 95;
+            QuestStepDef rewarded = null;
+            bool levelled = false;
+            _log.StepRewarded += (step, up) =>
+            {
+                rewarded = step;
+                levelled = up;
+            };
+            _events.Raise("talk:ba-vu");
+            Assert.IsNotNull(rewarded);
+            Assert.AreEqual("talk:ba-vu", rewarded.CompleteOn);
+            Assert.IsTrue(levelled);
+            Assert.AreEqual(2, _p.Level);
+        }
+
+        [Test]
+        public void StepWhoseObjectIsAlreadyDone_CompletesWhenItStarts()
+        {
+            _p.Flags.Add("done:open:ruong"); // opened before M03 asked for it (an old save)
+            _events.Raise("talk:ba-vu");
+            _events.Raise("talk:dan-lang-1");
+            _events.Raise("talk:dan-lang-2");
+            Assert.AreEqual("M03", _log.Current.Id);
+            Assert.AreEqual("station:done", _log.CurrentTarget);
+        }
+
+        [Test]
+        public void Restore_StepAlreadyDone_MovesOn()
+        {
+            var p = new PlayerProgress(PlayerProgressTests.Catalog()) { QuestId = "M03", QuestStep = 0 };
+            p.Flags.Add("done:open:ruong");
+            var log = new QuestLog(p, new GameEvents(), Chapter());
+            Assert.AreEqual("station:done", log.CurrentTarget);
+            Assert.AreEqual(1, p.QuestStep);
+        }
     }
 }

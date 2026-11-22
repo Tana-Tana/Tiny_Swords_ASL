@@ -1,11 +1,13 @@
 ﻿<Solution>
   <Project Path="Febucci.TextAnimator.Runtime.csproj" />
   <Project Path="ASL.Tests.Editor.csproj" />
+  <Project Path="SignQuest.UI.csproj" />
   <Project Path="UniTask.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
-  <Project Path="SignQuest.UI.csproj" />
   <Project Path="UniTask.Linq.csproj" />
   <Project Path="SignQuest.UI.Editor.csproj" />
+  <Project Path="SignQuest.Game.csproj" />
+  <Project Path="SignQuest.Game.Tests.Editor.csproj" />
   <Project Path="SignQuest.Demo.csproj" />
   <Project Path="IngameDebugConsole.Runtime.csproj" />
   <Project Path="SignQuest.Gameplay.csproj" />
@@ -14,12 +16,16 @@
   <Project Path="Febucci.Attributes.Editor.csproj" />
   <Project Path="UniTask.Addressables.csproj" />
   <Project Path="ASL.Runtime.csproj" />
+  <Project Path="SignQuest.Game.DemoTools.Tests.Editor.csproj" />
+  <Project Path="SignQuest.Game.Editor.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Assembly-CSharp-firstpass.csproj" />
   <Project Path="UniTask.TextMeshPro.csproj" />
+  <Project Path="SignQuest.Game.DemoTools.csproj" />
   <Project Path="SignQuest.UI.Tests.Editor.csproj" />
   <Project Path="Febucci.TextAnimator.TMP.Runtime.csproj" />
   <Project Path="ASL.Editor.csproj" />
+  <Project Path="SignQuest.Game.DemoTools.Editor.csproj" />
   <Project Path="Febucci.TextAnimator.Demo.Runtime.csproj" />
   <Project Path="Febucci.Attributes.Runtime.csproj" />
   <Project Path="UniTask.Editor.csproj" />

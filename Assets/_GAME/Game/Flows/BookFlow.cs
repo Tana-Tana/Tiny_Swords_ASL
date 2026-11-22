@@ -13,7 +13,13 @@ namespace SignQuest.Game
         {
             _ctx = ctx;
             _screen = screen;
-            screen.SignPicked += entry => practice.OpenSingle(entry.Glyph);
+            screen.SignPicked += entry =>
+            {
+                // Practice opened from the book: log lines say so.
+                _ctx.Source = "book";
+                _ctx.Progress.Place = "Sổ Ký Hiệu";
+                practice.OpenSingle(entry.Glyph);
+            };
             screen.LockedPicked += entry => Toast.Show(SignBookModel.LockedMeaning(entry));
             practice.Closed += () =>
             {

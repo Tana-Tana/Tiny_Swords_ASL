@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b26d336925ce2e4eb30aba7f8b58be3, type: 3}
+  m_Name: PhapSuLam
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.DialogueAsset
+  NpcName: "Ph\xE1p s\u01B0 Lam"
+  Portrait: {fileID: 0}
+  IntroChapter: "CH\u01AF\u01A0NG 1"
+  IntroDescription: "Th\u1EA7y d\u1EA1y ch\u1EEF c\xE1i \u1EDF H\u1ECDc Vi\u1EC7n,
+    ng\u01B0\u1EDDi \u0111\u1EA7u ti\xEAn tin Pim h\u1ECDc \u0111\u01B0\u1EE3c."
+  IntroLocation: "H\u1ECDc Vi\u1EC7n \xB7 L\xE2u \u0110\xE0i B\xECnh Minh"
+  QuestLabel: "M05 \xB7 H\u1ECDc Vi\u1EC7n"
+  Lines:
+  - Text: "\u201CTa l\xE0 Lam. Ng\u01B0\u1EDDi ta b\u1EA3o ch\xE1u kh\xF4ng h\u1ECDc
+      n\u1ED5i ch\u1EEF n\xE0o\u2026 Ch\xE0o ta xem.\u201D"
+    TeachContext: 
+    Choices:
+    - Sign: HELLO
+      FallbackSign: 
+      Meaning: "\u201CCh\xE1u ch\xE0o th\u1EA7y\u201D"
+      NextLine: 1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: 
+      HintSign: 
+      HintLevel: 3
+  - Text: "\u201CH\u1ECDc Vi\u1EC7n d\u1EA1y ch\u1EEF c\xE1i b\u1EB1ng tay. Ch\xE1u
+      mu\u1ED1n h\u1ECDc ch\u1EE9?\u201D"
+    TeachContext: 
+    Choices:
+    - Sign: YES
+      FallbackSign: 
+      Meaning: "\u201CCh\xE1u mu\u1ED1n \u1EA1\u201D"
+      NextLine: -1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: "Ph\xE1p s\u01B0 Lam: \u201CV\xE0o H\u1ECDc Vi\u1EC7n, b\u1EAFt
+        \u0111\u1EA7u t\u1EEB ch\u1EEF B.\u201D"
+      HintSign: 
+      HintLevel: 3
+  AfterFirstTime: {fileID: 0}

@@ -7,7 +7,7 @@ import mediapipe as mp
 import numpy as np
 
 from .features import normalize_alphabet_hand
-from .segmenting import LOWER_FRAMES, GameSegmenter
+from .segmenting import LOWER_FRAMES, FrameRateMeter, GameSegmenter
 from .words_v4.features import raw_to_feats
 from .words_v4.layout import to_layout
 
@@ -76,13 +76,17 @@ class Detectors:
 
 
 class AslSession:
-    def __init__(self, models, lower_frames=LOWER_FRAMES, early_every=EARLY_EVERY, detectors=None):
-        """lower_frames=None and early_every=None reproduce realtime_words.py exactly.
-        detectors: shared, already warmed detectors (the server's); the session then does not close them."""
+    def __init__(self, models, lower_frames=LOWER_FRAMES, early_every=EARLY_EVERY, detectors=None,
+                 adapt_to_fps=True):
+        """lower_frames=None, early_every=None and adapt_to_fps=False reproduce realtime_words.py exactly.
+        detectors: shared, already warmed detectors (the server's); the session then does not close them.
+        adapt_to_fps: rescale the segmenter's frame counts to the measured frame rate (see segmenting.py)."""
         self._models = models
         self._mode = "alphabet"
         self._segmenter = GameSegmenter(lower_frames=lower_frames)
         self._early_every = early_every
+        self._adapt_to_fps = adapt_to_fps
+        self._meter = FrameRateMeter()
         self._segment_id = 0
         self._was_active = False
         self._timing = {}
@@ -100,6 +104,7 @@ class AslSession:
             raise ValueError(f"unknown mode: {mode}")
         self._mode = mode
         self._segmenter.reset()
+        self._meter = FrameRateMeter()   # the other mode's detector runs at another rate
         self._was_active = False
 
     def process_jpeg(self, data):
@@ -112,6 +117,7 @@ class AslSession:
 
     def process_bgr(self, frame):
         start = time.perf_counter()
+        self._track_frame(start)
         if self._mode == "alphabet":
             # demo.py processes the mirrored (selfie) frame
             result = self._process_alphabet(cv2.cvtColor(cv2.flip(frame, 1), cv2.COLOR_BGR2RGB))
@@ -123,6 +129,11 @@ class AslSession:
         self._record_stats(frame.shape, start, end)
         return result
 
+    def _track_frame(self, t):
+        self._meter.tick(t)
+        if self._adapt_to_fps:
+            self._segmenter.set_fps(self._meter.fps)
+
     def _record_stats(self, shape, start, end):
         t = self._timing
         idle = (start - self._last_end) * 1000.0 if self._last_end is not None else np.nan
@@ -133,8 +144,15 @@ class AslSession:
         decode, detector, total, idle = np.nanmedian(np.array(self._stats, dtype=float), axis=0)
         self._stats.clear()
         # idle = time between finishing a frame and starting the next one (Unity encode + send + wait).
-        print(f"[stats] {self._mode} {shape[1]}x{shape[0]}, median of {STATS_EVERY} frames: decode {decode:.1f} ms, "
-              f"mediapipe {detector:.1f} ms, total {total:.1f} ms, idle between frames {idle:.1f} ms", flush=True)
+        fps = self._meter.fps
+        line = (f"[stats] {self._mode} {shape[1]}x{shape[0]}, median of {STATS_EVERY} frames: decode {decode:.1f} ms, "
+                f"mediapipe {detector:.1f} ms, total {total:.1f} ms, idle between frames {idle:.1f} ms, "
+                f"stream {fps or 0:.1f} fps")
+        if self._mode == "words":
+            seg = self._segmenter
+            line += (f", segmenter rise/lost/still/min/lower = {seg.rise_frames}/{seg.lost_frames}/"
+                     f"{seg.still_frames}/{seg.min_frames}/{seg.lower_frames} frames")
+        print(line, flush=True)
 
     def _process_alphabet(self, rgb):
         hands = self._detectors.hands

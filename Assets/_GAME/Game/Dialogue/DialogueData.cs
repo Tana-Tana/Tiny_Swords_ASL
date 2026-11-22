@@ -21,6 +21,10 @@ namespace SignQuest.Game
         public int RewardCoins;
         [Tooltip("Toast sau khi chọn (tuỳ chọn): Bà Vú: “Vậy ăn sáng thôi!”")]
         public string RewardToast;
+        [Tooltip("Thẻ xin gợi ý (STUCK): chọn thẻ này thì hiện gợi ý của ký hiệu này, không phát event/thưởng")]
+        public string HintSign;
+        [Tooltip("Mức gợi ý (1 hình tay, 2 vị trí + chuyển động, 3 phân biệt với ký hiệu hay nhầm)")]
+        public int HintLevel = 3;
     }
 
     [Serializable]

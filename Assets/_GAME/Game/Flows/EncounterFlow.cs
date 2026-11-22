@@ -48,6 +48,8 @@ namespace SignQuest.Game
         private float _attackElapsed;
         private bool _busy;
         private bool _finished;
+        /// <summary>Changes on every Run and End, so a delayed turn of an old encounter does nothing.</summary>
+        private int _runId;
 
         public EncounterFlow(GameContext ctx, EncounterScreen screen, LessonFlow lessons, PracticeFlow practice)
         {
@@ -76,6 +78,7 @@ namespace SignQuest.Game
             _request = request;
             _turn = 0;
             _finished = false;
+            _runId++;
             var pick = request.NextSign?.Invoke(0) ?? default;
             if (pick.Glyph == null)
             {
@@ -206,7 +209,14 @@ namespace SignQuest.Game
             _model.TargetHp = Mathf.Max(0, _model.TargetHp - damage);
             if (monster) Toast.Show($"{EncounterFormat.ScoreLabel(EncounterKind.Monster, score)}! {_request.Name} −{damage} HP");
             _screen.Refresh();
-            _ctx.After(CloseDelay, _model.TargetHp <= 0 ? (Action)(() => End(true)) : NextTurn);
+            int run = _runId;
+            bool won = _model.TargetHp <= 0;
+            _ctx.After(CloseDelay, () =>
+            {
+                if (run != _runId) return; // left, won by Esc, or another encounter started meanwhile
+                if (won) End(true);
+                else NextTurn();
+            });
         }
 
         private void NextTurn()
@@ -241,6 +251,7 @@ namespace SignQuest.Game
         {
             if (_finished) return;
             _finished = true;
+            _runId++;
             var request = _request;
             _request = null;
             _model = null;
@@ -254,6 +265,12 @@ namespace SignQuest.Game
         {
             Time.timeScale = 1f;
             if (_request == null || _finished) return;
+            // Esc during the pause after the last blow: the target is already beaten, so it still counts.
+            if (_busy && _model != null && _model.TargetHp <= 0)
+            {
+                End(true);
+                return;
+            }
             Toast.Show("Đã rời " + (_request.Kind == EncounterKind.Monster ? "trận" : _request.Name));
             End(false);
         }

@@ -16,6 +16,8 @@ namespace SignQuest.Game
 
         public event Action<QuestStepDef> StepStarted;
         public event Action<QuestStepDef> StepCompleted;
+        /// <summary>A step paid its reward (once ever); true when it levelled the player up.</summary>
+        public event Action<QuestStepDef, bool> StepRewarded;
         public event Action<QuestData> QuestCompleted;
         public event Action Changed;
 
@@ -24,9 +26,13 @@ namespace SignQuest.Game
             _progress = progress;
             _quests = (quests ?? Array.Empty<QuestData>()).Where(q => q != null && !string.IsNullOrEmpty(q.Id)).ToList();
             Current = Find(progress.QuestId);
+            // A hand-edited or older save may point past the last step: treat it as finished.
+            if (Current != null && progress.QuestStep > Current.Steps.Count) progress.QuestStep = Current.Steps.Count;
+            if (progress.QuestStep < 0) progress.QuestStep = 0;
             events.Raised += OnEvent;
             // A quest finished in a build where it had no next quest: go on to the one added since.
             if (IsFinished && Find(Current.NextId) != null) Start(Current.NextId);
+            else SkipDoneStep();
         }
 
         public QuestData Current { get; private set; }
@@ -49,6 +55,18 @@ namespace SignQuest.Game
             _progress.QuestStep = 0;
             if (CurrentStep != null) StepStarted?.Invoke(CurrentStep);
             Changed?.Invoke();
+            SkipDoneStep();
+        }
+
+        /// <summary>
+        /// A step whose object was finished before the step asked for it (an old save, a preset, a goblin beaten early)
+        /// completes at once, so the story never waits on something that is already gone.
+        /// </summary>
+        private void SkipDoneStep()
+        {
+            var step = CurrentStep;
+            if (step != null && !string.IsNullOrEmpty(step.CompleteOn) && _progress.Flags.Contains(Interactable.DoneFlag(step.CompleteOn)))
+                OnEvent(step.CompleteOn);
         }
 
         /// <summary>
@@ -88,7 +106,10 @@ namespace SignQuest.Game
 
             string paidFlag = $"quest:{Current.Id}:{StepIndex}";
             if (_progress.Flags.Add(paidFlag) && (step.RewardExp > 0 || step.RewardCoins > 0))
-                _progress.Reward(step.RewardExp, step.RewardCoins);
+            {
+                bool levelled = _progress.Reward(step.RewardExp, step.RewardCoins);
+                StepRewarded?.Invoke(step, levelled);
+            }
             _progress.QuestStep++;
             StepCompleted?.Invoke(step);
 
@@ -107,6 +128,7 @@ namespace SignQuest.Game
                 StepStarted?.Invoke(CurrentStep);
             }
             Changed?.Invoke();
+            SkipDoneStep();
         }
 
         private QuestData Find(string id) =>

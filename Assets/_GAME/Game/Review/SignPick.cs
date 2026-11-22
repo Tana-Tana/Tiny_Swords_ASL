@@ -33,9 +33,12 @@ namespace SignQuest.Game
         Station,
     }
 
-    /// <summary>Forces the next picks (demo stage only): return false to let the rules decide.</summary>
+    /// <summary>
+    /// Forces picks (demo stage only): return false to let the rules decide. <c>spotId</c> is the event id of the object
+    /// asking (a goblin, a chest), or null.
+    /// </summary>
     public interface ISignQueueOverride
     {
-        bool TryNext(PickContext context, out string glyph);
+        bool TryNext(PickContext context, string spotId, out string glyph);
     }
 }
