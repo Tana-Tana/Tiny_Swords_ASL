@@ -1,7 +1,8 @@
 # Builds ASLServer~/dist/asl_server/asl_server.exe (onedir).
 # The Unity build hook copies that folder into <Game>_Data/StreamingAssets/ASLServer.
 $ErrorActionPreference = 'Stop'
-$python = if ($env:ASL_PYTHON) { $env:ASL_PYTHON } else { 'python' }
+$venvPython = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'   # made by setup_venv.ps1
+$python = if ($env:ASL_PYTHON) { $env:ASL_PYTHON } elseif (Test-Path $venvPython) { $venvPython } else { 'python' }
 Push-Location $PSScriptRoot
 try {
     & $python -m PyInstaller --noconfirm --clean asl_server.spec

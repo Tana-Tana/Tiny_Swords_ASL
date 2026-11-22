@@ -68,9 +68,10 @@ namespace AslRecognition
 
             if (mode == ServerLaunchMode.PythonScript)
             {
-                psi.FileName = settings.pythonExecutable;
+                string serverDir = Path.Combine(projectRoot, settings.pythonServerDir);
+                psi.FileName = ResolvePython(settings.pythonExecutable, serverDir);
                 psi.Arguments = "-m asl_server.server " + args;
-                psi.WorkingDirectory = Path.Combine(projectRoot, settings.pythonServerDir);
+                psi.WorkingDirectory = serverDir;
             }
             else
             {
@@ -131,6 +132,21 @@ namespace AslRecognition
         }
 
         public void Dispose() => Stop();
+
+        /// <summary>
+        /// The server's own venv (ASLServer~/.venv, made by setup_venv.ps1) when it exists and the setting is the
+        /// default "python"; otherwise the setting as is. The "python" on PATH usually lacks mediapipe/websockets.
+        /// </summary>
+        private static string ResolvePython(string configured, string serverDir)
+        {
+            string venvPython = Path.Combine(serverDir, ".venv", "Scripts", "python.exe");
+            bool isDefault = string.IsNullOrWhiteSpace(configured) || configured.Trim() == "python";
+            if (isDefault && File.Exists(venvPython)) return venvPython;
+            if (isDefault)
+                Debug.LogWarning("[ASL] ASLServer~/.venv not found, using \"python\" from PATH. " +
+                                 "If the server fails with ModuleNotFoundError, run ASLServer~/setup_venv.ps1.");
+            return string.IsNullOrWhiteSpace(configured) ? "python" : configured;
+        }
 
         private static int FindFreePort()
         {

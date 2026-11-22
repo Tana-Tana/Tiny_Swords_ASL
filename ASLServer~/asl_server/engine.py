@@ -1,30 +1,44 @@
 """Per-connection frame pipeline. Only the detector of the active mode runs.
-Alphabet reproduces D:\\Do_An\\src\\demo.py; Words reproduces D:\\Do_An\\words_v4\\infer\\realtime_words.py."""
+Alphabet: Hands on the selfie frame (as D:\\Do_An\\src\\demo.py) -> alphabet_v2 features/ensemble;
+Words reproduces D:\\Do_An\\words_v4\\infer\\realtime_words.py."""
 import time
 
 import cv2
 import mediapipe as mp
 import numpy as np
 
-from .features import normalize_alphabet_hand
+from .alphabet_v2 import game_points
+from .resources import resource_path
 from .segmenting import LOWER_FRAMES, FrameRateMeter, GameSegmenter
 from .words_v4.features import raw_to_feats
 from .words_v4.layout import to_layout
+from .words_v4.parallel_landmarks import ParallelLandmarker
 
 MODES = ("alphabet", "words")
 TOP_K = 3
 # While a sign is being recorded, score the frames so far every this many frames (from min_frames on),
 # so the game can accept a word before the segment ends. ~18 ms per score.
 EARLY_EVERY = 4
+# Alphabet probabilities are smoothed over frames: p = (1 - a) * previous + a * current, reset when the hand
+# leaves. Stops the label flickering between look-alike letters, which would break Unity's 0.4 s hold.
+ALPHABET_SMOOTHING = 0.6
 # Print a timing summary every this many frames (shows up as [ASLServer] lines in the Unity Console).
 STATS_EVERY = 100
 # words_v4/config.yaml extract.holistic: the settings the training landmarks were extracted with.
 HOLISTIC_CONFIG = {"model_complexity": 1, "refine_face_landmarks": False, "static_image_mode": False}
+# Words landmarks: "parallel" = hand / pose / face Tasks landmarkers on 3 threads (~36 ms per 640x480 frame vs
+# ~49 ms for Holistic, which runs its models one after another); "holistic" = the original extractor.
+WORDS_DETECTOR = "parallel"
 
 
 def _xy(landmarks, mirror=False):
     """Display points for Unity: normalized, origin top-left, on the mirrored (selfie) frame."""
     return [[round(1.0 - lm.x if mirror else lm.x, 4), round(lm.y, 4)] for lm in landmarks.landmark]
+
+
+def _xy_array(points, mirror=False):
+    """_xy for an (n, 3) array of normalized landmarks."""
+    return [[round(1.0 - float(x) if mirror else float(x), 4), round(float(y), 4)] for x, y in points[:, :2]]
 
 
 def _result(mode, label, confidence, hand_present, buffer_fill, hands, pose):
@@ -44,9 +58,11 @@ class Detectors:
     server makes and warms both before it reports ready; otherwise the first switch to the other mode
     stalls in the middle of a fight."""
 
-    def __init__(self):
+    def __init__(self, words_detector=WORDS_DETECTOR):
+        self.words_detector = words_detector
         self._hands = None
         self._holistic = None
+        self._parallel = None
 
     @property
     def hands(self):
@@ -60,19 +76,28 @@ class Detectors:
             self._holistic = mp.solutions.holistic.Holistic(**HOLISTIC_CONFIG)
         return self._holistic
 
+    @property
+    def parallel(self):
+        if self._parallel is None:
+            self._parallel = ParallelLandmarker("full", task_dir=resource_path("models", "mp_tasks"))
+        return self._parallel
+
     def warm_up(self):
         """Creates both detectors and runs one blank frame through each; returns the seconds it took."""
         start = time.perf_counter()
         blank = np.zeros((480, 640, 3), dtype=np.uint8)
         self.hands.process(blank)
-        self.holistic.process(blank)
+        if self.words_detector == "parallel":
+            self.parallel.process(blank)
+        else:
+            self.holistic.process(blank)
         return time.perf_counter() - start
 
     def close(self):
-        for detector in (self._hands, self._holistic):
+        for detector in (self._hands, self._holistic, self._parallel):
             if detector is not None:
                 detector.close()
-        self._hands = self._holistic = None
+        self._hands = self._holistic = self._parallel = None
 
 
 class AslSession:
@@ -89,6 +114,7 @@ class AslSession:
         self._meter = FrameRateMeter()
         self._segment_id = 0
         self._was_active = False
+        self._alphabet_probs = None
         self._timing = {}
         self._stats = []
         self._last_end = None
@@ -106,6 +132,7 @@ class AslSession:
         self._segmenter.reset()
         self._meter = FrameRateMeter()   # the other mode's detector runs at another rate
         self._was_active = False
+        self._alphabet_probs = None
 
     def process_jpeg(self, data):
         start = time.perf_counter()
@@ -161,18 +188,30 @@ class AslSession:
         self._timing["detector"] = (time.perf_counter() - t) * 1000.0
         if not res.multi_hand_landmarks:
             # No hand -> 'nothing' directly, without running the model (as in demo.py)
+            self._alphabet_probs = None
             return _result("alphabet", "nothing", 1.0, False, 0, [], None)
 
         hand = res.multi_hand_landmarks[0]
-        pts = np.array([[lm.x, lm.y, lm.z] for lm in hand.landmark])
-        if res.multi_handedness[0].classification[0].label == "Left":
-            pts[:, 0] = 1.0 - pts[:, 0]  # mirror to match right-hand training data
-        probs = self._models.predict_alphabet(normalize_alphabet_hand(pts))
+        h, w = rgb.shape[:2]
+        pts = game_points(np.array([[lm.x, lm.y, lm.z] for lm in hand.landmark]),
+                          res.multi_handedness[0].classification[0].label == "Left", (w, h))
+        probs = self._models.predict_alphabet(pts)
+        if self._alphabet_probs is not None:
+            probs = (1.0 - ALPHABET_SMOOTHING) * self._alphabet_probs + ALPHABET_SMOOTHING * probs
+        self._alphabet_probs = probs
         idx = int(np.argmax(probs))
         return _result("alphabet", self._models.alphabet_labels[idx], probs[idx],
                        True, 0, [_xy(hand)], None)
 
     def _process_words(self, rgb):
+        if self._detectors.words_detector == "parallel":
+            lm = self._detectors.parallel
+            t = time.perf_counter()
+            pts, hip_y = lm.process(rgb)
+            self._timing["detector"] = (time.perf_counter() - t) * 1000.0
+            hands = [_xy_array(h, mirror=True) for h in lm.last_hands]
+            pose = _xy_array(lm.last_pose, mirror=True) if lm.last_pose is not None else None
+            return self._words_step(pts, hip_y, hands, pose)
         holistic = self._detectors.holistic
         t = time.perf_counter()
         res = holistic.process(rgb)

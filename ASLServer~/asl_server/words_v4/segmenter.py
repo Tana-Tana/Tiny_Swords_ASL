@@ -1,4 +1,4 @@
-"""Copied from D:\\Do_An (commit 22ab122) words_v4/infer/segmenter.py. Keep identical except the import of landmarks.
+"""Copied from D:\\Do_An (commit 2afd073) words_v4/infer/segmenter.py. Keep identical except the import of landmarks.
 
 SignSegmenter (spec §14.2) — cắt chuỗi frame webcam thành từng ký hiệu.
 
@@ -10,8 +10,11 @@ IDLE → ACTIVE: cổ tay (pose 15 hoặc 16, hoặc cổ tay bàn tay) cao hơn
                `rise_frames` frame. Dùng tay nào cao hơn → không cần biết người ký thuận tay nào.
 ACTIVE → phát segment khi: mất cả hai tay `lost_frames` frame liên tiếp; HOẶC tổng vận tốc tay
                (chuẩn hoá theo bề rộng vai) < `still_eps` trong `still_frames` frame; HOẶC đủ `max_frames`.
-Bỏ segment ngắn hơn `min_frames`, hoặc gần như không chuyển động (< `min_motion`) — tránh phát lại liên tục
-khi người dùng giữ tay đứng yên.
+Bỏ segment ngắn hơn `min_frames`. Ngưỡng chuyển động tuỳ cách kết thúc:
+  - hạ tay (mất tay): chỉ cần >= `min_motion_lost` — hạ tay là tín hiệu kết thúc có chủ ý, nên ký hiệu biên độ
+    nhỏ (STUCK, HUNGRY: tổng chuyển động 0,2–0,5) vẫn được phát;
+  - đứng yên / chạm trần: cần >= `min_motion` — tránh phát lại liên tục khi người dùng giữ tay đứng yên.
+    Đứng yên khi chuyển động chưa đủ (vd. tay dừng ở cổ khi ký STUCK) → KHÔNG cắt, chờ hạ tay hoặc chạm trần.
 """
 from collections import deque
 
@@ -20,7 +23,7 @@ import numpy as np
 from . import landmarks as L
 
 DEFAULTS = {"rise_frames": 3, "lost_frames": 6, "still_frames": 10, "still_eps": 0.02, "max_frames": 64,
-            "min_frames": 10, "min_motion": 0.5}
+            "min_frames": 8, "min_motion": 0.5, "min_motion_lost": 0.1}
 
 
 class SignSegmenter:
@@ -76,13 +79,14 @@ class SignSegmenter:
         self.vel.append(v)
         self.motion += v
         still = len(self.frames) >= self.still_frames and len(self.vel) == self.still_frames \
-            and sum(self.vel) < self.still_eps
-        if self.lost >= self.lost_frames or still or len(self.frames) >= self.max_frames:
-            seg = self.frames[:len(self.frames) - self.lost] if self.lost >= self.lost_frames else self.frames
+            and sum(self.vel) < self.still_eps and self.motion >= self.min_motion
+        lost = self.lost >= self.lost_frames
+        if lost or still or len(self.frames) >= self.max_frames:
+            seg = self.frames[:len(self.frames) - self.lost] if lost else self.frames
             motion = self.motion
             self.state, self.rise = "IDLE", 0
             self.frames = []
-            if len(seg) < self.min_frames or motion < self.min_motion:
+            if len(seg) < self.min_frames or motion < (self.min_motion_lost if lost else self.min_motion):
                 return None
             return np.stack(seg)
         return None

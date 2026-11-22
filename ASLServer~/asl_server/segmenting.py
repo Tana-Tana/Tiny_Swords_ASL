@@ -90,10 +90,11 @@ class GameSegmenter(SignSegmenter):
         self.lowered = self.lowered + 1 if self._lowered(pts, hip_y) else 0
         if self.lowered < self.lower_frames:
             return None
-        # Same emit rules as SignSegmenter.push (min_frames, min_motion); the lowered frames stay in.
+        # Same emit rules as SignSegmenter.push for hands lost from view (min_frames, min_motion_lost): lowering
+        # is a deliberate end, so small signs such as STUCK still count; the lowered frames stay in.
         seg, motion = self.frames, self.motion
         self.state, self.rise, self.lowered = "IDLE", 0, 0
         self.frames = []
-        if len(seg) < self.min_frames or motion < self.min_motion:
+        if len(seg) < self.min_frames or motion < self.min_motion_lost:
             return None
         return np.stack(seg)
