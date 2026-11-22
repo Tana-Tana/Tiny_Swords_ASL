@@ -1,0 +1,27 @@
+{
+    "name": "SignQuest.Game.DemoTools.Editor",
+    "rootNamespace": "SignQuest.Game.DemoTools.Editor",
+    "references": [
+        "SignQuest.Game.DemoTools",
+        "SignQuest.Game",
+        "SignQuest.Game.Editor",
+        "SignQuest.UI",
+        "SignQuest.UI.Editor",
+        "SignQuest.Gameplay",
+        "ASL.Runtime",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

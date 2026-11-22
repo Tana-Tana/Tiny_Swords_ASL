@@ -1,0 +1,22 @@
+{
+    "name": "SignQuest.Game.DemoTools",
+    "rootNamespace": "SignQuest.Game.DemoTools",
+    "references": [
+        "SignQuest.Game",
+        "SignQuest.UI",
+        "SignQuest.Gameplay",
+        "ASL.Runtime",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

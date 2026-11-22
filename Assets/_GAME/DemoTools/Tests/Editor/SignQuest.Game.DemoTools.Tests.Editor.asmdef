@@ -1,0 +1,30 @@
+{
+    "name": "SignQuest.Game.DemoTools.Tests.Editor",
+    "rootNamespace": "SignQuest.Game.DemoTools.Tests",
+    "references": [
+        "SignQuest.Game.DemoTools",
+        "SignQuest.Game.DemoTools.Editor",
+        "SignQuest.Game",
+        "SignQuest.Game.Editor",
+        "SignQuest.UI",
+        "SignQuest.Gameplay",
+        "ASL.Runtime",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

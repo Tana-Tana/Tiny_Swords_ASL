@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7a2f315bd37ac04aaf3b77510ea0c75, type: 3}
+  m_Name: C4_S1
+  m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
+  Base: {fileID: 11400000, guid: 348e93ee531167c4d9ffb8ec868afec3, type: 2}
+  Data:
+    Title: "S1 \xB7 Sau M03"
+    Level: 2
+    Exp: 20
+    Coins: 35
+    Day: 0
+    QuestId: M04
+    QuestStep: 0
+    RespawnId: 
+    SkipTutorials: 1
+    Flags:
+    - done:open:ruong-tap-su
+    Signs:
+    - Glyph: HELLO
+      Fallback: 
+      Recent: oooxxoxo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 0
+      LearnedAt: "B\xE0 V\xFA"
+    - Glyph: OPEN
+      Fallback: 
+      Recent: oooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 0
+      LearnedAt: "R\u01B0\u01A1ng T\u1EADp S\u1EF1"
+    - Glyph: THANK-YOU
+      Fallback: 
+      Recent: oooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 0
+      LearnedAt: "R\u01B0\u01A1ng T\u1EADp S\u1EF1"
+    HasPosition: 1
+    Position: {x: 18.5, y: 3, z: 0}
+    ElevationLevel: 1
