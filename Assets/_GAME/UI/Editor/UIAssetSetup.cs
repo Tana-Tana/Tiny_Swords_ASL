@@ -25,14 +25,20 @@ namespace SignQuest.UI.Editor
         public const string CollapsePath = Root + "/Sprites/UI_Collapse_64.png";
         public const string ThemePath = Root + "/Resources/" + UITheme.ResourcePath + ".asset";
 
-        // Temporary fonts until Be Vietnam Pro / Pixelify Sans are added (UI_LAYOUT_SPEC §1.2):
-        // LiberationSans has every Vietnamese letter, Pribambas is a pixel font with ASCII only.
+        // The game font: a pixel font that matches the Tiny Swords art AND has every Vietnamese letter (checked with
+        // FreeType: of the free pixel fonts only Handjet and VT323 do; Pixelify Sans, Press Start 2P, Jersey… lack ơ, ư
+        // and the dot/hook/tilde vowels, and Pribambas has no Vietnamese at all). It is both the body and the pixel
+        // font; LiberationSans stays as its fallback for the odd symbol. SIL OFL 1.1, see Fonts/{name}_OFL.txt.
+        // Handjet was picked over VT323 (terminal look) on 2026-11-26.
+        public const string GameFontName = "Handjet";
+        /// <summary>Handjet is narrow and small next to LiberationSans, which the layouts were sized for.</summary>
+        private const float GameFontScale = 1.35f;
+        public const string GameFontPath = Root + "/Fonts/" + GameFontName + " SDF.asset";
+        public const string GameBodyOutlinePath = Root + "/Fonts/" + GameFontName + " SDF Outline.mat";
+        public const string GamePixelOutlinePath = Root + "/Fonts/" + GameFontName + " SDF Outline Thin.mat";
+        private const string GameFontSourcePath = Root + "/Fonts/" + GameFontName + ".ttf";
         public const string BodyFontPath = Root + "/Fonts/Body_LiberationSans SDF.asset";
-        public const string PixelFontPath = Root + "/Fonts/Pixel_Pribambas SDF.asset";
-        public const string BodyOutlinePath = Root + "/Fonts/Body_LiberationSans SDF Outline.mat";
-        public const string PixelOutlinePath = Root + "/Fonts/Pixel_Pribambas SDF Outline.mat";
         private const string BodySourcePath = "Assets/TextMesh Pro/Fonts/LiberationSans.ttf";
-        private const string PixelSourcePath = "Assets/HeroEditor4D/Common/Fonts/Pribambas [by Misha Panfilov].ttf";
 
         private const string Ascii =
             " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
@@ -47,15 +53,22 @@ namespace SignQuest.UI.Editor
             // Sizes keep each font in a single atlas (a 1024 atlas is ~2 MB of text in the repo); SDF stays sharp
             // up to the largest mockup text (72 px). The padding (SDF spread) is ~20 % of the sampling size so
             // outlines stay visible on 10–13 px text.
-            var body = EnsureFont(BodyFontPath, BodySourcePath, 54, 10, 1024,
-                Ascii + VietnameseLetters() + "·…–—“”‘’×←→√○", null);
-            var pixel = EnsureFont(PixelFontPath, PixelSourcePath, 36, 8, 512, Ascii, body);
+            string preload = Ascii + VietnameseLetters() + "·…–—“”‘’×←→√○";
+            var fallback = EnsureFont(BodyFontPath, BodySourcePath, 54, 10, 1024, preload, null);
+            var game = EnsureFont(GameFontPath, GameFontSourcePath, 44, 9, 1024, preload, fallback);
             // Dark text on paper looks thin at 11–13 px (SDF edges in linear color space): thicken it a little.
-            SetFloat(body.material, "_FaceDilate", 0.15f);
-            // Body text is smaller (10–13 px) than the pixel-font sign names, so its outline is relatively wider.
-            var bodyOutline = EnsureOutline(BodyOutlinePath, body, 0.5f);
-            var pixelOutline = EnsureOutline(PixelOutlinePath, pixel, 0.3f);
-            var theme = EnsureTheme(body, pixel, bodyOutline, pixelOutline);
+            SetFloat(fallback.material, "_FaceDilate", 0.15f);
+            // Dark text on paper: a little weight, else the narrow Handjet strokes antialias to grey at body sizes.
+            SetFloat(game.material, "_FaceDilate", 0.1f);
+            SetFaceScale(game, GameFontScale);
+            // Handjet has one weight here, so 600–800 text is TMP's synthetic bold. At the default (0.75 dilate, wide
+            // spacing) it reads as another typeface: bold is turned off, titles differ from body text by size and case only.
+            SetFontField(game, "boldStyle", 0f);
+            SetFontField(game, "boldSpacing", 0f);
+            // Small body text (10–13 px) gets a relatively wider outline than the big sign names.
+            var bodyOutline = EnsureOutline(GameBodyOutlinePath, game, 0.16f);
+            var pixelOutline = EnsureOutline(GamePixelOutlinePath, game, 0.12f);
+            var theme = EnsureTheme(game, game, bodyOutline, pixelOutline);
             AssetDatabase.SaveAssets();
             return theme;
         }
@@ -167,11 +180,39 @@ namespace SignQuest.UI.Editor
             // The mobile SDF shader only draws the outline with this keyword. The outline is centered on the glyph
             // edge, so the face is dilated to keep the letters as thick as without it.
             material.EnableKeyword("OUTLINE_ON");
-            SetFloat(material, "_FaceDilate", width);
+            // A thin, warm brown rim (the ink of the Tiny Swords wood and paper), not a black block around the letters;
+            // the face grows by half the rim so letters keep their weight.
+            SetFloat(material, "_FaceDilate", width * 0.5f);
             SetFloat(material, "_OutlineWidth", width);
-            if (material.HasProperty("_OutlineColor")) material.SetColor("_OutlineColor", UITheme.Hex("#1A1410"));
+            if (material.HasProperty("_OutlineColor"))
+            {
+                var rim = UITheme.Hex("#4A3122");
+                rim.a = 0.8f;
+                material.SetColor("_OutlineColor", rim);
+            }
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        private static void SetFontField(TMP_FontAsset font, string field, float value)
+        {
+            var so = new SerializedObject(font);
+            var prop = so.FindProperty(field);
+            if (prop == null || Mathf.Approximately(prop.floatValue, value)) return;
+            prop.floatValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(font);
+        }
+
+        /// <summary>The font asset's face scale: every text in this font draws that much bigger, layouts unchanged.</summary>
+        private static void SetFaceScale(TMP_FontAsset font, float scale)
+        {
+            var so = new SerializedObject(font);
+            var prop = so.FindProperty("m_FaceInfo.m_Scale");
+            if (prop == null || Mathf.Approximately(prop.floatValue, scale)) return;
+            prop.floatValue = scale;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(font);
         }
 
         private static void SetFloat(Material material, string property, float value)
@@ -191,10 +232,11 @@ namespace SignQuest.UI.Editor
                 theme = ScriptableObject.CreateInstance<UITheme>();
                 AssetDatabase.CreateAsset(theme, ThemePath);
             }
-            if (theme.bodyFont == null) theme.bodyFont = body;
-            if (theme.pixelFont == null) theme.pixelFont = pixel;
-            if (theme.bodyOutline == null) theme.bodyOutline = bodyOutline;
-            if (theme.pixelOutline == null) theme.pixelOutline = pixelOutline;
+            // The fonts are set from here every time (a font swap restyles every prefab through ThemeText).
+            theme.bodyFont = body;
+            theme.pixelFont = pixel;
+            theme.bodyOutline = bodyOutline;
+            theme.pixelOutline = pixelOutline;
             EditorUtility.SetDirty(theme);
             return theme;
         }

@@ -26,6 +26,8 @@ namespace SignQuest.UI
         [Header("Top bar")]
         [SerializeField] private TMP_Text context;
         [SerializeField] private AttemptDots dots;
+        [Tooltip("✕ in the top bar: leaves the lesson (as Esc does); the gate runs its cancel path")]
+        [SerializeField] private UnityEngine.UI.Button closeButton;
 
         [Header("Video and camera")]
         [SerializeField] private SignVideoView video;
@@ -49,6 +51,11 @@ namespace SignQuest.UI
         [SerializeField] private TMP_Text rewardText;
 
         public event Action ViewClosed;
+
+        private void Awake()
+        {
+            if (closeButton != null) closeButton.onClick.AddListener(Hide);
+        }
 
         protected override void Render(LearnSignModel m)
         {

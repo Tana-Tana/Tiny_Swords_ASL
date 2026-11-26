@@ -14,60 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
   Base: {fileID: 11400000, guid: a409a57ca66e33c4b909c23754eacc82, type: 2}
   Data:
-    Title: "S3 \xB7 Tr\u01B0\u1EDBc D1, thi\u1EBFu 1 Lv"
+    Title: "C\u1EA3nh 7 \xB7 Khu 2: l\xE2u \u0111\xE0i, tr\u01B0\u1EDBc H\u1ECDc
+      Vi\u1EC7n (M07)"
     Level: 3
-    Exp: 40
-    Coins: 95
-    Day: 2
-    QuestId: M08
+    Exp: 90
+    Coins: 190
+    Day: 1
+    QuestId: M07
     QuestStep: 0
     RespawnId: save:den-ghi-nho
     SkipTutorials: 1
     Flags:
-    - met:talk:ba-vu-bi-vay
-    - done:defeat:goblin-1
-    - done:defeat:goblin-2
-    - visited:bia-lang
-    - done:open:ruong-on-1:day2
-    - done:open:ruong-on-2:day2
-    - done:open:ruong-on-3:day2
-    Signs:
-    - Glyph: STUCK
-      Fallback: PLEASE
-      Recent: oooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 1
-      LearnedAt: "B\xE0 V\xFA"
-    - Glyph: B
-      Fallback: 
-      Recent: oooooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 1
-      LearnedAt: "H\u1ECDc Vi\u1EC7n"
-    - Glyph: O
-      Fallback: 
-      Recent: oooxxo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: C
-      LastScore: 85
-      LastDay: 1
-      LearnedAt: Goblin
-    - Glyph: L
-      Fallback: 
-      Recent: oooooooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 1
-      LearnedAt: "H\u1ECDc Vi\u1EC7n"
+    - done:save:den-ghi-nho
+    - done:open:cong-lau-dai
+    - met:talk:le-chon-ke-vi
+    - visited:lau-dai
+    Signs: []
     HasPosition: 1
-    Position: {x: 14.7, y: -4.5, z: 0}
-    ElevationLevel: 0
+    Position: {x: 18.5, y: 3, z: 0}
+    ElevationLevel: 1

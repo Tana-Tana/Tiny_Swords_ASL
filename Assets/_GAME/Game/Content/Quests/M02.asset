@@ -23,8 +23,18 @@ MonoBehaviour:
     StartToast: 
     RewardExp: 0
     RewardCoins: 0
-  - Text: "Tr\u1EA3 l\u1EDDi ng\u01B0\u1EDDi b\xE1n h\xE0ng (NO)"
+  - Text: "Tr\u1EA3 l\u1EDDi ng\u01B0\u1EDDi b\xE1n c\xE1 (NO)"
     CompleteOn: talk:dan-lang-2
     StartToast: 
-    RewardExp: 10
+    RewardExp: 0
     RewardCoins: 0
+  - Text: "Ch\xE0o d\xE2n l\xE0ng th\u1EE9 ba (HELLO)"
+    CompleteOn: talk:dan-lang-3
+    StartToast: 
+    RewardExp: 0
+    RewardCoins: 0
+  - Text: "G\u1EB7p \xF4ng l\xE3o b\xEAn h\u1ED3"
+    CompleteOn: talk:ong-lao
+    StartToast: 
+    RewardExp: 40
+    RewardCoins: 20

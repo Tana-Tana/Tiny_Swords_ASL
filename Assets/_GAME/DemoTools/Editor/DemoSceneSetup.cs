@@ -62,11 +62,11 @@ namespace SignQuest.Game.DemoTools.Editor
                 .FirstOrDefault();
         }
 
-        /// <summary>Under the F1 help panel (600 × 220, centred), same look.</summary>
+        /// <summary>Under the F1 help panel (600 × 240, centred), same look.</summary>
         private static GameObject BuildKeys(Transform hudCanvas)
         {
             var panel = New("DemoKeys", hudCanvas);
-            Center(Rect(panel), 600f, 84f, 0f, 160f);
+            Center(Rect(panel), 600f, 84f, 0f, 170f);
             Rounded(panel, ThemeToken.NightPanel, 10f).raycastTarget = false;
             var text = Text(panel.transform, "Text",
                 "<b>DEMO</b>  (F1 ẩn/hiện)\n" +

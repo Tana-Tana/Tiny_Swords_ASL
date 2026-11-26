@@ -45,6 +45,17 @@ namespace SignQuest.Game
             sub = subtitle;
         }
 
+        /// <param name="damage">0: it never hits back (the village's stray goblin only teaches the sign blow).</param>
+        public void SetupStats(int hpValue, float attackEvery, int damage, int levelValue, int exp, int coins)
+        {
+            hp = hpValue;
+            attackSeconds = attackEvery;
+            attackDamage = damage;
+            level = levelValue;
+            rewardExp = exp;
+            rewardCoins = coins;
+        }
+
         private string DefeatedFlag(PlayerProgress p) => respawnDaily ? $"{DoneFlag(EventId)}:day{p.Day}" : DoneFlag(EventId);
 
         /// <summary>Hidden while beaten; a daily monster comes back on the next play day.</summary>

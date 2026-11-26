@@ -18,8 +18,14 @@ MonoBehaviour:
   Title: "Bu\u1ED5i s\xE1ng \u1EDF l\xE0ng"
   Next: {fileID: 11400000, guid: df4d34d7f7bc29044b2572ccf41ea9da, type: 2}
   Steps:
+  - Text: "Ki\u1EC3m tra camera"
+    CompleteOn: camera:ok
+    StartToast: 
+    RewardExp: 0
+    RewardCoins: 0
   - Text: "Ch\xE0o B\xE0 V\xFA (HELLO, YES)"
     CompleteOn: talk:ba-vu
-    StartToast: 
-    RewardExp: 10
-    RewardCoins: 0
+    StartToast: "B\xE0 V\xFA: \u201CPim d\u1EADy r\u1ED3i \xE0? L\u1EA1i \u0111\xE2y
+      v\u1EDBi b\xE0.\u201D"
+    RewardExp: 20
+    RewardCoins: 10

@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b26d336925ce2e4eb30aba7f8b58be3, type: 3}
+  m_Name: OngLao
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.DialogueAsset
+  NpcName: "\xD4ng l\xE3o"
+  Portrait: {fileID: 0}
+  IntroChapter: "CH\u01AF\u01A0NG 0"
+  IntroDescription: "Ng\u01B0\u1EDDi duy nh\u1EA5t trong l\xE0ng c\xF2n nh\u1EDB
+    k\xFD hi\u1EC7u."
+  IntroLocation: "B\xEAn h\u1ED3 \xB7 L\xE0ng Kh\u1EDFi \u0110\u1EA7u"
+  QuestLabel: "M02 \xB7 Kh\xF4ng ai hi\u1EC3u"
+  Lines:
+  - Text: "\u201CTa th\u1EA5y ch\xE1u k\xFD v\u1EDBi c\u1EA3 l\xE0ng. K\xFD l\u1EA1i
+      HELLO cho ta xem n\xE0o.\u201D"
+    TeachContext: 
+    Choices:
+    - Sign: HELLO
+      FallbackSign: 
+      Meaning: "\u201CCh\xE1u ch\xE0o \xF4ng\u201D"
+      NextLine: 1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: 
+      HintSign: 
+      HintLevel: 3
+  - Text: "\u201CCh\xE1u l\xE0m ch\u1EADm l\u1EA1i xem. K\xFD sai th\xEC c\xF3 g\u1EE3i
+      \xFD, sai n\u1EEFa th\xEC g\u1EE3i \xFD r\xF5 h\u01A1n. B\xED th\xEC b\u1EA5m
+      Tab.\u201D"
+    TeachContext: 
+    Choices:
+    - Sign: HELLO
+      FallbackSign: 
+      Meaning: "\u201CV\xE2ng \u1EA1\u201D"
+      NextLine: -1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: "\xD4ng l\xE3o: \u201CB\xE0 V\xFA c\xF3 c\xE1i b\u1EA3ng ch\u1EEF
+        tr\u01B0\u1EDBc nh\xE0 \u0111\u1EA5y, v\u1EC1 m\xE0 h\u1ECDc.\u201D"
+      HintSign: 
+      HintLevel: 3
+  AfterFirstTime: {fileID: 0}

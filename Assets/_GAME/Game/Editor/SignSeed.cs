@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
-using SignQuest.Demo;
 using SignQuest.UI;
 
 namespace SignQuest.Game.Editor
 {
     /// <summary>
-    /// Starting text for sign assets whose text is still empty: the demo round's signs (<see cref="DemoSigns"/>) plus
-    /// the rest of the demo script's core set. Applied by the catalog sync, never over text someone already wrote.
+    /// Starting text for sign assets whose text is still empty: the core set of the game script (6 key words + 12
+    /// letters) and the stand-ins. Applied by the catalog sync, never over text someone already wrote.
     /// </summary>
     public static class SignSeed
     {
@@ -31,17 +30,27 @@ namespace SignQuest.Game.Editor
         private static Dictionary<string, SeedText> Build()
         {
             var all = new Dictionary<string, SeedText>(StringComparer.OrdinalIgnoreCase);
-            foreach (var d in DemoSigns.All)
-            {
-                var seed = new SeedText
-                {
-                    Kind = d.Kind, Meaning = d.Meaning, Handshape = d.Handshape, Location = d.Location,
-                    Movement = d.Movement, SeenAt = d.SeenAt,
-                };
-                if (!string.IsNullOrEmpty(d.ConfusableGlyph))
-                    seed.Confusables.Add(new Confusable { Glyph = d.ConfusableGlyph, Note = d.ConfusableNote });
-                all[d.Glyph] = seed;
-            }
+            Word(all, "HELLO", "“xin chào”", "Bàn tay mở, bốn ngón khép", "Cạnh trán",
+                "Đưa tay từ trán ra ngoài, như chào kiểu nhà binh", "Bà Vú");
+            Word(all, "YES", "“có”", "Nắm tay (như chữ S)", "Trước ngực",
+                "Gập cổ tay lên xuống, như cái đầu đang gật", "Bà Vú");
+            Word(all, "NO", "“không”", "Ngón trỏ và ngón giữa duỗi, ngón cái đối diện", "Trước ngực",
+                "Chập hai ngón vào ngón cái một hai lần, như cái mỏ khép lại", "Người bán cá");
+            Word(all, "OPEN", "“mở”", "Hai bàn tay phẳng, đặt sát cạnh nhau", "Trước ngực",
+                "Tách hai tay ra hai bên, như mở hai cánh cửa", "Rương Tập Sự");
+            Word(all, "THANK-YOU", "“cảm ơn”", "Bàn tay mở, bốn ngón khép", "Đầu ngón chạm cằm",
+                "Đưa tay ra trước và xuống", "Rương Tập Sự");
+            Letter(all, "B", "Bàn tay mở, bốn ngón khép thẳng, ngón cái gập ngang lòng bàn tay",
+                ("4", "4 duỗi ngón cái ra ngoài."));
+            all["B"].SeenAt = "Bảng chữ của Bà Vú";
+            Letter(all, "C", "Các ngón và ngón cái cong lại thành hình chữ C",
+                ("O", "O cho đầu các ngón chạm ngón cái, khép thành vòng tròn."));
+            all["C"].SeenAt = "Bảng chữ của Bà Vú";
+            Letter(all, "L", "Ngón trỏ duỗi thẳng lên, ngón cái duỗi ngang, các ngón khác gập");
+            all["L"].SeenAt = "Rương Chữ";
+            Letter(all, "I", "Ngón út duỗi thẳng lên, các ngón khác nắm, ngón cái đè lên",
+                ("J", "J là chữ I vẽ thêm một móc câu."));
+            all["I"].SeenAt = "Tiền sảnh Hầm Rễ Cây";
 
             Letter(all, "O", "Các ngón cong, đầu ngón chạm đầu ngón cái thành vòng tròn",
                 ("C", "C hở, các ngón không chạm ngón cái."));
@@ -75,6 +84,14 @@ namespace SignQuest.Game.Editor
             foreach (var pair in all) pair.Value.Tier = Core.Contains(pair.Key) ? SignTier.Core : SignTier.Extension;
             return all;
         }
+
+        private static void Word(Dictionary<string, SeedText> all, string glyph, string meaning, string handshape,
+            string location, string movement, string seenAt) =>
+            all[glyph] = new SeedText
+            {
+                Kind = SignKind.Word, Meaning = meaning, Handshape = handshape, Location = location, Movement = movement,
+                SeenAt = seenAt,
+            };
 
         private static void Letter(Dictionary<string, SeedText> all, string glyph, string handshape,
             params (string glyph, string note)[] confusables)

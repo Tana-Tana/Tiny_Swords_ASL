@@ -94,10 +94,14 @@ namespace SignQuest.Game
                 () => Open(pick), () => End(false));
         }
 
-        /// <summary>Goblin attack timer; call every frame with unscaled delta time.</summary>
+        /// <summary>Tab (the hint key, like signing STUCK) and the goblin attack timer; call every frame with unscaled delta time.</summary>
         public void Tick(float unscaledDeltaTime)
         {
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard != null && keyboard.tabKey.wasPressedThisFrame && _model?.Sign != null && !_busy && LessonFlow.IsTop(_screen))
+                ShowNextHint();
             if (_model == null || _model.Kind != EncounterKind.Monster || _busy || !LessonFlow.IsTop(_screen)) return;
+            if (_request.AttackDamage <= 0) return; // a harmless monster: the timer stays full
             _attackElapsed += unscaledDeltaTime;
             if (_attackElapsed >= _request.AttackSeconds)
             {
@@ -111,6 +115,17 @@ namespace SignQuest.Game
             _model.AttackProgress = _attackElapsed / _request.AttackSeconds;
             _model.AttackSecondsLeft = _request.AttackSeconds - _attackElapsed;
             _screen.SetAttackTimer(_model.AttackProgress, _model.AttackSecondsLeft);
+        }
+
+        /// <summary>One hint level up without a miss (Tab): the hint panel shows the next level.</summary>
+        private void ShowNextHint()
+        {
+            var hint = SignHints.For(_ctx.Catalog.Find(_model.Sign.Glyph), Mathf.Min(3, _hintLevel + 1));
+            if (hint == null) return;
+            _hintLevel = hint.Level;
+            _model.Hint = hint;
+            _screen.Refresh();
+            Toast.Show($"Gợi ý {_hintLevel}: {hint.Text}");
         }
 
         public bool TryForce(bool correct)

@@ -52,7 +52,7 @@ namespace SignQuest.Game.DemoTools.Tests
         [Test]
         public void Positions_InsideARegion()
         {
-            var regions = new[] { Chapter01Layout.Village, Chapter01Layout.Outskirts, Chapter01Layout.Castle, Chapter01Layout.Island, Chapter01Layout.Dungeon };
+            var regions = new[] { Chapter01Layout.Village, Chapter01Layout.Outskirts, Chapter01Layout.Castle, Chapter01Layout.Island, Chapter01Layout.Dungeon, Chapter01Layout.Antechamber };
             foreach (var (scene, preset) in Presets())
             {
                 var d = preset.Flatten(null);

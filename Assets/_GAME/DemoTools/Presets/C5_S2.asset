@@ -14,120 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
   Base: {fileID: 11400000, guid: 5f1911de01085b740bfbfb2ac5fee5d7, type: 2}
   Data:
-    Title: "S2 \xB7 Sau M05"
+    Title: "C\u1EA3nh 5 \xB7 Sau M04: \u0111\xE3 luy\u1EC7n \u1EDF Tr\u1EA1m"
     Level: 2
-    Exp: 120
-    Coins: 60
-    Day: 1
-    QuestId: M06
+    Exp: 90
+    Coins: 110
+    Day: 0
+    QuestId: M05
     QuestStep: 0
     RespawnId: 
     SkipTutorials: 1
-    Flags:
-    - done:open:cong-lau-dai
-    - met:talk:le-chon-ke-vi
-    - met:talk:phap-su-lam
-    - visited:lau-dai
-    Signs:
-    - Glyph: B
-      Fallback: 
-      Recent: oooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 0
-      LearnedAt: "H\u1ECDc Vi\u1EC7n"
-    - Glyph: C
-      Fallback: 
-      Recent: oooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 0
-      LearnedAt: "H\u1ECDc Vi\u1EC7n"
-    - Glyph: L
-      Fallback: 
-      Recent: oooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 0
-      LearnedAt: "H\u1ECDc Vi\u1EC7n"
-    - Glyph: I
-      Fallback: 
-      Recent: oooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 0
-      LearnedAt: "H\u1ECDc Vi\u1EC7n"
-    - Glyph: F
-      Fallback: 
-      Recent: ooooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 0
-      LearnedAt: 
-    - Glyph: H
-      Fallback: 
-      Recent: ooooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 0
-      LearnedAt: 
-    - Glyph: P
-      Fallback: 
-      Recent: ooooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 0
-      LearnedAt: 
-    - Glyph: A
-      Fallback: 
-      Recent: ooooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 0
-      LearnedAt: 
-    - Glyph: E
-      Fallback: 
-      Recent: ooooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 0
-      LearnedAt: 
-    - Glyph: T
-      Fallback: 
-      Recent: ooooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 0
-      LearnedAt: 
-    - Glyph: N
-      Fallback: 
-      Recent: ooooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 0
-      LearnedAt: 
+    Flags: []
+    Signs: []
     HasPosition: 1
-    Position: {x: 24.5, y: -4.5, z: 0}
+    Position: {x: 21.7, y: 2.5, z: 0}
     ElevationLevel: 0

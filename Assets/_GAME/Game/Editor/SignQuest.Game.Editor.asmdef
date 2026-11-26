@@ -6,7 +6,6 @@
         "SignQuest.UI",
         "SignQuest.UI.Editor",
         "SignQuest.UI.TestScenes",
-        "SignQuest.Demo",
         "SignQuest.Gameplay",
         "ASL.Runtime",
         "UnityEngine.UI",

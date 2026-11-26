@@ -14,18 +14,71 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
   Base: {fileID: 11400000, guid: 46225bc60381f4d4eb9d591e74035cfc, type: 2}
   Data:
-    Title: "Tr\u01B0\u1EDBc c\u1EEDa h\u1EA7m D1"
+    Title: "C\u1EA3nh 8 \xB7 Khu 3: tr\u01B0\u1EDBc H\u1EA7m D1, thi\u1EBFu 1 Lv
+      (M10)"
     Level: 3
-    Exp: 40
-    Coins: 105
+    Exp: 60
+    Coins: 260
     Day: 2
-    QuestId: M08
+    QuestId: M10
     QuestStep: 0
     RespawnId: save:den-ghi-nho
     SkipTutorials: 1
     Flags:
-    - done:open:ruong-chu
-    Signs: []
+    - met:talk:phap-su-lam
+    - met:talk:ba-vu-bi-vay
+    - done:defeat:goblin-1
+    - done:defeat:goblin-2
+    - visited:bia-lang
+    - done:open:ruong-on-1:day2
+    - done:open:ruong-on-2:day2
+    - done:open:ruong-on-3:day2
+    Signs:
+    - Glyph: HELLO
+      Fallback: 
+      Recent: oooxxoxo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 1
+      LearnedAt: "B\xE0 V\xFA"
+    - Glyph: O
+      Fallback: 
+      Recent: oooxxo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: C
+      LastScore: 85
+      LastDay: 1
+      LearnedAt: "H\u1ECDc Vi\u1EC7n"
+    - Glyph: F
+      Fallback: 
+      Recent: oooooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 1
+      LearnedAt: "H\u1ECDc Vi\u1EC7n"
+    - Glyph: H
+      Fallback: 
+      Recent: ooooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 1
+      LearnedAt: "H\u1ECDc Vi\u1EC7n"
+    - Glyph: P
+      Fallback: 
+      Recent: ooooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 1
+      LearnedAt: "H\u1ECDc Vi\u1EC7n"
     HasPosition: 1
-    Position: {x: 11.7, y: -14.5, z: 0}
+    Position: {x: 8.5, y: -26, z: 0}
     ElevationLevel: 0

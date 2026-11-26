@@ -15,21 +15,16 @@ MonoBehaviour:
   Id: M07
   Type: 0
   Chapter: "CH\u01AF\u01A0NG 1"
-  Title: "Goblin \u1EDF b\xECa l\xE0ng"
-  Next: {fileID: 11400000, guid: 3340b74f387b589439465b327e2118bb, type: 2}
+  Title: "Ng\xF4n Tay \u0111\u1EA7u ti\xEAn"
+  Next: {fileID: 11400000, guid: d0be99c2ebf41ea46a41022abe9b50d6, type: 2}
   Steps:
-  - Text: "Ra b\xECa l\xE0ng gi\xFAp B\xE0 V\xFA (xin gi\xFAp)"
-    CompleteOn: talk:ba-vu-bi-vay
+  - Text: "G\u1EB7p Ph\xE1p s\u01B0 Lam \u1EDF H\u1ECDc Vi\u1EC7n"
+    CompleteOn: talk:phap-su-lam
     StartToast: 
     RewardExp: 0
     RewardCoins: 0
-  - Text: "\u0110u\u1ED5i goblin th\u1EE9 nh\u1EA5t"
-    CompleteOn: defeat:goblin-1
+  - Text: "H\u1ECDc ch\u1EEF O, F, H, P \u1EDF H\u1ECDc Vi\u1EC7n"
+    CompleteOn: academy:hoc-vien
     StartToast: 
-    RewardExp: 0
-    RewardCoins: 0
-  - Text: "\u0110u\u1ED5i goblin th\u1EE9 hai"
-    CompleteOn: defeat:goblin-2
-    StartToast: 
-    RewardExp: 20
-    RewardCoins: 0
+    RewardExp: 120
+    RewardCoins: 50

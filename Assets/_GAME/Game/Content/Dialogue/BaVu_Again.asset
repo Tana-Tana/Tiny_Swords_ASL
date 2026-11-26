@@ -19,9 +19,8 @@ MonoBehaviour:
   IntroLocation: 
   QuestLabel: 
   Lines:
-  - Text: "\u201C\u0110i c\u1EA9n th\u1EADn nh\xE9 ch\xE1u! Xong vi\u1EC7c th\xEC
-      gh\xE9 Tr\u1EA1m Luy\u1EC7n T\u1EADp \u1EDF nh\xE0 l\xEDnh ph\xEDa b\u1EAFc
-      m\xE0 \xF4n b\xE0i.\u201D"
+  - Text: "\u201C\u0110i c\u1EA9n th\u1EADn nh\xE9 ch\xE1u! Vi\u1EC7c ti\u1EBFp theo
+      \u1EDF g\xF3c ph\u1EA3i m\xE0n h\xECnh \u0111\u1EA5y.\u201D"
     TeachContext: 
     Choices:
     - Sign: HELLO
@@ -32,6 +31,8 @@ MonoBehaviour:
       RewardExp: 0
       RewardCoins: 0
       RewardToast: "B\xE0 V\xFA c\u01B0\u1EDDi hi\u1EC1n."
+      HintSign: 
+      HintLevel: 3
     - Sign: THANK-YOU
       FallbackSign: 
       Meaning: "\u201CC\u1EA3m \u01A1n b\xE0\u201D"
@@ -40,4 +41,6 @@ MonoBehaviour:
       RewardExp: 0
       RewardCoins: 0
       RewardToast: "B\xE0 V\xFA: \u201CNgoan l\u1EAFm!\u201D"
+      HintSign: 
+      HintLevel: 3
   AfterFirstTime: {fileID: 0}

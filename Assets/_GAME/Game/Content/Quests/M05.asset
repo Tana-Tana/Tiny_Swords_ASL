@@ -14,17 +14,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.QuestDefinition
   Id: M05
   Type: 0
-  Chapter: "CH\u01AF\u01A0NG 1"
-  Title: "H\u1ECDc Vi\u1EC7n"
+  Chapter: "CH\u01AF\u01A0NG 0"
+  Title: "Goblin tr\u1ED9m b\xE1nh"
   Next: {fileID: 11400000, guid: d55e42f4a88ab974889bda4789580787, type: 2}
   Steps:
-  - Text: "G\u1EB7p Ph\xE1p s\u01B0 Lam \u1EDF H\u1ECDc Vi\u1EC7n"
-    CompleteOn: talk:phap-su-lam
+  - Text: "Nghe Tr\u01B0\u1EDFng l\xE0ng (h\u1ECDc k\xFD xin gi\xFAp)"
+    CompleteOn: talk:truong-lang
     StartToast: 
     RewardExp: 0
     RewardCoins: 0
-  - Text: "H\u1ECDc ch\u1EEF B, C, L, I"
-    CompleteOn: academy:hoc-vien
+  - Text: "\u0110u\u1ED5i goblin l\u1EA1c ph\xEDa t\xE2y l\xE0ng (B)"
+    CompleteOn: defeat:goblin-lac
     StartToast: 
-    RewardExp: 20
+    RewardExp: 0
     RewardCoins: 0
+  - Text: "M\u1EDF c\u1EEDa rune \u1EDF ti\u1EC1n s\u1EA3nh h\u1EA7m (I r\u1ED3i
+      OPEN)"
+    CompleteOn: open:cua-rune-tien-sanh
+    StartToast: "Goblin b\u1ECF ch\u1EA1y v\xE0o ti\u1EC1n s\u1EA3nh H\u1EA7m R\u1EC5
+      C\xE2y, mang theo b\xE1nh c\u1EE7a B\xE0 V\xFA!"
+    RewardExp: 0
+    RewardCoins: 0
+  - Text: "L\u01B0u \u1EDF \u0110\u1EC1n l\xE0ng (C r\u1ED3i YES)"
+    CompleteOn: save:den-ghi-nho
+    StartToast: "Tr\u01B0\u1EDFng l\xE0ng: \u201C\u0110\u1EC1n ghi l\u1EA1i m\u1ECDi
+      \u0111i\u1EC1u con \u0111\xE3 h\u1ECDc. Gh\xE9 \u0110\u1EC1n gi\u1EEFa l\xE0ng
+      nh\xE9.\u201D"
+    RewardExp: 120
+    RewardCoins: 40

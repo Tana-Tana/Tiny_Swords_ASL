@@ -11,7 +11,7 @@ namespace SignQuest.Game
     public static class ContentValidator
     {
         /// <summary>Events raised by the flows themselves, not by an interactable.</summary>
-        private static readonly string[] FlowEvents = { "book:open", "station:done" };
+        private static readonly string[] FlowEvents = { "book:open", "station:done", CameraCheckFlow.EventId };
 
         public static List<ContentIssue> Validate(ContentSnapshot s)
         {

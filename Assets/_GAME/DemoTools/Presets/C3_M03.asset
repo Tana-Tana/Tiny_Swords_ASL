@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
   Base: {fileID: 11400000, guid: 4261d153c8c770d4abf2c4eabc30bdb9, type: 2}
   Data:
-    Title: "Sau M02 \xB7 HELLO v\u1EEBa sai"
+    Title: "C\u1EA3nh 3 \xB7 Sau M02: + NO, HELLO v\u1EEBa sai"
     Level: 1
-    Exp: 70
-    Coins: 15
+    Exp: 60
+    Coins: 30
     Day: 0
     QuestId: M03
     QuestStep: 0
@@ -26,6 +26,8 @@ MonoBehaviour:
     Flags:
     - met:talk:dan-lang-1
     - met:talk:dan-lang-2
+    - met:talk:dan-lang-3
+    - met:talk:ong-lao
     Signs:
     - Glyph: HELLO
       Fallback: 
@@ -44,7 +46,7 @@ MonoBehaviour:
       ConfusedWith: 
       LastScore: 85
       LastDay: 0
-      LearnedAt: "Ng\u01B0\u1EDDi b\xE1n h\xE0ng"
+      LearnedAt: "Ng\u01B0\u1EDDi b\xE1n c\xE1"
     HasPosition: 1
-    Position: {x: 18.800001, y: -9.9, z: 0}
+    Position: {x: 22.7, y: -4.5, z: 0}
     ElevationLevel: 0

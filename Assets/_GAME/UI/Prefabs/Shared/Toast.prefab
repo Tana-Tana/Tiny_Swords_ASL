@@ -40,8 +40,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -30}
-  m_SizeDelta: {x: 450, y: 57.9375}
+  m_AnchoredPosition: {x: 0, y: -42}
+  m_SizeDelta: {x: 630, y: 81.112495}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &4392523594624419654
 MonoBehaviour:
@@ -56,12 +56,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
   m_Padding:
-    m_Left: 48
-    m_Right: 48
-    m_Top: 4
-    m_Bottom: 14
+    m_Left: 70
+    m_Right: 69
+    m_Top: 6
+    m_Bottom: 20
   m_ChildAlignment: 4
-  m_Spacing: 15
+  m_Spacing: 18
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
@@ -145,8 +145,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.28125, y: 4.21875}
-  m_SizeDelta: {x: 34.3125, y: 14.0625}
+  m_AnchoredPosition: {x: 0.3937378, y: 5.90625}
+  m_SizeDelta: {x: 48.0375, y: 19.6875}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5624241656058541900
 CanvasRenderer:
@@ -185,7 +185,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 2.7777777
+  m_PixelsPerUnitMultiplier: 1.984127
 --- !u!114 &1520629217006264655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -275,8 +275,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: HUNGRY
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f7809e4cd0bba2948acd7cca171602af, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: a595c1ff8ca86b840b28ee1539d65b44, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 83889afda541be141babd82c79f173c7, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: cc455df1ad68d7748b51d906aacb0732, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -300,8 +300,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 27
-  m_fontSizeBase: 27
+  m_fontSize: 39
+  m_fontSizeBase: 39
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -443,8 +443,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0110\xE3 th\xEAm v\xE0o S\u1ED5"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 21815192d98b6964da0254b4881c6a2d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: f8655a3c96359d544a9fa67e05369f1a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 83889afda541be141babd82c79f173c7, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: c9f97a2ee9f788c4499c181753824d68, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -468,8 +468,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 19.5
-  m_fontSizeBase: 19.5
+  m_fontSize: 27
+  m_fontSizeBase: 27
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -611,8 +611,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u201C\u0111\xF3i\u201D"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 21815192d98b6964da0254b4881c6a2d, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: f8655a3c96359d544a9fa67e05369f1a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 83889afda541be141babd82c79f173c7, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: c9f97a2ee9f788c4499c181753824d68, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -636,8 +636,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 19.5
-  m_fontSizeBase: 19.5
+  m_fontSize: 27
+  m_fontSizeBase: 27
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

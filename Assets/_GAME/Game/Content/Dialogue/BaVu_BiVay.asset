@@ -17,16 +17,15 @@ MonoBehaviour:
   IntroChapter: 
   IntroDescription: 
   IntroLocation: 
-  QuestLabel: "M07 \xB7 Goblin \u1EDF b\xECa l\xE0ng"
+  QuestLabel: "M09 \xB7 Goblin v\xE2y B\xE0 V\xFA"
   Lines:
-  - Text: "\u201CPim! Goblin ch\u1EB7n \u0111\u01B0\u1EDDng b\xE0 r\u1ED3i. L\xFAc
-      n\xE0o b\xED qu\xE1, c\u1EE9 k\xFD xin gi\xFAp l\xE0 c\xF3 g\u1EE3i \xFD.\u201D"
-    TeachContext: "B\xE0 V\xFA d\u1EA1y c\xE1ch xin gi\xFAp: k\xFD khi b\xED \u0111\u1EC3
-      m\u1EDF g\u1EE3i \xFD."
+  - Text: "\u201CPim! Goblin ch\u1EB7n \u0111\u01B0\u1EDDng b\xE0 r\u1ED3i. B\xED
+      qu\xE1 th\xEC nh\u1EDB k\xFD xin gi\xFAp nh\xE9.\u201D"
+    TeachContext: 
     Choices:
     - Sign: STUCK
       FallbackSign: PLEASE
-      Meaning: "\u201CB\xE0 gi\xFAp ch\xE1u v\u1EDBi\u201D"
+      Meaning: "\u201CB\xE0 ch\u1EDD ch\xE1u\u201D"
       NextLine: -1
       RaiseEvent: 
       RewardExp: 0

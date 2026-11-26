@@ -30,6 +30,8 @@ namespace SignQuest.Game
         [SerializeField] private RegionTracker regions;
         [SerializeField] private QuestGuide guide;
         [SerializeField] private CoachMarks coach;
+        [Tooltip("T0: kiểm tra camera trước bước đầu tiên của M01")]
+        [SerializeField] private CameraCheckScreen cameraCheck;
         [SerializeField] private InteractionController interaction;
         [SerializeField] private GameObject help;
 
@@ -47,6 +49,7 @@ namespace SignQuest.Game
 
         private GameContext _ctx;
         private GameFlows _flows;
+        private Tutorial _tutorial;
         private SaveService _save;
         private ExploreHudModel _hudModel;
         private Transform _player;
@@ -56,8 +59,8 @@ namespace SignQuest.Game
 
         public const string DefaultSaveFile = "save.json";
 
-        /// <summary>First-time tutorials (coach marks); a save that lists them skips them.</summary>
-        public static readonly string[] TutorialIds = { "intro", "lesson" };
+        /// <summary>Tutorial parts (coach marks, <see cref="TutorialScript"/>); a save that lists them skips them.</summary>
+        public static readonly string[] TutorialIds = TutorialScript.AllIds;
 
         /// <summary>How the next load of this scene starts; read (and cleared) in <c>Start</c>.</summary>
         public static GameStart Next;
@@ -142,6 +145,7 @@ namespace SignQuest.Game
             if (shrine != null) _flows.Shrine = new ShrineFlow(_ctx, shrine, _flows.Encounter, () => _save.Save(_ctx.Progress));
             if (academy != null) _flows.Academy = new AcademyFlow(_ctx, academy, _flows.Lessons, _flows.Practice);
             if (dungeon != null) _flows.DungeonGate = new DungeonGateFlow(_ctx, dungeon);
+            _flows.CameraCheck = new CameraCheckFlow(_ctx, cameraCheck);
 
             _ctx.Quests.Changed += RefreshHud;
             _ctx.Quests.StepStarted += step =>
@@ -180,7 +184,11 @@ namespace SignQuest.Game
             };
             input.FreeSignRecognized += _onFreeSign;
             InvokeRepeating(nameof(RefreshHudFps), 1f, 1f);
-            learn.Opened += _ => CoachLesson();
+            _tutorial = new Tutorial(_ctx, _flows, coach, new TutorialScreens
+            {
+                Hud = hud, Learn = learn, Dialogue = dialogue, Encounter = encounter, Practice = practice, Academy = academy,
+                Shrine = shrine, Book = book, Dungeon = dungeon, Guide = guide,
+            }, _flows.CameraCheck);
 
             help.SetActive(false);
         }
@@ -235,6 +243,7 @@ namespace SignQuest.Game
         {
             Time.timeScale = 1f;
             if (_onFreeSign != null && SignInputService.Instance != null) SignInputService.Instance.FreeSignRecognized -= _onFreeSign;
+            _tutorial?.Dispose();
             _flows?.Dispose();
         }
 
@@ -246,6 +255,7 @@ namespace SignQuest.Game
             {
                 if (keyboard.f1Key.wasPressedThisFrame) help.SetActive(!help.activeSelf);
             }
+            _flows.CameraCheck.Tick(Time.unscaledDeltaTime);
             _flows.Encounter.Tick(Time.unscaledDeltaTime);
             _flows.Practice.Tick();
             _flows.Dialogue.Tick();
@@ -282,7 +292,7 @@ namespace SignQuest.Game
                     _hudModel.AreaName = area;
                     hud.Refresh();
                 });
-            StartCoroutine(After(0.6f, CoachIntro)); // once the camera has settled on Pim
+            StartCoroutine(After(0.6f, _tutorial.Begin)); // once the camera has settled on Pim
         }
 
         /// <summary>Saved at a shrine: Pim starts next to it (otherwise where the map puts him, at Bà Vú's).</summary>
@@ -301,7 +311,7 @@ namespace SignQuest.Game
             string target = _ctx.Quests.CurrentTarget;
             var spot = interaction.Find(target);
             if (spot != null) guide.Follow(_player, spot.transform, spot.DisplayName);
-            else if (target == "book:open") guide.Point(Find(hud, "SignBookButton"));
+            else if (target == "book:open") guide.Point(TutorialScript.Find(hud, "SignBookButton"));
             else guide.Clear();
         }
 
@@ -334,59 +344,6 @@ namespace SignQuest.Game
         {
             if (menu == HudMenu.SignBook) _flows.Book.Open();
             else Toast.Show(menu == HudMenu.Map ? "Bản đồ: chưa có" : "Nhiệm vụ đang làm ở góc phải màn hình");
-        }
-
-        // ---- first-time tutorials ----
-
-        private void Coach(string id, params CoachStep[] steps)
-        {
-            if (!_ctx.Progress.CoachSeen.Add(id)) return;
-            StartCoroutine(CoachSoon(steps));
-        }
-
-        // A frame later, so the popup under it has laid out what the frames point at.
-        private IEnumerator CoachSoon(CoachStep[] steps)
-        {
-            yield return null;
-            yield return null;
-            coach.Show(steps);
-        }
-
-        private void CoachIntro()
-        {
-            Coach(TutorialIds[0],
-                new CoachStep(null, "Chào mừng đến SignQuest!",
-                    "Pim học ngôn ngữ ký hiệu bằng cách ký trước webcam. Mỗi ký hiệu học xong dùng được để nói chuyện, mở rương và đánh quái."),
-                new CoachStep(() => Find(hud, "QuestTracker"), "Nhiệm vụ",
-                    "Việc cần làm ở đây. Dòng đang sáng là việc tiếp theo, làm xong sẽ được gạch đi."),
-                new CoachStep(() => guide.Arrow, "Đi theo mũi tên vàng",
-                    "Mũi tên cạnh Pim luôn chỉ tới việc tiếp theo, kèm tên và khoảng cách. Đi bằng WASD hoặc phím mũi tên."),
-                new CoachStep(() => Find(hud, "CameraPanel"), "Camera của bạn",
-                    "Game nhìn tay bạn qua webcam. Ngồi chỗ đủ sáng, để cả bàn tay trong khung hình. Phím C ẩn/hiện."),
-                new CoachStep(() => Find(hud, "SignBookButton"), "Sổ Ký Hiệu",
-                    "Ký hiệu đã học nằm trong Sổ, kèm độ chính xác và những ký hiệu cần ôn. Phím B mở Sổ."),
-                new CoachStep(null, "Bắt đầu nào!",
-                    "Tới gần nhân vật hoặc đồ vật, khi hiện nút E thì bấm E. F1 xem lại các phím."));
-        }
-
-        private void CoachLesson()
-        {
-            Coach(TutorialIds[1],
-                new CoachStep(() => Find(learn, "VideoBox"), "Video mẫu",
-                    "Xem người mẫu ký trước. Video lặp lại liên tục, phím F phóng to."),
-                new CoachStep(() => Find(learn, "Camera"), "Đến lượt bạn",
-                    "Đưa tay vào khung camera và ký theo mẫu. Mỗi lần ký, AI chấm điểm và nói bạn ký thành chữ gì."),
-                new CoachStep(() => learn.GetComponentInChildren<AttemptDots>()?.transform as RectTransform, "Ký đúng 3 lần",
-                    $"Mỗi lần đạt (từ {SignScoreTiers.Pass} điểm) sáng một chấm. Đủ 3 chấm là ký hiệu vào Sổ."),
-                new CoachStep(() => Find(learn, "Details"), "Cách ký",
-                    "Hình bàn tay, vị trí và chuyển động. Ký mãi chưa đạt thì đọc lại phần này."));
-        }
-
-        private static RectTransform Find(Component root, string name)
-        {
-            foreach (var t in root.GetComponentsInChildren<RectTransform>())
-                if (t.name == name) return t;
-            return null;
         }
 
         private static IEnumerator After(float seconds, Action action)

@@ -26,7 +26,7 @@ namespace SignQuest.Game
 
     /// <summary>
     /// First-time tutorial over the screen: everything dims except the framed element, a hand taps it and a paper
-    /// note says what it is. Next: click, Enter, Space or the button; Esc skips the rest. A popup on the stack, so
+    /// note says what it is. Next: click, Enter, Space or the button; Esc skips the rest when <see cref="Skippable"/>. A popup on the stack, so
     /// world input, the popup under it (sign recognition, the goblin's timer) and the E prompt wait meanwhile.
     /// Steps whose target is missing or hidden are left out.
     /// </summary>
@@ -49,13 +49,32 @@ namespace SignQuest.Game
         [SerializeField] private TMP_Text step;
         [SerializeField] private Button next;
         [SerializeField] private TMP_Text nextLabel;
+        [Tooltip("\"Esc · bỏ qua\": hidden while the tutorial cannot be skipped")]
+        [SerializeField] private TMP_Text skipLabel;
 
         private readonly List<CoachStep> _steps = new List<CoachStep>();
         private int _index;
         private int _openedFrame = -1;
+        private bool _skippable = true;
 
         /// <summary>Raised when the last step is done or the rest is skipped.</summary>
         public event Action Finished;
+
+        /// <summary>Esc skips the rest (false during Chapter 0: the village tutorial cannot be skipped).</summary>
+        public bool Skippable
+        {
+            get => _skippable;
+            set
+            {
+                _skippable = value;
+                if (skipLabel != null) skipLabel.gameObject.SetActive(value);
+            }
+        }
+
+        public override void OnEscape()
+        {
+            if (_skippable) Hide();
+        }
 
         protected override void Render(IReadOnlyList<CoachStep> steps)
         {

@@ -14,17 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.QuestDefinition
   Id: M04
   Type: 0
-  Chapter: "CH\u01AF\u01A0NG 1"
-  Title: "L\xE2u \u0111\xE0i B\xECnh Minh"
+  Chapter: "CH\u01AF\u01A0NG 0"
+  Title: "T\u1EADp \u1EDF Tr\u1EA1m"
   Next: {fileID: 11400000, guid: 6bbe56c1867b2b442918ff7255dd34cd, type: 2}
   Steps:
-  - Text: "M\u1EDF c\u1ED5ng l\xE2u \u0111\xE0i (OPEN)"
-    CompleteOn: open:cong-lau-dai
-    StartToast: 
+  - Text: "Luy\u1EC7n 1 l\u01B0\u1EE3t \u1EDF Tr\u1EA1m Luy\u1EC7n T\u1EADp"
+    CompleteOn: station:done
+    StartToast: "B\xE0 V\xFA: \u201CK\xFD hi\u1EC7u c\u0169ng nh\u01B0 c\u01A1m,
+      ng\xE0y n\xE0o c\u0169ng ph\u1EA3i \u0103n.\u201D Tr\u1EA1m \u1EDF nh\xE0 l\xEDnh
+      ph\xEDa b\u1EAFc."
     RewardExp: 0
     RewardCoins: 0
-  - Text: "D\u1EF1 L\u1EC5 Ch\u1ECDn K\u1EBF V\u1ECB (HELLO)"
-    CompleteOn: talk:le-chon-ke-vi
+  - Text: "M\u1EDF S\u1ED5 K\xFD Hi\u1EC7u (ph\xEDm B)"
+    CompleteOn: book:open
     StartToast: 
-    RewardExp: 10
-    RewardCoins: 0
+    RewardExp: 40
+    RewardCoins: 20

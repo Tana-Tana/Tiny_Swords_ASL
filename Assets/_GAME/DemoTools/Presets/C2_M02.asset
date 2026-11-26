@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
   Base: {fileID: 11400000, guid: 1c52c7c0a6a3e84489765aa54669bc87, type: 2}
   Data:
-    Title: Sau M01
+    Title: "C\u1EA3nh 2 \xB7 Sau M01: HELLO, YES"
     Level: 1
-    Exp: 40
+    Exp: 20
     Coins: 10
     Day: 0
     QuestId: M02
@@ -24,6 +24,7 @@ MonoBehaviour:
     RespawnId: 
     SkipTutorials: 1
     Flags:
+    - done:camera:ok
     - met:talk:ba-vu
     - visited:lang-khoi-dau
     Signs:
@@ -36,8 +37,8 @@ MonoBehaviour:
       LastScore: 85
       LastDay: 0
       LearnedAt: "B\xE0 V\xFA"
-    - Glyph: YES
-      Fallback: 
+    - Glyph: HUNGRY
+      Fallback: YES
       Recent: oooo
       OlderCorrect: 0
       OlderWrong: 0
@@ -46,5 +47,5 @@ MonoBehaviour:
       LastDay: 0
       LearnedAt: "B\xE0 V\xFA"
     HasPosition: 1
-    Position: {x: 19.8, y: -10.2, z: 0}
+    Position: {x: 23.3, y: -4.5, z: 0}
     ElevationLevel: 0

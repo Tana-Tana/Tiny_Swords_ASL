@@ -29,8 +29,8 @@ namespace SignQuest.UI
         public Color parchmentDarkAlt = Hex("#EFE0BD");
         public Color ink = Hex("#2B1D12");
         public Color inkBorder = Hex("#3B2A1E");
-        public Color inkMuted = Hex("#5A4632");
-        public Color inkMutedAlt = Hex("#6B4A2E");
+        public Color inkMuted = Hex("#45331F"); // darker than the mockup (#5A4632): readable on paper with the pixel font
+        public Color inkMutedAlt = Hex("#5A3D24");
 
         [Header("Night")]
         public Color night = Hex("#2E3A5A");

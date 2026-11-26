@@ -12,9 +12,6 @@ EditorBuildSettings:
     path: Assets/_GAME/UI/Scenes/UITest_LiveSign.unity
     guid: e076a960dad267e4f8cb6ab467e62b34
   - enabled: 1
-    path: Assets/_GAME/Scenes/Demo.unity
-    guid: 434d9d6163f84994cb93d3749cfb99eb
-  - enabled: 1
     path: Assets/_GAME/Scenes/Map.unity
     guid: 9477735dddb01724ba9b715fbc5ce8c1
   - enabled: 1

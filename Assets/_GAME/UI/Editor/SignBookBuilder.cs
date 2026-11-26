@@ -68,7 +68,9 @@ namespace SignQuest.UI.Editor
             Box<VerticalLayoutGroup>(root, ArtPadding(TinyArt.Paper, CardScale, 10f, 9f), 3f, TextAnchor.UpperLeft, true);
 
             var glyph = NoWrap(Text(root.transform, "Glyph", "HELLO", 24f, ThemeFont.Pixel, 700, ThemeToken.Ink));
-            glyph.overflowMode = TextOverflowModes.Ellipsis;
+            // Overflow, not Ellipsis: a tall pixel glyph that does not quite fit the card's height must still show (with
+            // Ellipsis TMP hides the whole line). Long words get a smaller size from SignBookModel.GlyphSizeIndex.
+            glyph.overflowMode = TextOverflowModes.Overflow;
             var meaning = Text(root.transform, "Meaning", "xin chào", 11f, ThemeFont.Body, 400, ThemeToken.InkMuted);
             Size(New("Spacer", root.transform), -1f, 0f, -1f, 1f);
 

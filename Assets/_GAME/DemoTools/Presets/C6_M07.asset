@@ -14,17 +14,48 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
   Base: {fileID: 11400000, guid: 1755373c602e75b408a1da70d0b26d4d, type: 2}
   Data:
-    Title: "\u0110\xE3 l\u01B0u \u1EDF \u0110\u1EC1n"
-    Level: 2
-    Exp: 130
-    Coins: 60
-    Day: 1
-    QuestId: M07
-    QuestStep: 0
-    RespawnId: save:den-ghi-nho
+    Title: "C\u1EA3nh 6 \xB7 Tr\u01B0\u1EDBc \u0110\u1EC1n l\xE0ng: goblin l\u1EA1c,
+      c\u1EEDa rune I"
+    Level: 3
+    Exp: 10
+    Coins: 120
+    Day: 0
+    QuestId: M05
+    QuestStep: 3
+    RespawnId: 
     SkipTutorials: 1
-    Flags: []
-    Signs: []
+    Flags:
+    - met:talk:truong-lang
+    - done:defeat:goblin-lac
+    - done:open:cua-rune-tien-sanh
+    Signs:
+    - Glyph: STUCK
+      Fallback: PLEASE
+      Recent: oooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 0
+      LearnedAt: "Tr\u01B0\u1EDFng l\xE0ng"
+    - Glyph: B
+      Fallback: 
+      Recent: oooooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 0
+      LearnedAt: "B\u1EA3ng ch\u1EEF c\u1EE7a B\xE0 V\xFA"
+    - Glyph: I
+      Fallback: 
+      Recent: oooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 0
+      LearnedAt: "Ti\u1EC1n s\u1EA3nh H\u1EA7m R\u1EC5 C\xE2y"
     HasPosition: 1
-    Position: {x: 6.7, y: -5.5, z: 0}
-    ElevationLevel: 2
+    Position: {x: 28.5, y: 1, z: 0}
+    ElevationLevel: 0

@@ -248,6 +248,18 @@ namespace SignQuest.UI.Editor
             NoWrap(Text(bar.transform, "DotsLabel", "Ký đúng", 12f, ThemeFont.Body, 400, ThemeToken.Parchment));
             var dots = UIBuilder.Instantiate(dotsPrefab, bar.transform);
 
+            // Leave the lesson (Esc does the same): "Esc · đóng" and a ✕ like the other popups.
+            NoWrap(Text(bar.transform, "CloseHint", "Esc · đóng", 12f, ThemeFont.Body, 400, ThemeToken.Parchment));
+            var close = New("Close", bar.transform);
+            Size(close, 40f, 40f);
+            var closeImage = close.AddComponent<Image>();
+            SetArt(closeImage, TinyArt.CloseIcon, 1f);
+            closeImage.preserveAspect = true;
+            closeImage.raycastTarget = true;
+            var closeButton = close.AddComponent<Button>();
+            closeButton.targetGraphic = closeImage;
+
+            Assign(screen, "closeButton", closeButton);
             Assign(screen, "context", context);
             Assign(screen, "dots", dots.GetComponent<AttemptDots>());
         }

@@ -91,18 +91,20 @@ namespace SignQuest.UI.Editor
 
         public static GameObject BuildToast()
         {
+            // Big enough to read at a glance during play (quest done, +coin, new sign): 1.4× the HUD ribbons.
+            const float scale = RibbonScale * 1.4f;
             var root = New("Toast", null);
-            float height = ArtSize(TinyArt.RibbonBlue, RibbonScale).y;
-            TopCenter(Rect(root), 20f, 300f, height);
-            ArtFrame(root, TinyArt.RibbonBlue, RibbonScale);
-            Box<HorizontalLayoutGroup>(root, ArtPadding(TinyArt.RibbonBlue, RibbonScale, 6f), 10f, TextAnchor.MiddleCenter);
+            float height = ArtSize(TinyArt.RibbonBlue, scale).y;
+            TopCenter(Rect(root), 28f, 420f, height);
+            ArtFrame(root, TinyArt.RibbonBlue, scale);
+            Box<HorizontalLayoutGroup>(root, ArtPadding(TinyArt.RibbonBlue, scale, 10f), 12f, TextAnchor.MiddleCenter);
             Fit(root, true, false);
 
-            var text = Outlined(NoWrap(Text(root.transform, "Text", "Đã thêm vào Sổ", 13f, ThemeFont.Body, 600,
+            var text = Outlined(NoWrap(Text(root.transform, "Text", "Đã thêm vào Sổ", 18f, ThemeFont.Body, 600,
                 ThemeToken.White)));
-            var glyph = Outlined(NoWrap(Text(root.transform, "Glyph", "HUNGRY", 18f, ThemeFont.Pixel, 700,
+            var glyph = Outlined(NoWrap(Text(root.transform, "Glyph", "HUNGRY", 26f, ThemeFont.Pixel, 700,
                 ThemeToken.Gold)));
-            var meaning = Outlined(NoWrap(Text(root.transform, "Meaning", "“đói”", 13f, ThemeFont.Body, 400,
+            var meaning = Outlined(NoWrap(Text(root.transform, "Meaning", "“đói”", 18f, ThemeFont.Body, 400,
                 ThemeToken.White)));
 
             root.AddComponent<CanvasGroup>();

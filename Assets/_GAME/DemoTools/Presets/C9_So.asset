@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
   Base: {fileID: 11400000, guid: 23c78af6165bb7d42a29a4473a965694, type: 2}
   Data:
-    Title: "Sau \u1EA4n \u0110\u1EA5t \xB7 m\u1EDF S\u1ED5"
+    Title: "C\u1EA3nh 9 \xB7 Sau \u1EA4n \u0110\u1EA5t \xB7 m\u1EDF S\u1ED5"
     Level: 4
-    Exp: 140
-    Coins: 205
+    Exp: 160
+    Coins: 360
     Day: 2
-    QuestId: M08
+    QuestId: M10
     QuestStep: 4
     RespawnId: save:den-ghi-nho
     SkipTutorials: 1
@@ -30,15 +30,6 @@ MonoBehaviour:
     - done:seal:an-dat
     - visited:ham-d1
     Signs:
-    - Glyph: F
-      Fallback: 
-      Recent: oooooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 2
-      LearnedAt: 
     - Glyph: A
       Fallback: 
       Recent: oooooo
@@ -65,7 +56,7 @@ MonoBehaviour:
       ConfusedWith: C
       LastScore: 85
       LastDay: 2
-      LearnedAt: Goblin
+      LearnedAt: "H\u1ECDc Vi\u1EC7n"
     HasPosition: 1
     Position: {x: 51.5, y: -38.5, z: 0}
     ElevationLevel: 2

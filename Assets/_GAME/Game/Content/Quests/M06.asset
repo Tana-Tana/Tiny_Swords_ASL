@@ -15,11 +15,17 @@ MonoBehaviour:
   Id: M06
   Type: 0
   Chapter: "CH\u01AF\u01A0NG 1"
-  Title: "\u0110\u1EC1n Ghi Nh\u1EDB"
+  Title: "L\u1EDDi tri\u1EC7u v\u1EC1 l\xE2u \u0111\xE0i"
   Next: {fileID: 11400000, guid: 1bb3b22aaabfa104d9e21506babe938f, type: 2}
   Steps:
-  - Text: "K\xEDch ho\u1EA1t \u0110\u1EC1n (C) v\xE0 l\u01B0u (YES)"
-    CompleteOn: save:den-ghi-nho
-    StartToast: 
+  - Text: "L\xEAn c\u1EA7u thang, k\xFD m\u1EDF c\u1ED5ng l\xE2u \u0111\xE0i (OPEN)"
+    CompleteOn: open:cong-lau-dai
+    StartToast: "L\xEDnh l\xE2u \u0111\xE0i: \u201CNh\xE0 vua tri\u1EC7u c\xE1c ho\xE0ng
+      t\u1EED!\u201D C\u1EA7u thang l\xEAn l\xE2u \u0111\xE0i \u0111\xE3 m\u1EDF."
     RewardExp: 0
     RewardCoins: 0
+  - Text: "D\u1EF1 L\u1EC5 Ch\u1ECDn K\u1EBF V\u1ECB (HELLO)"
+    CompleteOn: talk:le-chon-ke-vi
+    StartToast: 
+    RewardExp: 80
+    RewardCoins: 30

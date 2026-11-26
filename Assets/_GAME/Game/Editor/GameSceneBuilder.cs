@@ -86,6 +86,7 @@ namespace SignQuest.Game.Editor
             var academy = UIBuilder.Instantiate(p[12], popups);
             var shrine = UIBuilder.Instantiate(p[10], popups);
             var dungeon = UIBuilder.Instantiate(p[11], popups);
+            var cameraCheck = BuildCameraCheck(popups, AssetDatabase.LoadAssetAtPath<GameObject>(FoundationBuilder.CameraFeedViewPath));
             // The lesson opens over the dialogue and the fight, so it must draw on top.
             var learn = UIBuilder.Instantiate(p[4], popups);
             var coach = BuildCoach(popups);
@@ -107,6 +108,7 @@ namespace SignQuest.Game.Editor
             Assign(game, "regions", root.AddComponent<RegionTracker>());
             Assign(game, "guide", guide);
             Assign(game, "coach", coach);
+            Assign(game, "cameraCheck", cameraCheck);
             Assign(game, "interaction", interaction);
             var help = BuildHelp(hudCanvas);
             Assign(game, "help", help);
@@ -132,12 +134,13 @@ namespace SignQuest.Game.Editor
         private static GameObject BuildHelp(Transform hudCanvas)
         {
             var panel = New("DemoHelp", hudCanvas);
-            Center(Rect(panel), 600f, 220f);
+            Center(Rect(panel), 600f, 240f);
             Rounded(panel, ThemeToken.NightPanel, 10f).raycastTarget = false;
             var text = Text(panel.transform, "Text",
-                "<b>SIGNQUEST · DEMO</b>  (F1 ẩn/hiện)\n" +
+                "<b>SIGNQUEST</b>  (F1 ẩn/hiện)\n" +
                 "WASD / mũi tên · đi     E · nói chuyện, mở rương, đánh quái, vào trạm\n" +
-                "B · Sổ Ký Hiệu     C · camera HUD (nhận diện tự do)     R · thử lại máy nhận diện\n" +
+                "Tab · gợi ý mức tiếp theo     V · video mẫu chậm (khi có gợi ý mức 2)\n" +
+                "B · Sổ Ký Hiệu     J · nhiệm vụ     M · bản đồ     C · camera HUD     R · thử lại máy nhận diện\n" +
                 "Đi theo mũi tên vàng tới việc tiếp theo · Đền Ghi Nhớ (giữa làng) là chỗ duy nhất lưu game\n" +
                 "Esc · đóng popup     1 / 2 / 3 · chọn câu trả lời bằng phím",
                 13f, ThemeFont.Body, 400, ThemeToken.Parchment);
@@ -195,19 +198,19 @@ namespace SignQuest.Game.Editor
             var hand = Picture(root.transform, "Hand", Hand, Px(80f, 80f), HandTip);
 
             var panel = New("Panel", root.transform);
-            Point(Rect(panel), Px(300f, 110f), new Vector2(0.5f, 0.5f));
+            Point(Rect(panel), Px(400f, 130f), new Vector2(0.5f, 0.5f)); // wide enough for 3–4 lines at body size
             ArtFrame(panel, TinyArt.Paper, 0.375f).raycastTarget = true;
             Box<VerticalLayoutGroup>(panel, ArtPadding(TinyArt.Paper, 0.375f, 8f, 2f), 5f, TextAnchor.UpperLeft, true);
             Fit(panel, false, true);
-            var title = Text(panel.transform, "Title", "Video mẫu", 14f, ThemeFont.Body, 800, ThemeToken.Ink);
-            var text = Text(panel.transform, "Text", "Xem người mẫu ký trước.", 12f, ThemeFont.Body, 400, ThemeToken.Ink);
+            var title = Text(panel.transform, "Title", "Video mẫu", 18f, ThemeFont.Body, 800, ThemeToken.Ink);
+            var text = Text(panel.transform, "Text", "Xem người mẫu ký trước.", 15f, ThemeFont.Body, 400, ThemeToken.Ink);
             var footer = New("Footer", panel.transform);
             Box<HorizontalLayoutGroup>(footer, 0f, 0f, 4f, 0f, 10f, TextAnchor.MiddleLeft);
-            var step = NoWrap(Text(footer.transform, "Step", "1 / 4", 11f, ThemeFont.Body, 700, ThemeToken.InkMuted));
-            var skip = NoWrap(Text(footer.transform, "Skip", "Esc · bỏ qua", 10f, ThemeFont.Body, 400, ThemeToken.InkMuted,
+            var step = NoWrap(Text(footer.transform, "Step", "1 / 4", 14f, ThemeFont.Body, 700, ThemeToken.InkMuted));
+            var skip = NoWrap(Text(footer.transform, "Skip", "Esc · bỏ qua", 13f, ThemeFont.Body, 400, ThemeToken.InkMuted,
                 TextAlignmentOptions.Right));
             Size(skip.gameObject, -1f, -1f, 1f);
-            var next = ArtButton(footer.transform, "Next", "Tiếp", TinyArt.BigButtonBlue, 0.25f, 34f, 12f, 700);
+            var next = ArtButton(footer.transform, "Next", "Tiếp", TinyArt.BigButtonBlue, 0.25f, 38f, 15f, 700);
             Size(next.gameObject, 90f, 34f);
 
             var coach = root.AddComponent<CoachMarks>();
@@ -227,8 +230,96 @@ namespace SignQuest.Game.Editor
             Assign(coach, "step", step);
             Assign(coach, "next", next);
             Assign(coach, "nextLabel", next.GetComponentInChildren<TextMeshProUGUI>());
+            Assign(coach, "skipLabel", skip);
             root.SetActive(false);
             return coach;
+        }
+
+        /// <summary>
+        /// T0 camera check: dimmed screen, a paper panel with the mother's line, the camera picture on the left and the
+        /// three checks, the hold bar, a tip, the keyboard fallback and the start button on the right.
+        /// </summary>
+        private static CameraCheckScreen BuildCameraCheck(Transform popups, GameObject cameraFeedPrefab)
+        {
+            var root = New("CameraCheck", popups, typeof(Image));
+            Stretch(Rect(root));
+            var dim = root.GetComponent<Image>();
+            dim.color = new Color(0.03f, 0.04f, 0.07f, 0.92f);
+            dim.raycastTarget = true;
+
+            var panel = New("Panel", root.transform);
+            Center(Rect(panel), 640f, 380f);
+            ArtFrame(panel, TinyArt.Paper, 0.375f).raycastTarget = true;
+
+            var quote = Text(panel.transform, "Quote", "“Tay con chính là tiếng nói của con.”", 14f, ThemeFont.Body, 400,
+                ThemeToken.InkMuted, TextAlignmentOptions.Center);
+            quote.fontStyle = FontStyles.Italic;
+            TopStretch(quote.rectTransform, 28f, 22f, 28f, 20f);
+            var title = Text(panel.transform, "Title", "KIỂM TRA CAMERA", 18f, ThemeFont.Body, 800, ThemeToken.Ink,
+                TextAlignmentOptions.Center);
+            TopStretch(title.rectTransform, 28f, 46f, 28f, 26f);
+
+            if (cameraFeedPrefab != null)
+            {
+                var feed = FoundationBuilder.PlaceCameraFeed(cameraFeedPrefab, panel.transform, "CameraFeedView", new Vector2(300f, 225f),
+                    3f, ThemeToken.InkBorder, 10f);
+                TopLeft(feed, 28f, 84f, 300f, 225f);
+            }
+            else
+            {
+                Debug.LogWarning("[Game] CameraFeedView prefab missing: the camera check shows no picture");
+            }
+
+            var dots = new Image[3];
+            var labels = new TextMeshProUGUI[3];
+            for (int i = 0; i < 3; i++)
+            {
+                float top = 90f + i * 40f;
+                var dot = New("Dot" + i, panel.transform, typeof(Image));
+                Rounded(dot, ThemeToken.InkMuted, 7f);
+                TopLeft(Rect(dot), 348f, top + 5f, 14f, 14f);
+                dots[i] = dot.GetComponent<Image>();
+                labels[i] = Text(panel.transform, "Check" + i, "…", 12f, ThemeFont.Body, 600, ThemeToken.Ink);
+                TopLeft(labels[i].rectTransform, 370f, top, 242f, 34f);
+            }
+            var bar = New("HoldBar", panel.transform);
+            Rounded(bar, ThemeToken.InkBorder, 4f);
+            TopLeft(Rect(bar), 370f, 206f, 200f, 8f);
+            var fill = New("Fill", bar.transform, typeof(Image));
+            Rounded(fill, ThemeToken.Good, 4f);
+            var fillImage = fill.GetComponent<Image>();
+            fillImage.type = Image.Type.Filled;
+            fillImage.fillMethod = Image.FillMethod.Horizontal;
+            fillImage.fillAmount = 0f;
+            Stretch(Rect(fill));
+
+            var tip = Text(panel.transform, "Tip", "Đang mở webcam…", 11f, ThemeFont.Body, 400, ThemeToken.InkMuted);
+            TopLeft(tip.rectTransform, 348f, 226f, 264f, 60f);
+            var fallback = Text(panel.transform, "Fallback",
+                "Không có camera? Bấm K để chơi bằng bàn phím (F5 ký đúng · F6 ký sai).", 10f, ThemeFont.Body, 400, ThemeToken.InkMuted);
+            TopLeft(fallback.rectTransform, 348f, 284f, 264f, 34f);
+            fallback.gameObject.SetActive(false);
+            var start = ArtButton(panel.transform, "Start", "Đang kiểm tra…", TinyArt.BigButtonBlue, 0.25f, 34f, 12f, 700);
+            TopLeft(Rect(start.gameObject), 348f, 324f, 160f, 34f);
+
+            var screen = root.AddComponent<CameraCheckScreen>();
+            var so = new SerializedObject(screen);
+            var dotList = so.FindProperty("dots");
+            var labelList = so.FindProperty("labels");
+            dotList.arraySize = labelList.arraySize = 3;
+            for (int i = 0; i < 3; i++)
+            {
+                dotList.GetArrayElementAtIndex(i).objectReferenceValue = dots[i];
+                labelList.GetArrayElementAtIndex(i).objectReferenceValue = labels[i];
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Assign(screen, "holdFill", fillImage);
+            Assign(screen, "tip", tip);
+            Assign(screen, "start", start);
+            Assign(screen, "startLabel", start.GetComponentInChildren<TextMeshProUGUI>());
+            Assign(screen, "fallback", fallback);
+            root.SetActive(false);
+            return screen;
         }
 
         private static Image Picture(Transform parent, string name, TinyArt art, Vector2 size, Vector2 pivot)

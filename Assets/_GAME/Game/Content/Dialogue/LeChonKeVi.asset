@@ -17,7 +17,7 @@ MonoBehaviour:
   IntroChapter: 
   IntroDescription: 
   IntroLocation: 
-  QuestLabel: "M04 \xB7 L\xE2u \u0111\xE0i B\xECnh Minh"
+  QuestLabel: "M06 \xB7 L\u1EDDi tri\u1EC7u v\u1EC1 l\xE2u \u0111\xE0i"
   Lines:
   - Text: "\u201CL\u1EC5 Ch\u1ECDn K\u1EBF V\u1ECB b\u1EAFt \u0111\u1EA7u! Ho\xE0ng
       t\u1EED \xFAt Pim\u2026 h\u1EA1ng 50 tr\xEAn 50. Ch\xE0o c\xE1c v\u1ECB \u0111i

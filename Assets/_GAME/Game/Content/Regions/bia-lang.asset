@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.RegionDefinition
   Id: bia-lang
   Name: "B\xECa L\xE0ng"
-  Subtitle: "Ch\u01B0\u01A1ng 0 \xB7 cao nguy\xEAn ph\xEDa t\xE2y"
-  Chapter: "CH\u01AF\u01A0NG 0"
+  Subtitle: "Ch\u01B0\u01A1ng 1 \xB7 cao nguy\xEAn ph\xEDa t\xE2y"
+  Chapter: "CH\u01AF\u01A0NG 1"
   RecommendedLevel: 2
   Points:
   - Kind: 2
     Name: Goblin
-    Detail: "Ch\u1EB7n \u0111\u01B0\u1EDDng b\xECa l\xE0ng"
+    Detail: "V\xE2y B\xE0 V\xFA"
     Hidden: 0
   - Kind: 2
     Name: Goblin lang thang

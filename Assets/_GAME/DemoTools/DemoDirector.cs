@@ -57,11 +57,31 @@ namespace SignQuest.Game.DemoTools
 #endif
         }
 
+        /// <summary>EditorPrefs key: the scene the editor menu Tools/SignQuest/Play/Demo Scene asked to start from.</summary>
+        public const string PlaySceneKey = "SignQuest.Demo.PlayScene";
+
         private void Start()
         {
             if (keysPanel != null) keysPanel.SetActive(false);
             if (debugPanel != null) debugPanel.SetActive(false);
             if (game != null) StartCoroutine(ToastStartLabel());
+#if UNITY_EDITOR
+            int scene = UnityEditor.EditorPrefs.GetInt(PlaySceneKey, 0);
+            if (scene > 0)
+            {
+                UnityEditor.EditorPrefs.DeleteKey(PlaySceneKey);
+                StartCoroutine(JumpWhenReady(scene));
+            }
+#endif
+        }
+
+        // The jump needs the world (map, content) loaded: Game.Restart refuses until Pim exists.
+        private IEnumerator JumpWhenReady(int scene)
+        {
+            float until = Time.realtimeSinceStartup + 30f;
+            while ((game == null || game.Context == null || game.Player == null) && Time.realtimeSinceStartup < until) yield return null;
+            yield return new WaitForSecondsRealtime(0.3f);
+            JumpToScene(scene);
         }
 
         // Read after the wait, not in Start: Game.Start (which reads the jump's label) may run after this Start.

@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
   Base: {fileID: 11400000, guid: 348e93ee531167c4d9ffb8ec868afec3, type: 2}
   Data:
-    Title: "S1 \xB7 Sau M03"
+    Title: "C\u1EA3nh 4 \xB7 Sau M03: b\u1EA3ng ch\u1EEF, 2 r\u01B0\u01A1ng"
     Level: 2
-    Exp: 20
-    Coins: 35
+    Exp: 40
+    Coins: 80
     Day: 0
     QuestId: M04
     QuestStep: 0
@@ -25,16 +25,26 @@ MonoBehaviour:
     SkipTutorials: 1
     Flags:
     - done:open:ruong-tap-su
+    - done:open:ruong-chu
     Signs:
-    - Glyph: HELLO
+    - Glyph: B
       Fallback: 
-      Recent: oooxxoxo
+      Recent: oooo
       OlderCorrect: 0
       OlderWrong: 0
       ConfusedWith: 
       LastScore: 85
       LastDay: 0
-      LearnedAt: "B\xE0 V\xFA"
+      LearnedAt: "B\u1EA3ng ch\u1EEF c\u1EE7a B\xE0 V\xFA"
+    - Glyph: C
+      Fallback: 
+      Recent: oooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 0
+      LearnedAt: "B\u1EA3ng ch\u1EEF c\u1EE7a B\xE0 V\xFA"
     - Glyph: OPEN
       Fallback: 
       Recent: oooo
@@ -53,6 +63,15 @@ MonoBehaviour:
       LastScore: 85
       LastDay: 0
       LearnedAt: "R\u01B0\u01A1ng T\u1EADp S\u1EF1"
+    - Glyph: L
+      Fallback: 
+      Recent: oooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 0
+      LearnedAt: "R\u01B0\u01A1ng Ch\u1EEF"
     HasPosition: 1
-    Position: {x: 18.5, y: 3, z: 0}
-    ElevationLevel: 1
+    Position: {x: 23.5, y: 1.0999999, z: 0}
+    ElevationLevel: 0

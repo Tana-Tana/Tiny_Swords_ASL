@@ -39,6 +39,9 @@ namespace SignQuest.Game
 
         public bool IsRunning => _runner != null;
 
+        /// <summary>A hint was shown (after a wrong sign, or Tab), with its level: the tutorial explains hints the first time.</summary>
+        public event Action<int> HintShown;
+
         /// <summary>Plays <paramref name="data"/>; <paramref name="onDone"/> gets true when it ran to its end.</summary>
         public void Run(DialogueData data, bool firstMeet, Action<bool> onDone)
         {
@@ -52,13 +55,35 @@ namespace SignQuest.Game
             ShowLine();
         }
 
-        /// <summary>V while a level-2 hint is up: the sample video at half speed.</summary>
+        /// <summary>Tab: the next hint level for the line's first answer. V while a level-2 hint is up: the sample video at half speed.</summary>
         public void Tick()
         {
             var keyboard = Keyboard.current;
-            if (keyboard == null || !LessonFlow.IsTop(_screen) || _hintLevel < HintInfo.VideoLevel) return;
+            if (keyboard == null || !LessonFlow.IsTop(_screen) || _model == null) return;
+            if (keyboard.tabKey.wasPressedThisFrame && _model.Choices.Count > 0)
+            {
+                ShowNextHint(_hintGlyph ?? _model.Choices[0].Glyph);
+                HintShown?.Invoke(_hintLevel);
+            }
+            if (_hintLevel < HintInfo.VideoLevel) return;
             if (keyboard.vKey.wasPressedThisFrame && _ctx.Progress.Contains(_hintGlyph))
                 _practice.OpenSingle(_hintGlyph, halfSpeed: true);
+        }
+
+        /// <summary>Raises the hint level of <paramref name="glyph"/> and shows it (a miss, or Tab).</summary>
+        private string ShowNextHint(string glyph, string prefix = "")
+        {
+            _hintLevel = EncounterRules.NextHintLevel(_hintLevel, AttemptResult.Wrong);
+            _hintGlyph = glyph;
+            var hint = SignHints.For(_ctx.Catalog.Find(_hintGlyph), _hintLevel);
+            string text = prefix;
+            if (hint != null)
+            {
+                text += (text.Length > 0 ? " · " : "") + $"Gợi ý {_hintLevel}: {hint.Text}";
+                if (_hintLevel >= HintInfo.VideoLevel) text += " · V: xem video chậm";
+            }
+            if (text.Length > 0) Toast.Show(text);
+            return text;
         }
 
         public bool TryForce(bool correct)
@@ -130,14 +155,9 @@ namespace SignQuest.Game
             string feedback = SignFeedback.For(a);
             if (a.Result == AttemptResult.Wrong)
             {
-                _hintLevel = EncounterRules.NextHintLevel(_hintLevel, a.Result);
-                _hintGlyph = !string.IsNullOrEmpty(a.Target) ? a.Target : _model.Choices[0].Glyph;
-                var hint = SignHints.For(_ctx.Catalog.Find(_hintGlyph), _hintLevel);
-                if (hint != null)
-                {
-                    feedback += $" · Gợi ý {_hintLevel}: {hint.Text}";
-                    if (_hintLevel >= HintInfo.VideoLevel) feedback += " · V: xem video chậm";
-                }
+                ShowNextHint(!string.IsNullOrEmpty(a.Target) ? a.Target : _model.Choices[0].Glyph, feedback);
+                HintShown?.Invoke(_hintLevel);
+                return;
             }
             Toast.Show(feedback);
         }

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
   Base: {fileID: 0}
   Data:
-    Title: "S0 \xB7 \u0110\u1EA7u M01"
+    Title: "C\u1EA3nh 1 \xB7 \u0110\u1EA7u M01 (T0 ki\u1EC3m tra camera)"
     Level: 1
     Exp: 0
     Coins: 0

@@ -18,6 +18,33 @@ namespace SignQuest.UI.Editor
         private const float PanelScale = 0.375f;
         /// <summary>Cards made by the builder per column (the lesson set has 4); the pool clones more when needed.</summary>
         private const int PrebuiltCards = 4;
+        /// <summary>Card cell, mockup px (the Sign Book's cards are 143 × 118).</summary>
+        private static readonly Vector2 CardSize = new Vector2(230f, 200f);
+        /// <summary>Glyph sizes, canvas units, by SignBookModel.GlyphSizeIndex (letter / short word / long word): 2× the book's.</summary>
+        private static readonly float[] CardGlyphSizes = { 120f, 72f, 50f };
+
+        // This board's card instances: big glyph, readable meaning (prefab overrides; the shared card stays as it is).
+        private static void EnlargeCard(GameObject card)
+        {
+            var view = card.GetComponent<SignBookCard>();
+            var so = new SerializedObject(view);
+            var sizes = so.FindProperty("glyphSizes");
+            sizes.arraySize = CardGlyphSizes.Length;
+            for (int i = 0; i < CardGlyphSizes.Length; i++) sizes.GetArrayElementAtIndex(i).floatValue = CardGlyphSizes[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            var glyph = card.transform.Find("Glyph")?.GetComponent<TMP_Text>();
+            if (glyph != null)
+            {
+                glyph.fontSize = CardGlyphSizes[0];
+                glyph.alignment = TextAlignmentOptions.Center;
+            }
+            var meaning = card.transform.Find("Meaning")?.GetComponent<TMP_Text>();
+            if (meaning != null)
+            {
+                meaning.fontSize = Px(15f);
+                meaning.alignment = TextAlignmentOptions.Center;
+            }
+        }
 
         [MenuItem("Tools/SignQuest/UI/Build Popup_Academy")]
         public static void Build()
@@ -40,9 +67,9 @@ namespace SignQuest.UI.Editor
             Stretch(Rect(dim));
             Themed(dim.GetComponent<Image>(), ThemeToken.Overlay); // raycast target: blocks clicks to the game
 
-            // top 70, centered, width 860; height follows the content.
+            // top 40, centered, width 1080; height follows the content.
             var panel = New("Panel", root.transform);
-            TopCenter(Rect(panel), 70f, 860f, 520f);
+            TopCenter(Rect(panel), 40f, 1080f, 600f);
             ArtFrame(panel, TinyArt.Paper, PanelScale);
             Box<VerticalLayoutGroup>(panel, ArtPadding(TinyArt.Paper, PanelScale, 30f, 24f), 12f, TextAnchor.UpperLeft, true);
             Fit(panel, false, true);
@@ -54,7 +81,7 @@ namespace SignQuest.UI.Editor
             BuildColumn(columns.transform, screen, "Review", "ÔN LẠI", "reviewCaption", "reviewCards", "reviewEmpty", cardPrefab);
 
             Text(panel.transform, "Footer", "Enter · học chữ tiếp theo     Bấm thẻ ÔN LẠI để luyện lại     Esc · rời Học Viện",
-                12f, ThemeFont.Body, 400, ThemeToken.InkMuted);
+                15f, ThemeFont.Body, 400, ThemeToken.InkMuted);
             root.SetActive(false);
             return SavePrefab(root, PopupPath);
         }
@@ -64,7 +91,7 @@ namespace SignQuest.UI.Editor
         {
             var row = New("HeaderRow", parent);
             Box<HorizontalLayoutGroup>(row, 0f, 0f, 0f, 0f, 10f, TextAnchor.MiddleLeft);
-            var title = NoWrap(Text(row.transform, "Title", "HỌC VIỆN · LÂU ĐÀI BÌNH MINH", 26f, ThemeFont.Body, 800, ThemeToken.Ink));
+            var title = NoWrap(Text(row.transform, "Title", "HỌC VIỆN · LÂU ĐÀI BÌNH MINH", 30f, ThemeFont.Body, 800, ThemeToken.Ink));
             Size(title.gameObject, 0f, -1f, 1f);
             var close = New("Close", row.transform);
             Size(close, 40f, 40f);
@@ -75,7 +102,7 @@ namespace SignQuest.UI.Editor
             var closeButton = close.AddComponent<Button>();
             closeButton.targetGraphic = closeImage;
 
-            var teacher = NoWrap(Text(parent, "Teacher", "Pháp sư Lam", 14f, ThemeFont.Body, 400, ThemeToken.InkMuted));
+            var teacher = NoWrap(Text(parent, "Teacher", "Pháp sư Lam", 17f, ThemeFont.Body, 400, ThemeToken.InkMuted));
             Assign(screen, "title", title);
             Assign(screen, "teacher", teacher);
             Assign(screen, "closeButton", closeButton);
@@ -88,14 +115,15 @@ namespace SignQuest.UI.Editor
             var column = New(name, parent);
             Size(column, 0f, -1f, 1f);
             Box<VerticalLayoutGroup>(column, 0f, 0f, 0f, 0f, 8f, TextAnchor.UpperLeft, true);
-            NoWrap(Text(column.transform, "Label", label, 18f, ThemeFont.Body, 800, ThemeToken.Ink));
-            var caption = Text(column.transform, "Caption", "Học lần đầu · +15 EXP · +5 coin", 12f, ThemeFont.Body, 400,
+            NoWrap(Text(column.transform, "Label", label, 22f, ThemeFont.Body, 800, ThemeToken.Ink));
+            var caption = Text(column.transform, "Caption", "Học lần đầu · +15 EXP · +5 coin", 15f, ThemeFont.Body, 400,
                 ThemeToken.InkMuted);
 
+            // Big cards, the letter large as in the Sign Book's detail: they are what the player learns here.
             var grid = New("Cards", column.transform);
             var layout = grid.AddComponent<GridLayoutGroup>();
-            layout.spacing = Px(10f, 10f);
-            layout.cellSize = Px(143f, 118f);
+            layout.spacing = Px(14f, 14f);
+            layout.cellSize = Px(CardSize);
             layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             layout.constraintCount = 2;
             Fit(grid, false, true);
@@ -107,11 +135,12 @@ namespace SignQuest.UI.Editor
             {
                 var card = UIBuilder.Instantiate(cardPrefab, grid.transform);
                 card.name = i == 0 ? "Card" : $"Card ({i})";
+                EnlargeCard(card);
                 list.GetArrayElementAtIndex(i).objectReferenceValue = card.GetComponent<SignBookCard>();
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            var empty = Text(column.transform, "Empty", "Chưa có chữ nào", 13f, ThemeFont.Body, 400, ThemeToken.InkMutedAlt);
+            var empty = Text(column.transform, "Empty", "Chưa có chữ nào", 16f, ThemeFont.Body, 400, ThemeToken.InkMutedAlt);
             empty.gameObject.SetActive(false);
             Assign(screen, captionField, caption);
             Assign(screen, emptyField, empty);

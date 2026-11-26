@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b26d336925ce2e4eb30aba7f8b58be3, type: 3}
+  m_Name: TruongLang_M05
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.DialogueAsset
+  NpcName: "Tr\u01B0\u1EDFng l\xE0ng"
+  Portrait: {fileID: 0}
+  IntroChapter: "CH\u01AF\u01A0NG 0"
+  IntroDescription: "Ng\u01B0\u1EDDi \u0111\u1EE9ng \u0111\u1EA7u L\xE0ng Kh\u1EDFi
+    \u0110\u1EA7u, lo cho c\u1EA3 l\xE0ng."
+  IntroLocation: "R\xECa b\u1EAFc \xB7 L\xE0ng Kh\u1EDFi \u0110\u1EA7u"
+  QuestLabel: "M05 \xB7 Goblin tr\u1ED9m b\xE1nh"
+  Lines:
+  - Text: "\u201CPim! Goblin tr\u1ED9m b\xE1nh c\u1EE7a B\xE0 V\xFA r\u1ED3i! N\xF3
+      ch\u1EA1y v\u1EC1 ph\xEDa t\xE2y l\xE0ng. Ch\xE1u \u0111u\u1ED5i n\xF3 \u0111\u01B0\u1EE3c
+      kh\xF4ng?\u201D"
+    TeachContext: "Tr\u01B0\u1EDFng l\xE0ng h\u1ECFi \u201CCh\xE1u \u0111u\u1ED5i
+      n\xF3 \u0111\u01B0\u1EE3c kh\xF4ng?\u201D."
+    Choices:
+    - Sign: YES
+      FallbackSign: 
+      Meaning: "\u201CCh\xE1u \u0111i ngay\u201D"
+      NextLine: 1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: 
+      HintSign: 
+      HintLevel: 3
+  - Text: "\u201CGoblin kh\xF4ng \u0111\u1EE9ng y\xEAn cho ch\xE1u h\u1ECDc \u0111\xE2u.
+      L\xFAc n\xE0o b\xED qu\xE1, c\u1EE9 k\xFD xin gi\xFAp l\xE0 c\xF3 g\u1EE3i
+      \xFD.\u201D"
+    TeachContext: "Tr\u01B0\u1EDFng l\xE0ng d\u1EA1y c\xE1ch xin gi\xFAp: k\xFD khi
+      b\xED \u0111\u1EC3 m\u1EDF g\u1EE3i \xFD."
+    Choices:
+    - Sign: STUCK
+      FallbackSign: PLEASE
+      Meaning: "\u201CB\xE1c gi\xFAp ch\xE1u v\u1EDBi\u201D"
+      NextLine: -1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: "Tr\u01B0\u1EDFng l\xE0ng: \u201CGi\u1ECFi! \u0110i \u0111u\u1ED5i
+        con goblin \u0111\xF3 \u0111i!\u201D"
+      HintSign: 
+      HintLevel: 3
+  AfterFirstTime: {fileID: 11400000, guid: 20e5596146485dc48879488cbff5dae9, type: 2}
