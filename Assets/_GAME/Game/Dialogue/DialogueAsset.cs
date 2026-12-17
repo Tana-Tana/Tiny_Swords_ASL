@@ -16,8 +16,7 @@ namespace SignQuest.Game
         [Tooltip("M01 · Buổi sáng ở làng")]
         public string QuestLabel;
         public List<DialogueLine> Lines = new List<DialogueLine>();
-        [Tooltip("Hội thoại ngắn cho các lần nói chuyện sau (trống = lặp lại hội thoại này)")]
-        public DialogueAsset AfterFirstTime;
+        [Tooltip("Hội thoại ngắn cho các lần nói chuyện sau (trống = lặp lại hội thoại này)")]        public DialogueAsset AfterFirstTime;
 
         public DialogueData ToData() => ToData(2);
 
