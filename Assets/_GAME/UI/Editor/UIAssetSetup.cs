@@ -78,7 +78,7 @@ namespace SignQuest.UI.Editor
         public static Sprite ExpandSprite => AssetDatabase.LoadAssetAtPath<Sprite>(ExpandPath);
         public static Sprite CollapseSprite => AssetDatabase.LoadAssetAtPath<Sprite>(CollapsePath);
 
-        private static void ConfigureSprite(string path, Vector4 border)
+        internal static void ConfigureSprite(string path, Vector4 border)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             if (importer == null) return;
@@ -123,7 +123,7 @@ namespace SignQuest.UI.Editor
             importer.SaveAndReimport();
         }
 
-        private static TMP_FontAsset EnsureFont(string path, string sourcePath, int samplingSize, int padding,
+        internal static TMP_FontAsset EnsureFont(string path, string sourcePath, int samplingSize, int padding,
             int atlasSize, string preload, TMP_FontAsset fallback)
         {
             var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);

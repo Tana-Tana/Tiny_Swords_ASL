@@ -16,7 +16,7 @@ using UnityEngine;
 /// everything follows the blow's tier (normal / strong / perfect); the last blow plays a slow-motion K.O.
 /// Also reacts to the goblin's world attacks (hurt / dodge). One per scene, made by <see cref="CombatBootstrap"/>.
 /// </summary>
-public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
+public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter, IWorldStage
 {
     public static SignStrikeDirector Instance { get; private set; }
     /// <summary>A cinematic is playing: world AI waits.</summary>
@@ -113,12 +113,41 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
 
     private void OnEnable()
     {
-        if (Instance == this) CombatStage.Presenter = this;
+        if (Instance != this) return;
+        CombatStage.Presenter = this;
+        CombatStage.World = this;
     }
 
     private void OnDisable()
     {
         if (ReferenceEquals(CombatStage.Presenter, this)) CombatStage.Presenter = null;
+        if (ReferenceEquals(CombatStage.World, this)) CombatStage.World = null;
+    }
+
+    // ---- world shows outside a fight (chest opening, level-up; spec 2026-12-18 reward FX) ----
+
+    Transform IWorldStage.Pim
+    {
+        get
+        {
+            if (player == null) player = FindPlayer();
+            return player != null ? player.transform : null;
+        }
+    }
+
+    void IWorldStage.Spawn(string key, Vector3 at, float scale) => CombatFx.Spawn(key, at, scale);
+
+    void IWorldStage.Focus(Vector3 target, float sizeFraction, float seconds)
+    {
+        if (CombatStage.Engaged != null || cam == null) return; // a fight owns the camera
+        if (!cam.Active) cam.Begin(target);
+        cam.Focus(target, sizeFraction, seconds);
+    }
+
+    void IWorldStage.Release(float seconds)
+    {
+        if (CombatStage.Engaged != null || cam == null) return;
+        cam.End(seconds);
     }
 
     private void OnDestroy()

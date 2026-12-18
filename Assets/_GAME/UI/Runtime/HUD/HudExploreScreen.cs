@@ -23,7 +23,7 @@ namespace SignQuest.UI
     /// blocks also fade out while an overlay asks through <see cref="HudCorners"/>.
     /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
-    public sealed class HudExploreScreen : UIScreen<ExploreHudModel>
+    public sealed class HudExploreScreen : UIScreen<ExploreHudModel>, IRewardHud
     {
         protected override bool PlaysOpenSound => false;
 
@@ -134,12 +134,43 @@ namespace SignQuest.UI
         private void RenderPlayer(PlayerStatus player)
         {
             if (player.Portrait != null) portrait.sprite = player.Portrait;
-            level.text = HudFormat.Level(player);
             SetFill(hpFill, HudFormat.Ratio(player.Hp, player.HpMax));
             hpText.text = HudFormat.Hp(player);
-            SetFill(expFill, HudFormat.Ratio(player.Exp, player.ExpMax));
-            expText.text = HudFormat.Exp(player);
-            coinText.text = player.Coins.ToString();
+            // While rewards wait or fly, the numbers count up with the pieces instead of jumping ahead.
+            ShowStats(RewardFx.Shown ?? new RewardStats(player.Level, player.Exp, player.ExpMax, player.Coins));
+        }
+
+        // ---- reward target (spec 2026-12-18 reward FX) ----
+
+        public bool Visible
+        {
+            get
+            {
+                if (!isActiveAndEnabled || !IsOpen) return false;
+                var stack = UIScreenStack.Instance;
+                return stack == null || !stack.HidesHud;
+            }
+        }
+
+        public RectTransform CoinAnchor => coinText.rectTransform;
+        public RectTransform ExpAnchor => expFill;
+        public RectTransform LevelAnchor => level.rectTransform;
+        public RectTransform QuestAnchor => questTitle.rectTransform;
+
+        public void ShowStats(RewardStats s)
+        {
+            var p = new PlayerStatus { Level = s.Level, Exp = s.Exp, ExpMax = s.ExpMax, Coins = s.Coins };
+            level.text = HudFormat.Level(p);
+            SetFill(expFill, HudFormat.Ratio(p.Exp, p.ExpMax));
+            expText.text = HudFormat.Exp(p);
+            coinText.text = p.Coins.ToString();
+        }
+
+        private void OnEnable() => RewardFx.Hud = this;
+
+        private void OnDisable()
+        {
+            if (ReferenceEquals(RewardFx.Hud, this)) RewardFx.Hud = null;
         }
 
         // Only the right anchor moves: the prefab's offsets (e.g. the fill art reaching over the frame) stay.

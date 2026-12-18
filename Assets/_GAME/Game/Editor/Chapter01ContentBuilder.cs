@@ -164,6 +164,7 @@ namespace SignQuest.Game.Editor
                 s.Setup("Rương Tập Sự", "Mở Rương Tập Sự", "open:ruong-tap-su", 1.5f, "M03", 1);
                 s.SetupLock(ChestLock.Fixed, "OPEN", null, "THANK-YOU", chest, "bờ hồ · Làng Khởi Đầu");
                 s.SetupReward(20, 10);
+                ChestArtSetup.Apply(s);
             });
             // M03 · T7: a chest that teaches a new letter on the spot (L).
             Spot<ChestSpot>(world, "RuongChu", () => Prop(world, "RuongChu", chest, L.LetterChest, 0.6f), s =>
@@ -171,6 +172,7 @@ namespace SignQuest.Game.Editor
                 s.Setup("Rương Chữ", "Mở Rương Chữ", "open:ruong-chu", 1.5f, "M03", 2);
                 s.SetupLock(ChestLock.Fixed, "L", null, "THANK-YOU", chest, "nắp khắc chữ lạ · Làng Khởi Đầu");
                 s.SetupReward(30, 15);
+                ChestArtSetup.Apply(s);
             });
             // M04 · T8.
             Spot<StationSpot>(world, "TramLuyenTap", () => Empty(world, "TramLuyenTap", L.Station),
@@ -217,6 +219,7 @@ namespace SignQuest.Game.Editor
                     s.Setup("Rương Ôn", "Mở Rương Ôn", "open:ruong-on-" + (rank + 1), 1.2f, "M06");
                     s.SetupLock(ChestLock.Review, null, null, "THANK-YOU", chest, "hồi lại mỗi ngày · Làng Khởi Đầu", rank);
                     s.SetupReward(40, 20);
+                    ChestArtSetup.Apply(s);
                 });
             }
             // The dungeon proper opens at M10; Chapter 0 only goes as far as the antechamber door.
@@ -282,6 +285,7 @@ namespace SignQuest.Game.Editor
                 s.Setup("Rương ẩn", "Mở rương ẩn", "open:ruong-an", 1.5f, "M04");
                 s.SetupLock(ChestLock.Letter, null, null, "THANK-YOU", chest, "Đảo Nhỏ");
                 s.SetupReward(60, 15);
+                ChestArtSetup.Apply(s);
             });
         }
 
@@ -311,6 +315,7 @@ namespace SignQuest.Game.Editor
                 s.Setup("Ấn Đất", "Nhận Ấn Đất", "seal:an-dat", 1.5f, "M10", 3);
                 s.SetupLock(ChestLock.Fixed, "OPEN", null, "THANK-YOU", chest, "phần thưởng Hầm D1");
                 s.SetupReward(300, 100);
+                ChestArtSetup.Apply(s);
             });
             Spot<MonsterSpot>(world, "BoRe", () =>
             {

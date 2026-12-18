@@ -14,7 +14,7 @@ namespace SignQuest.UI
     /// <see cref="SetAttackTimer"/> every frame. Render can run before Awake (the popup is inactive until shown),
     /// so it only uses serialized references.
     /// </summary>
-    public sealed class EncounterScreen : UIScreen<EncounterModel>
+    public sealed class EncounterScreen : UIScreen<EncounterModel>, ISignFxAnchors
     {
         [Header("Title")]
         [SerializeField] private Image titleRibbon;
@@ -64,6 +64,8 @@ namespace SignQuest.UI
         public event Action VideoRequested;
         /// <summary>"Model nhận sai?": the player reports a wrong recognition.</summary>
         public event Action ReportRequested;
+
+        public RectTransform SignAnchor => signCard != null ? (RectTransform)signCard.transform : null;
 
         private void Awake()
         {

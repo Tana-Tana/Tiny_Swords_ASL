@@ -18,6 +18,8 @@ namespace SignQuest.Game
         public event Action<QuestStepDef> StepCompleted;
         /// <summary>A step paid its reward (once ever); true when it levelled the player up.</summary>
         public event Action<QuestStepDef, bool> StepRewarded;
+        /// <summary>The player's numbers just before the last step reward (where its show counts up from).</summary>
+        public RewardStats RewardBefore { get; private set; }
         public event Action<QuestData> QuestCompleted;
         public event Action Changed;
 
@@ -107,6 +109,7 @@ namespace SignQuest.Game
             string paidFlag = $"quest:{Current.Id}:{StepIndex}";
             if (_progress.Flags.Add(paidFlag) && (step.RewardExp > 0 || step.RewardCoins > 0))
             {
+                RewardBefore = _progress.Stats();
                 bool levelled = _progress.Reward(step.RewardExp, step.RewardCoins);
                 StepRewarded?.Invoke(step, levelled);
             }

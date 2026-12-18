@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SignQuest.UI;
+using UnityEngine;
 
 namespace SignQuest.Game
 {
@@ -48,7 +49,7 @@ namespace SignQuest.Game
 
         private void OnLearned(SignLessonInfo lesson)
         {
-            _ctx.Reward(15, 5, $"Học xong {lesson.Glyph} · +5 coin · +15 EXP");
+            _ctx.Reward(15, 5, null);
             _ctx.Events.Raise("learn:" + lesson.Glyph);
         }
 
@@ -60,8 +61,18 @@ namespace SignQuest.Game
 
         private void OnAttempt(SignAttempt a)
         {
-            var lesson = Gate.Current?.Lesson;
+            var model = Gate.Current;
+            var lesson = model?.Lesson;
             if (lesson != null) _ctx.Progress.Record(lesson.Glyph, a);
+            if (model != null)
+            {
+                // Before LearnSign: the third right sign closes the popup; the stamp outlives it.
+                int right = model.CorrectCount + (a.Result == AttemptResult.Ok ? 1 : 0);
+                var fx = SignFxResult.From(a);
+                fx.Sub = $"{Mathf.Min(right, model.RequiredCorrect)}/{model.RequiredCorrect}";
+                fx.Learned = a.Result == AttemptResult.Ok && right >= model.RequiredCorrect;
+                SignFx.Result(fx, _screen);
+            }
             SignInputApply.LearnSign(Gate, a);
         }
 

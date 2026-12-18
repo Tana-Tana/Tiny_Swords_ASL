@@ -132,13 +132,14 @@ namespace SignQuest.Game.Tests
         }
 
         [Test]
-        public void StepReward_PlaysRewardAndLevelup()
+        public void StepReward_PlaysNoRewardSoundAtPayTime()
         {
+            // The reward sounds play when the pieces fly into the HUD (SignFxLayer), not when the step pays.
             _log.Start("Q1");
             _ev.Raise("talk:a");
             _ev.Raise("talk:b");
-            Assert.Contains("play:quest.reward", _out.Calls);
-            Assert.Contains("play:sign.levelup", _out.Calls);
+            CollectionAssert.DoesNotContain(_out.Calls, "play:quest.reward");
+            CollectionAssert.DoesNotContain(_out.Calls, "play:sign.levelup");
         }
 
         [Test]

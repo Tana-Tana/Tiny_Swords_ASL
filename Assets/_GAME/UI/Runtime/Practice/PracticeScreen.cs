@@ -14,7 +14,7 @@ namespace SignQuest.UI
     /// attempt; right: how to sign it, progress to the next medal with the last 10 attempts, where it is met.
     /// Render can run before Awake (inactive until shown), so it only uses serialized references.
     /// </summary>
-    public sealed class PracticeScreen : UIScreen<PracticeModel>
+    public sealed class PracticeScreen : UIScreen<PracticeModel>, ISignFxAnchors
     {
         [Serializable]
         private sealed class PhaseRefs
@@ -91,6 +91,8 @@ namespace SignQuest.UI
         public event Action ReportRequested;
         /// <summary>"Bỏ qua": skip this turn.</summary>
         public event Action SkipRequested;
+
+        public RectTransform SignAnchor => glyph != null ? glyph.rectTransform : null;
 
         private void Awake()
         {

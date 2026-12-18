@@ -30,6 +30,8 @@ namespace SignQuest.Game
         public string TeachContext;
         /// <summary>Monster: the character on the map, for the fight's world presentation (<see cref="CombatStage"/>).</summary>
         public Transform Target;
+        /// <summary>Top line of the "next sign" intro; null = <see cref="SignFxTexts.NextSignBanner"/>.</summary>
+        public string IntroBanner;
     }
 
     /// <summary>
@@ -56,6 +58,8 @@ namespace SignQuest.Game
         private bool _finished;
         /// <summary>Changes on every Run and End, so a delayed turn of an old encounter does nothing.</summary>
         private int _runId;
+        /// <summary>Holds the input (and the goblin's timer) while a new sign is introduced.</summary>
+        private readonly SignIntroGate _intro = new SignIntroGate();
 
         public EncounterFlow(GameContext ctx, EncounterScreen screen, LessonFlow lessons, PracticeFlow practice)
         {
@@ -114,10 +118,12 @@ namespace SignQuest.Game
             }
             bool monster = request.Kind == EncounterKind.Monster;
             string what = _ctx.KindOf(pick.Glyph) == SignKind.Letter ? "chữ " + pick.Glyph : pick.Glyph;
+            // A sign taught right now was just signed 3 times: no intro after the lesson.
+            bool taught = !_ctx.Progress.Contains(pick.Glyph);
             _lessons.Require(pick.Glyph,
                 !string.IsNullOrEmpty(request.TeachContext) ? request.TeachContext :
                 monster ? $"{request.Name} chặn đường! Học {what} để ra đòn." : $"{request.Name} khoá bằng ký hiệu {pick.Glyph}. Ký đúng 3 lần để học.",
-                () => Open(pick), () => End(false));
+                () => Open(pick, intro: !taught), () => End(false));
         }
 
         /// <summary>Tab (the hint key, like signing STUCK) and the goblin attack timer; call every frame with unscaled delta time.</summary>
@@ -126,7 +132,7 @@ namespace SignQuest.Game
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
             if (keyboard != null && keyboard.tabKey.wasPressedThisFrame && _model?.Sign != null && !_busy && LessonFlow.IsTop(_screen))
                 ShowNextHint();
-            if (_model == null || _model.Kind != EncounterKind.Monster || _busy || !LessonFlow.IsTop(_screen)) return;
+            if (_model == null || _model.Kind != EncounterKind.Monster || _busy || _intro.Active || !LessonFlow.IsTop(_screen)) return;
             if (_request.AttackDamage <= 0) return; // a harmless monster: the timer stays full
             _attackElapsed += unscaledDeltaTime;
             if (_attackElapsed >= _request.AttackSeconds)
@@ -180,7 +186,7 @@ namespace SignQuest.Game
 
         public bool TryForce(bool correct)
         {
-            if (!LessonFlow.IsTop(_screen) || _model?.Sign == null || _busy) return false;
+            if (!LessonFlow.IsTop(_screen) || _model?.Sign == null || _busy || _intro.Active) return false;
             OnAttempt(_ctx.ForcedAttempt(_model.Sign.Glyph, correct));
             return true;
         }
@@ -188,7 +194,7 @@ namespace SignQuest.Game
         /// <summary>Demo: a made-up correct attempt with this score (0–100; under 60 is a wrong sign).</summary>
         public bool TryForceScore(int score)
         {
-            if (!LessonFlow.IsTop(_screen) || _model?.Sign == null || _busy) return false;
+            if (!LessonFlow.IsTop(_screen) || _model?.Sign == null || _busy || _intro.Active) return false;
             var a = _ctx.ForcedAttempt(_model.Sign.Glyph, score >= SignScoreTiers.Pass);
             a.Score = new SignScoreResult { Score = score, Confidence = score / 100f, Stability = score / 100f, Speed = score / 100f };
             OnAttempt(a);
@@ -199,7 +205,7 @@ namespace SignQuest.Game
 
         // ---- turns ----
 
-        private void Open(SignPick pick)
+        private void Open(SignPick pick, bool intro)
         {
             if (_request == null) return;
             bool monster = _request.Kind == EncounterKind.Monster;
@@ -221,7 +227,26 @@ namespace SignQuest.Game
             SetSign(pick);
             if (monster) Time.timeScale = _model.TimeScale;
             _screen.Show(_model);
+            if (intro) Introduce(pick.Glyph);
             _link.Sync();
+        }
+
+        /// <summary>Shows the sign big before it counts: input and the goblin's timer wait until the intro ends.</summary>
+        private void Introduce(string glyph)
+        {
+            // The timer restarts with the new sign: show it full now, not the last turn's fill until the intro ends.
+            if (_model != null && _request != null && _model.Kind == EncounterKind.Monster)
+            {
+                _model.AttackProgress = 0f;
+                _model.AttackSecondsLeft = _request.AttackSeconds;
+                _screen.SetAttackTimer(0f, _request.AttackSeconds);
+            }
+            int token = _intro.Begin();
+            _link.Sync();
+            SignFx.NewSign(glyph, _model?.Sign?.Meaning, _screen, () =>
+            {
+                if (_intro.End(token)) _link.Sync();
+            }, _request?.IntroBanner);
         }
 
         private void SetSign(SignPick pick)
@@ -249,34 +274,39 @@ namespace SignQuest.Game
         }
 
         private (SignKind kind, IReadOnlyList<string> targets) Targets() =>
-            _model?.Sign == null || _busy
+            _model?.Sign == null || _busy || _intro.Active
                 ? (SignKind.Word, Array.Empty<string>())
                 : (_model.Sign.Kind, new[] { _model.Sign.Glyph });
 
         private void OnAttempt(SignAttempt a)
         {
-            if (_model?.Sign == null || _busy) return;
+            if (_model?.Sign == null || _busy || _intro.Active) return;
             string glyph = _model.Sign.Glyph;
             _ctx.Progress.Record(glyph, a);
             SignInputApply.Encounter(_model, a);
             bool monster = _model.Kind == EncounterKind.Monster;
             if (!EncounterRules.IsHit(a))
             {
+                var fx = SignFxResult.From(a);
                 if (a.Result == AttemptResult.Wrong)
                 {
                     _hintLevel = EncounterRules.NextHintLevel(_hintLevel, a.Result);
                     _model.Hint = SignHints.For(_ctx.Catalog.Find(glyph), _hintLevel);
                     _model.Confusion = ConfusionText(glyph);
-                    Toast.Show((monster ? "Tịt đòn! " : $"{_request.Name} vẫn khoá. ") + SignFeedback.For(a));
-                    if (monster) Presenter?.Fizzle(_screen);
+                    var fightShow = monster ? Presenter : null;
+                    if (fightShow != null)
+                    {
+                        // The fight's own "MISS!" is the stamp: add only the emoji and what the model saw.
+                        fightShow.Fizzle(_screen);
+                        fx.Quiet = true;
+                    }
                 }
-                else
-                {
-                    Toast.Show(SignFeedback.For(a));
-                }
+                SignFx.Result(fx, _screen);
                 _screen.Refresh();
                 return;
             }
+            // A chest / door: the stamp tells it opened; a goblin blow has its world show instead.
+            if (!monster) SignFx.Result(SignFxResult.From(a), _screen);
 
             _busy = true;
             _link.Sync();
@@ -328,7 +358,9 @@ namespace SignQuest.Game
 
             if (_ctx.Progress.Contains(pick.Glyph))
             {
+                bool changed = pick.Glyph != _model.Sign.Glyph;
                 Apply(pick);
+                if (changed) Introduce(pick.Glyph);
                 return;
             }
             string what = _ctx.KindOf(pick.Glyph) == SignKind.Letter ? "chữ " + pick.Glyph : pick.Glyph;
@@ -347,6 +379,8 @@ namespace SignQuest.Game
             _request = null;
             _model = null;
             _busy = false;
+            _intro.Cancel();
+            SignFx.Clear();
             Time.timeScale = 1f;
             if (presenter != null)
             {
@@ -360,6 +394,7 @@ namespace SignQuest.Game
         private void OnClosed()
         {
             Time.timeScale = 1f;
+            _intro.Cancel();
             if (_request == null || _finished) return;
             // Esc during the pause after the last blow: the target is already beaten, so it still counts.
             if (_busy && _model != null && _model.TargetHp <= 0)

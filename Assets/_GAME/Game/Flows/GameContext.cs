@@ -23,16 +23,33 @@ namespace SignQuest.Game
         /// <summary>What the player is doing now ("npc", "chest", "monster", "station"): stamped on log lines.</summary>
         public string Source = "";
 
-        /// <summary>Adds EXP and coins, toasts <paramref name="toast"/> and "Lên cấp N!" on a level-up.</summary>
-        public void Reward(int exp, int coins, string toast)
+        /// <summary>
+        /// Adds EXP and coins at once (the save is right even if the show is cut short), toasts <paramref name="toast"/>
+        /// when given, and queues the reward show: pieces fly from <paramref name="origin"/> (screen centre by default)
+        /// into the HUD once no popup hides it, then <paramref name="done"/> runs. Sounds and the level-up banner play
+        /// with the show (spec 2026-12-18 reward FX).
+        /// </summary>
+        public void Reward(int exp, int coins, string toast, RewardOrigin origin = null, Action done = null)
         {
-            bool levelled = Progress.Reward(exp, coins);
-            Sound.Play(SoundKeys.QuestReward);
-            if (levelled) Sound.Play(SoundKeys.SignLevelup);
+            var before = Progress.Stats();
+            Progress.Reward(exp, coins);
+            // Queue first: the HUD refresh then shows the held numbers, never the new ones ahead of the pieces.
+            ShowReward(before, exp, coins, origin, done);
             RefreshHud();
             if (!string.IsNullOrEmpty(toast)) Toast.Show(toast);
-            if (levelled) Toast.Show($"Lên cấp {Progress.Level}!");
         }
+
+        /// <summary>Queues the show of a reward already added to <see cref="Progress"/> (from <paramref name="before"/>).</summary>
+        public void ShowReward(RewardStats before, int exp, int coins, RewardOrigin origin = null, Action done = null) =>
+            RewardFx.Give(new RewardFxRequest
+            {
+                Before = before,
+                After = Progress.Stats(),
+                Exp = exp,
+                Coins = coins,
+                Origin = origin ?? RewardOrigin.Center,
+                Done = done,
+            });
 
         /// <summary>The lesson card of a sign, with its sample video.</summary>
         public SignLessonInfo Lesson(string glyph)

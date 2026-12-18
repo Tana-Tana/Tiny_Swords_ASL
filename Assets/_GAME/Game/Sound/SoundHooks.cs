@@ -36,7 +36,6 @@ namespace SignQuest.Game
             if (_ctx.Quests != null)
             {
                 _ctx.Quests.StepStarted += OnStepStarted;
-                _ctx.Quests.StepRewarded += OnStepRewarded;
                 _ctx.Quests.QuestCompleted += OnQuestCompleted;
             }
             CombatStage.EngagedChanged += _onEngaged;
@@ -85,12 +84,6 @@ namespace SignQuest.Game
 
         private void OnStepStarted(QuestStepDef step) => _sound.Play(SoundKeys.QuestStep);
 
-        private void OnStepRewarded(QuestStepDef step, bool levelled)
-        {
-            _sound.Play(SoundKeys.QuestReward);
-            if (levelled) _sound.Play(SoundKeys.SignLevelup);
-        }
-
         private void OnQuestCompleted(QuestData quest) => _sound.Play(SoundKeys.QuestComplete);
 
         public void Dispose()
@@ -103,7 +96,6 @@ namespace SignQuest.Game
             if (_ctx.Quests != null)
             {
                 _ctx.Quests.StepStarted -= OnStepStarted;
-                _ctx.Quests.StepRewarded -= OnStepRewarded;
                 _ctx.Quests.QuestCompleted -= OnQuestCompleted;
             }
             CombatStage.EngagedChanged -= _onEngaged;

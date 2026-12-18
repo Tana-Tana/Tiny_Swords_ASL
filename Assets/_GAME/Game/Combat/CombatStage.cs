@@ -59,11 +59,27 @@ namespace SignQuest.Game
         void Disengage(bool won);
     }
 
+    /// <summary>World shows outside a fight (chest opening, level-up): Pim, Epic Toon FX bursts and the camera.</summary>
+    public interface IWorldStage
+    {
+        /// <summary>Pim's transform; null when there is no Pim in the scene.</summary>
+        Transform Pim { get; }
+        /// <summary>Plays the Epic Toon FX effect <paramref name="key"/> (CombatFxLibrary) at <paramref name="at"/>.</summary>
+        void Spawn(string key, Vector3 at, float scale = 1f);
+        /// <summary>Slides and zooms the camera onto <paramref name="target"/> (a fraction of its normal size).</summary>
+        void Focus(Vector3 target, float sizeFraction, float seconds);
+        /// <summary>Gives the camera back to its follow target.</summary>
+        void Release(float seconds);
+    }
+
     /// <summary>Who shows sign fights in the world and what Pim's HP is: the meeting point of the game and the world scripts.</summary>
     public static class CombatStage
     {
         /// <summary>The fight presenter of the loaded scene; null = the popup works alone (toasts).</summary>
         public static ISignStrikePresenter Presenter;
+
+        /// <summary>World shows outside a fight; null = rewards fly without the chest scene's camera and bursts.</summary>
+        public static IWorldStage World;
 
         /// <summary>The session's services (set by Game or the combat demo).</summary>
         public static GameContext Context;
@@ -112,6 +128,7 @@ namespace SignQuest.Game
         internal static void ResetForPlayMode()
         {
             Presenter = null;
+            World = null;
             Context = null;
             Engaged = null;
             EngagedChanged = null;

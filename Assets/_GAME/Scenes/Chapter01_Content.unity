@@ -1015,7 +1015,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 40.5, y: -13.5, z: 0}
-  m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
+  m_LocalScale: {x: 5.7599998, y: 5.7599998, z: 5.7599998}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 973545240}
@@ -1051,6 +1051,12 @@ MonoBehaviour:
   sub: "\u0110\u1EA3o Nh\u1ECF"
   rewardExp: 60
   rewardCoins: 15
+  style: -1
+  frames:
+  - {fileID: 2144573220763516131, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: 1064071017070233948, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -3753177820663524633, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: 4840367965454461372, guid: 0772e0b307adec84d93060b73b177831, type: 3}
 --- !u!212 &337374511
 SpriteRenderer:
   serializedVersion: 2
@@ -1100,7 +1106,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: e3acdd3a1f8baf246bdfcf2b70a62adb, type: 3}
+  m_Sprite: {fileID: 2144573220763516131, guid: 0772e0b307adec84d93060b73b177831, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1714,7 +1720,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 25.5, y: 4.5, z: 0}
-  m_LocalScale: {x: 0.55, y: 0.55, z: 0.55}
+  m_LocalScale: {x: 5.2799997, y: 5.2799997, z: 5.2799997}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 973545240}
@@ -1750,6 +1756,12 @@ MonoBehaviour:
   sub: "h\u1ED3i l\u1EA1i m\u1ED7i ng\xE0y \xB7 L\xE0ng Kh\u1EDFi \u0110\u1EA7u"
   rewardExp: 40
   rewardCoins: 20
+  style: -1
+  frames:
+  - {fileID: -3115559327079785764, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -802676298296839394, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -857449375307737392, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -7078414876635794341, guid: 0772e0b307adec84d93060b73b177831, type: 3}
 --- !u!212 &734327152
 SpriteRenderer:
   serializedVersion: 2
@@ -1799,7 +1811,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: e3acdd3a1f8baf246bdfcf2b70a62adb, type: 3}
+  m_Sprite: {fileID: -3115559327079785764, guid: 0772e0b307adec84d93060b73b177831, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1837,7 +1849,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 15.5, y: -20.5, z: 0}
-  m_LocalScale: {x: 0.55, y: 0.55, z: 0.55}
+  m_LocalScale: {x: 5.2799997, y: 5.2799997, z: 5.2799997}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 973545240}
@@ -1873,6 +1885,12 @@ MonoBehaviour:
   sub: "h\u1ED3i l\u1EA1i m\u1ED7i ng\xE0y \xB7 L\xE0ng Kh\u1EDFi \u0110\u1EA7u"
   rewardExp: 40
   rewardCoins: 20
+  style: -1
+  frames:
+  - {fileID: -3115559327079785764, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -802676298296839394, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -857449375307737392, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -7078414876635794341, guid: 0772e0b307adec84d93060b73b177831, type: 3}
 --- !u!212 &748693941
 SpriteRenderer:
   serializedVersion: 2
@@ -1922,7 +1940,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: e3acdd3a1f8baf246bdfcf2b70a62adb, type: 3}
+  m_Sprite: {fileID: -3115559327079785764, guid: 0772e0b307adec84d93060b73b177831, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -2207,7 +2225,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 9.5, y: -3.5, z: 0}
-  m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
+  m_LocalScale: {x: 5.7599998, y: 5.7599998, z: 5.7599998}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 973545240}
@@ -2243,6 +2261,12 @@ MonoBehaviour:
   sub: "n\u1EAFp kh\u1EAFc ch\u1EEF l\u1EA1 \xB7 L\xE0ng Kh\u1EDFi \u0110\u1EA7u"
   rewardExp: 30
   rewardCoins: 15
+  style: -1
+  frames:
+  - {fileID: -5801566434257123781, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -7113724523317483968, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: 1581624475758528257, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: 7208404788074594048, guid: 0772e0b307adec84d93060b73b177831, type: 3}
 --- !u!212 &800635293
 SpriteRenderer:
   serializedVersion: 2
@@ -2292,7 +2316,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: e3acdd3a1f8baf246bdfcf2b70a62adb, type: 3}
+  m_Sprite: {fileID: -5801566434257123781, guid: 0772e0b307adec84d93060b73b177831, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -2737,7 +2761,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 5.5, y: -5.5, z: 0}
-  m_LocalScale: {x: 0.55, y: 0.55, z: 0.55}
+  m_LocalScale: {x: 5.2799997, y: 5.2799997, z: 5.2799997}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 973545240}
@@ -2773,6 +2797,12 @@ MonoBehaviour:
   sub: "h\u1ED3i l\u1EA1i m\u1ED7i ng\xE0y \xB7 L\xE0ng Kh\u1EDFi \u0110\u1EA7u"
   rewardExp: 40
   rewardCoins: 20
+  style: -1
+  frames:
+  - {fileID: -3115559327079785764, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -802676298296839394, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -857449375307737392, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -7078414876635794341, guid: 0772e0b307adec84d93060b73b177831, type: 3}
 --- !u!212 &1070459984
 SpriteRenderer:
   serializedVersion: 2
@@ -2822,7 +2852,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: e3acdd3a1f8baf246bdfcf2b70a62adb, type: 3}
+  m_Sprite: {fileID: -3115559327079785764, guid: 0772e0b307adec84d93060b73b177831, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -2860,7 +2890,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 59.5, y: -46.5, z: 0}
-  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
+  m_LocalScale: {x: 6.7199993, y: 6.7199993, z: 6.7199993}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 973545240}
@@ -2896,6 +2926,12 @@ MonoBehaviour:
   sub: "ph\u1EA7n th\u01B0\u1EDFng H\u1EA7m D1"
   rewardExp: 300
   rewardCoins: 100
+  style: -1
+  frames:
+  - {fileID: -5801566434257123781, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -7113724523317483968, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: 1581624475758528257, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: 7208404788074594048, guid: 0772e0b307adec84d93060b73b177831, type: 3}
 --- !u!212 &1139091446
 SpriteRenderer:
   serializedVersion: 2
@@ -2945,7 +2981,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: e3acdd3a1f8baf246bdfcf2b70a62adb, type: 3}
+  m_Sprite: {fileID: -5801566434257123781, guid: 0772e0b307adec84d93060b73b177831, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -3544,7 +3580,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 11.5, y: -7.5, z: 0}
-  m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
+  m_LocalScale: {x: 5.7599998, y: 5.7599998, z: 5.7599998}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 973545240}
@@ -3580,6 +3616,12 @@ MonoBehaviour:
   sub: "b\u1EDD h\u1ED3 \xB7 L\xE0ng Kh\u1EDFi \u0110\u1EA7u"
   rewardExp: 20
   rewardCoins: 10
+  style: -1
+  frames:
+  - {fileID: -5801566434257123781, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: -7113724523317483968, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: 1581624475758528257, guid: 0772e0b307adec84d93060b73b177831, type: 3}
+  - {fileID: 7208404788074594048, guid: 0772e0b307adec84d93060b73b177831, type: 3}
 --- !u!212 &1291296629
 SpriteRenderer:
   serializedVersion: 2
@@ -3629,7 +3671,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: e3acdd3a1f8baf246bdfcf2b70a62adb, type: 3}
+  m_Sprite: {fileID: -5801566434257123781, guid: 0772e0b307adec84d93060b73b177831, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

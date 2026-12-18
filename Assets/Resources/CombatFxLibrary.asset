@@ -214,6 +214,21 @@ MonoBehaviour:
   - Key: loot.spark
     Prefab: {fileID: 1503414589296656, guid: 505f0a9187a0d514ca9afdc34c51a984, type: 3}
     Scale: 0.3
+  - Key: chest.rays
+    Prefab: {fileID: 194664, guid: f4ee46380c4b7d04fa62d89e6d9d310c, type: 3}
+    Scale: 0.5
+  - Key: chest.unbox
+    Prefab: {fileID: 1878065821641386, guid: 4bea99a565142254d9c238e986b159a1, type: 3}
+    Scale: 0.5
+  - Key: chest.coins
+    Prefab: {fileID: 173868, guid: 5a3799b600abe864c951d14b93a92752, type: 3}
+    Scale: 0.5
+  - Key: chest.sparkle
+    Prefab: {fileID: 177676, guid: 460ec3e3d006c254b831a1a92d30ed3e, type: 3}
+    Scale: 0.4
+  - Key: levelup.nova
+    Prefab: {fileID: 5986565895683014295, guid: 01da1ea694d5825418e940e2029741ed, type: 3}
+    Scale: 0.45
   - Key: respawn
     Prefab: {fileID: 1250201152801508, guid: dd46de4320f3d1b4087b5f9c0a24ab36, type: 3}
     Scale: 1
@@ -238,5 +253,5 @@ MonoBehaviour:
   - Key: impact.flash
     Prefab: {fileID: 1765137710588814, guid: 6bea1543e5b3fca40a6c415bb1ecabe3, type: 3}
     Scale: 0.4
-  PraiseFont: {fileID: 11400000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
-  BodyFont: {fileID: 11400000, guid: 21815192d98b6964da0254b4881c6a2d, type: 2}
+  PraiseFont: {fileID: 11400000, guid: 6a4910e21627feb4fa1fe1ef12c74399, type: 2}
+  BodyFont: {fileID: 11400000, guid: 6a4910e21627feb4fa1fe1ef12c74399, type: 2}

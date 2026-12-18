@@ -149,17 +149,18 @@ namespace SignQuest.Game
             if (index < 0 && a.Result == AttemptResult.Wrong) index = DialogueTargets.CardForSeen(_model.Choices, a.Seen, _kind, _ctx.KindOf);
             if (index >= 0)
             {
+                // A sign seen as another card (door T) picks that card with no stamp: the line's outcome tells
+                // whether it was the right door.
+                if (a.Result == AttemptResult.Ok) SignFx.Result(SignFxResult.From(a), _screen);
                 _screen.Pick(index);
                 return;
             }
-            string feedback = SignFeedback.For(a);
+            SignFx.Result(SignFxResult.From(a), _screen);
             if (a.Result == AttemptResult.Wrong)
             {
-                ShowNextHint(!string.IsNullOrEmpty(a.Target) ? a.Target : _model.Choices[0].Glyph, feedback);
+                ShowNextHint(!string.IsNullOrEmpty(a.Target) ? a.Target : _model.Choices[0].Glyph);
                 HintShown?.Invoke(_hintLevel);
-                return;
             }
-            Toast.Show(feedback);
         }
 
         private void OnPicked(int index)

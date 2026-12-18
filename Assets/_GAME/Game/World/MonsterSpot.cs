@@ -116,7 +116,7 @@ namespace SignQuest.Game
                     if (!won) return;
                     hpLeft = -1;
                     ctx.Progress.Flags.Add(DefeatedFlag(ctx.Progress));
-                    ctx.Reward(rewardExp, rewardCoins, $"{DisplayName} bỏ chạy! +{rewardCoins} coin · +{rewardExp} EXP");
+                    ctx.Reward(rewardExp, rewardCoins, null, RewardOrigin.At(CombatStage.World?.Pim));
                     ctx.Events.Raise(EventId);
                     gameObject.SetActive(false);
                 },

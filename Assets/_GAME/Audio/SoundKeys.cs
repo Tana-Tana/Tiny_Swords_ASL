@@ -65,6 +65,8 @@ namespace SignQuest.Audio
         public const string SignWrong = "sign.wrong";
         public const string SignLearned = "sign.learned";
         public const string SignLevelup = "sign.levelup";
+        public const string SignNext = "sign.next";
+        public const string SignCombo = "sign.combo";
 
         public const string WorldChest = "world.chest";
         public const string WorldDoor = "world.door";
@@ -75,6 +77,10 @@ namespace SignQuest.Audio
         public const string QuestStep = "quest.step";
         public const string QuestComplete = "quest.complete";
         public const string QuestReward = "quest.reward";
+
+        public const string ChestBurst = "chest.burst";
+        public const string RewardCoin = "reward.coin";
+        public const string RewardExp = "reward.exp";
 
         public const string UiClick = "ui.click";
         public const string UiOpen = "ui.open";
@@ -90,7 +96,7 @@ namespace SignQuest.Audio
         public static string SkillImpact(string skillId) => "skill." + skillId + ".impact";
 
         private const string GMusic = "Nhạc nền", GPim = "Pim", GGoblin = "Goblin", GSkill = "Chiêu ký hiệu",
-            GCombat = "Trận đánh", GSign = "Nhận diện", GWorld = "Thế giới & nhiệm vụ", GUi = "Giao diện";
+            GCombat = "Trận đánh", GSign = "Nhận diện", GWorld = "Thế giới & nhiệm vụ", GReward = "Phần thưởng", GUi = "Giao diện";
 
         public static IReadOnlyList<SoundKeyInfo> All { get; } = Build();
         private static readonly Dictionary<string, SoundKeyInfo> ByKey = All.ToDictionary(k => k.Key);
@@ -142,6 +148,8 @@ namespace SignQuest.Audio
             S(GSign, SignWrong, "Ký sai (nhẹ, đừng gắt)", true);
             S(GSign, SignLearned, "Ký hiệu vào Sổ", true);
             S(GSign, SignLevelup, "Lên cấp");
+            S(GSign, SignNext, "Giới thiệu ký hiệu mới");
+            S(GSign, SignCombo, "Khen combo ở Trạm Luyện Tập");
 
             S(GWorld, WorldChest, "Mở rương", true);
             S(GWorld, WorldDoor, "Mở cửa");
@@ -152,6 +160,10 @@ namespace SignQuest.Audio
             S(GWorld, QuestStep, "Bước nhiệm vụ mới");
             S(GWorld, QuestComplete, "Hoàn thành nhiệm vụ", true);
             S(GWorld, QuestReward, "Nhận thưởng coin/EXP", true);
+
+            S(GReward, ChestBurst, "Kho báu tung ra khỏi rương");
+            S(GReward, RewardCoin, "Coin bay vào ô coin");
+            S(GReward, RewardExp, "Thanh EXP chạy");
 
             S(GUi, UiClick, "Bấm nút", true);
             S(GUi, UiOpen, "Mở popup");

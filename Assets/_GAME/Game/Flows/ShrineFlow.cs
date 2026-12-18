@@ -162,8 +162,8 @@ namespace SignQuest.Game
             if (_model == null || _saved) return;
             if (!string.IsNullOrEmpty(a.Target)) _ctx.Progress.Record(a.Target, a);
             int index = SignInputApply.ChoiceIndex(a, _map);
+            SignFx.Result(SignFxResult.From(a), _screen);
             if (index >= 0) _screen.Pick(index);
-            else Toast.Show(SignFeedback.For(a));
         }
 
         private void OnPicked(int index)

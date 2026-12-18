@@ -89,9 +89,6 @@ namespace SignQuest.Game
         /// <summary>The <see cref="GameStart.Label"/> this session started with (null for a plain start).</summary>
         public string StartLabel => _start.Label;
 
-        /// <summary>"+10 EXP · +5 coin" (parts that are zero left out).</summary>
-        private static string RewardText(int exp, int coins) =>
-            exp > 0 && coins > 0 ? $"+{exp} EXP · +{coins} coin" : exp > 0 ? $"+{exp} EXP" : $"+{coins} coin";
         public GameFlows Flows => _flows;
 
         private void Awake()
@@ -160,10 +157,10 @@ namespace SignQuest.Game
             _ctx.Quests.QuestCompleted += q => Toast.Show($"Hoàn thành {q.Id} · {q.Title}");
             _ctx.Quests.StepRewarded += (step, levelled) =>
             {
+                _ctx.ShowReward(_ctx.Quests.RewardBefore, step.RewardExp, step.RewardCoins, RewardOrigin.Quest);
                 RefreshHud();
-                Toast.Show(RewardText(step.RewardExp, step.RewardCoins));
-                if (levelled) Toast.Show($"Lên cấp {_ctx.Progress.Level}!");
             };
+            RewardFx.LevelReached += OnLevelReached;
             progress.Recorded += (glyph, a) =>
             {
                 _hudModel.LastSign = new LastSignInfo
@@ -244,8 +241,16 @@ namespace SignQuest.Game
 #endif
         }
 
+        /// <summary>A level reached during a reward show: Pim's level-up burst in the world.</summary>
+        private static void OnLevelReached(int level)
+        {
+            var pim = CombatStage.World?.Pim;
+            if (pim != null) CombatStage.World.Spawn("levelup.nova", pim.position);
+        }
+
         private void OnDestroy()
         {
+            RewardFx.LevelReached -= OnLevelReached;
             Time.timeScale = 1f;
             if (CombatStage.Context == _ctx) CombatStage.Context = null;
             if (_onFreeSign != null && SignInputService.Instance != null) SignInputService.Instance.FreeSignRecognized -= _onFreeSign;

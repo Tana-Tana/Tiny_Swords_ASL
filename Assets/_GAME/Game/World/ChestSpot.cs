@@ -33,8 +33,24 @@ namespace SignQuest.Game
         [SerializeField] private string sub = "Làng Khởi Đầu";
         [SerializeField] private int rewardExp = 10;
         [SerializeField] private int rewardCoins = 5;
+        [Header("Hình rương (RPG Chests)")]
+        [Tooltip("Kiểu rương 0–8 trong RPG Chests.png; -1 = theo loại khoá (Tập Sự gỗ, Chữ bạc, Ôn vàng). " +
+                 "Đổi xong chạy Tools > SignQuest > World > Apply RPG Chest Art")]
+        [SerializeField] private int style = -1;
+        [Tooltip("4 khung mở nắp (đóng → mở), gán bằng Tools > SignQuest > World > Apply RPG Chest Art")]
+        [SerializeField] private Sprite[] frames;
 
         protected override string Source => "chest";
+
+        public int Style => style;
+        public ChestLock Lock => lockMode;
+
+        public void SetupArt(Sprite[] chestFrames) => frames = chestFrames;
+
+        private bool HasFrames => frames != null && frames.Length == ChestArt.Frames && frames[0] != null && frames[ChestArt.Frames - 1] != null;
+
+        /// <summary>The closed chest (popup picture).</summary>
+        private Sprite Closed => HasFrames ? frames[0] : picture;
 
         public override IEnumerable<SignRef> SignRefs()
         {
@@ -81,7 +97,7 @@ namespace SignQuest.Game
                 Kind = EncounterKind.Chest,
                 Name = DisplayName,
                 Sub = sub,
-                Picture = picture,
+                Picture = Closed,
                 Reward = $"{rewardCoins} coin · {rewardExp} EXP",
                 NextSign = _ => pick,
                 Done = opened =>
@@ -105,11 +121,30 @@ namespace SignQuest.Game
 
         private void Opened(GameContext ctx, GameFlows flows)
         {
-            Sound.Play(SoundKeys.WorldChest);
             ctx.Progress.Flags.Add(OpenedFlag(ctx.Progress));
-            Tint(true);
-            ctx.Reward(rewardExp, rewardCoins, $"{DisplayName} mở! +{rewardCoins} coin · +{rewardExp} EXP");
+            var chest = GetComponentInChildren<SpriteRenderer>();
+            var pile = new List<RewardPiece>();
+            bool scene = HasFrames && chest != null;
+            if (scene)
+            {
+                // The world scene holds the reward show until the pile has landed (spec 2026-12-18 reward FX §5.3).
+                ChestOpening.Play(chest, frames, rewardExp, rewardCoins, pile, null);
+            }
+            else
+            {
+                Sound.Play(SoundKeys.WorldChest);
+                Tint(true);
+            }
+            // The thank-you only comes once the treasure has flown into the HUD.
+            ctx.Reward(rewardExp, rewardCoins, null, scene ? RewardOrigin.Pile(pile) : null, () =>
+            {
+                if (this == null) return; // the scene went away meanwhile
+                AfterReward(ctx, flows);
+            });
+        }
 
+        private void AfterReward(GameContext ctx, GameFlows flows)
+        {
             string thank = ctx.Catalog.Resolve(thankSign, null);
             if (thank == null)
             {
@@ -120,21 +155,31 @@ namespace SignQuest.Game
             {
                 Kind = EncounterKind.Chest,
                 Name = "Lời cảm ơn",
+                IntroBanner = SignFx.Texts.ThanksBanner,
                 Sub = "Nhận quà rồi, cảm ơn một tiếng nào",
-                Picture = picture,
+                Picture = Closed,
                 Reward = $"{thankCoins} coin",
                 TeachContext = $"Nhận quà rồi! Học {thank} để cảm ơn.",
                 NextSign = _ => new SignPick(thank, "CẢM ƠN", !ctx.Progress.Contains(thank)),
                 Done = thanked =>
                 {
-                    if (thanked) ctx.Reward(0, thankCoins, $"Cảm ơn! +{thankCoins} coin");
+                    if (thanked) ctx.Reward(0, thankCoins, null);
                     ctx.Events.Raise(EventId);
                 },
             });
         }
 
+        /// <summary>Open chests show the open lid (old art: greyed out).</summary>
         private void Tint(bool opened)
         {
+            if (HasFrames)
+            {
+                var chest = GetComponentInChildren<SpriteRenderer>();
+                if (chest == null) return;
+                chest.sprite = frames[ChestArt.Frame(opened)];
+                chest.color = Color.white;
+                return;
+            }
             var color = opened ? new Color(0.6f, 0.6f, 0.6f) : Color.white;
             foreach (var r in GetComponentsInChildren<SpriteRenderer>()) r.color = color;
         }

@@ -24,6 +24,9 @@ namespace SignQuest.Game
         private int _sessionCorrect;
         private float _nextTurnAt = -1f;
         private Action _onStationDone;
+        private readonly ComboTracker _combo = new ComboTracker();
+        /// <summary>Holds the input while the next turn's sign is introduced.</summary>
+        private readonly SignIntroGate _intro = new SignIntroGate();
 
         /// <summary>The popup closed (the book refreshes its cards).</summary>
         public event Action Closed;
@@ -44,6 +47,8 @@ namespace SignQuest.Game
             screen.Closed += _ =>
             {
                 _nextTurnAt = -1f;
+                _intro.Cancel();
+                SignFx.Clear();
                 _model = null;
                 _onStationDone = null;
                 Closed?.Invoke();
@@ -77,6 +82,8 @@ namespace SignQuest.Game
             _turn = 0;
             _sessionCorrect = 0;
             _nextTurnAt = -1f;
+            _combo.Reset();
+            _intro.Cancel();
             SetSign(_plan[0].Glyph, _plan[0].Reason, hint: true);
             _screen.Show(_model);
             _onStationDone = onFinished;
@@ -93,6 +100,8 @@ namespace SignQuest.Game
             }
             _nextTurnAt = -1f;
             _onStationDone = null;
+            _combo.Reset();
+            _intro.Cancel();
             _model = new PracticeModel { Source = PracticeSource.SignBook };
             SetSign(glyph, "Luyện tự do · không tính vào lượt trạm", hint: true);
             _screen.Show(_model);
@@ -146,19 +155,22 @@ namespace SignQuest.Game
         }
 
         private (SignKind kind, IReadOnlyList<string> targets) Targets() =>
-            _model?.Sign == null || _nextTurnAt >= 0f
+            _model?.Sign == null || _nextTurnAt >= 0f || _intro.Active
                 ? (SignKind.Word, Array.Empty<string>())
                 : (_model.Sign.Kind, new[] { _model.Sign.Glyph });
 
         private void OnAttempt(SignAttempt a)
         {
-            if (_model?.Sign == null || _nextTurnAt >= 0f) return;
+            if (_model?.Sign == null || _nextTurnAt >= 0f || _intro.Active) return;
             string glyph = _model.Sign.Glyph;
             _ctx.Progress.Record(glyph, a);
             SignInputApply.Practice(_model, a);
             _model.Accuracy = Mathf.Max(0, _ctx.Progress.Get(glyph)?.Accuracy ?? 0);
             if (a.Result == AttemptResult.Ok) _sessionCorrect++;
             _screen.Refresh();
+            SignFx.Result(SignFxResult.From(a), _screen);
+            var combo = _combo.Record(a.Result);
+            if (combo.Notify) SignFx.Combo(combo, _screen);
             if (_model.IsSession) _nextTurnAt = Time.unscaledTime + NextTurnDelay;
         }
 
@@ -174,7 +186,7 @@ namespace SignQuest.Game
                 int exp = 5 * _sessionCorrect;
                 var done = _onStationDone;
                 _screen.Hide();
-                _ctx.Reward(exp, _sessionCorrect, $"Xong lượt luyện: đúng {_sessionCorrect}/{_plan.Count} · +{exp} EXP");
+                _ctx.Reward(exp, _sessionCorrect, $"Xong lượt luyện: đúng {_sessionCorrect}/{_plan.Count}");
                 _ctx.Events.Raise("station:done");
                 done?.Invoke();
                 return;
@@ -182,7 +194,13 @@ namespace SignQuest.Game
             var pick = _plan[_turn];
             SetSign(pick.Glyph, pick.Reason, hint: _turn < 3);
             _screen.Refresh();
+            // The new turn's sign is shown big first; signs made meanwhile are not counted.
+            int token = _intro.Begin();
             _link.Sync();
+            SignFx.NewSign(pick.Glyph, _model.Sign?.Meaning, _screen, () =>
+            {
+                if (_intro.End(token)) _link.Sync();
+            });
         }
 
         private void OnLive(SignLive live)

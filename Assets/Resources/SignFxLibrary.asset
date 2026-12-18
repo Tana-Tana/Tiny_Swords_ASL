@@ -1,0 +1,152 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a56079a533ea7b499ff953e835a5382, type: 3}
+  m_Name: SignFxLibrary
+  m_EditorClassIdentifier: SignQuest.UI::SignQuest.UI.SignFxLibrary
+  Texts:
+    Perfect:
+    - "HO\xC0N H\u1EA2O!"
+    Strong:
+    - "TUY\u1EC6T!"
+    Pass:
+    - "\u0110\xDANG R\u1ED2I!"
+    Learned:
+    - "\u0110\xC3 THU\u1ED8C!"
+    Wrong:
+    - "CH\u01AFA \u0110\xDANG"
+    Unsure:
+    - '?'
+    ScoreLine: "{0} \u0111i\u1EC3m"
+    SeenLine: "M\xE1y th\u1EA5y: <b>{0}</b>"
+    UnsureLine: "Gi\u1EEF tay r\xF5 trong khung"
+    Combo3:
+    - "T\u1ED1t l\u1EAFm!"
+    Combo5:
+    - "Xu\u1EA5t s\u1EAFc!"
+    Combo10:
+    - "\u0110\u1EC9nh cao!"
+    ComboCounter: Combo x{0}
+    NextSignBanner: "K\xDD HI\u1EC6U TI\u1EBEP THEO"
+    ThanksBanner: "NH\u1EACN QU\xC0 XONG \xB7 C\u1EA2M \u01A0N N\xC0O"
+    CoinGain: +{0} COIN
+    ExpGain: +{0} EXP
+    LevelUp: "L\xCAN C\u1EA4P {0}!"
+  Visuals:
+    PerfectTop: {r: 1, g: 0.94509804, b: 0.3019608, a: 1}
+    PerfectBottom: {r: 1, g: 0.30980393, b: 0.72156864, a: 1}
+    StrongTop: {r: 1, g: 0.78431374, b: 0.23921569, a: 1}
+    StrongBottom: {r: 1, g: 0.2901961, b: 0.12156863, a: 1}
+    OkTop: {r: 0.60784316, g: 1, b: 0.41960785, a: 1}
+    OkBottom: {r: 0.12156863, g: 0.70980394, b: 1, a: 1}
+    WrongTop: {r: 1, g: 0.7607843, b: 0.8, a: 1}
+    WrongBottom: {r: 0.9019608, g: 0.18039216, b: 0.27058825, a: 1}
+    UnsureTop: {r: 0.9098039, g: 0.9098039, b: 0.9098039, a: 1}
+    UnsureBottom: {r: 0.4862745, g: 0.5019608, b: 0.54901963, a: 1}
+    PraiseTop: {r: 1, g: 0.95, b: 0.55, a: 1}
+    PraiseBottom: {r: 1, g: 0.6, b: 0.1, a: 1}
+    BannerTop: {r: 1, g: 0.95, b: 0.55, a: 1}
+    BannerBottom: {r: 1, g: 0.6, b: 0.1, a: 1}
+    GlyphTop: {r: 0.75, g: 1, b: 1, a: 1}
+    GlyphBottom: {r: 0.2, g: 0.65, b: 1, a: 1}
+    LineColor: {r: 1, g: 1, b: 1, a: 1}
+    CoinTop: {r: 1, g: 0.95, b: 0.55, a: 1}
+    CoinBottom: {r: 1, g: 0.6, b: 0.1, a: 1}
+    ExpTop: {r: 0.75, g: 1, b: 1, a: 1}
+    ExpBottom: {r: 0.2, g: 0.65, b: 1, a: 1}
+    ExpTint: {r: 0.45, g: 0.85, b: 1, a: 1}
+    Ink: {r: 0.16470589, g: 0.078431375, b: 0.23921569, a: 1}
+    StampOutline: 0.42
+    StampDilate: 0.18
+    TextOutline: 0.24
+    TextDilate: 0
+    ShadowOffset: {x: 0.35, y: -1}
+  Layout:
+    StampSizeRatio: 0.32
+    StampMinSize: 44
+    StampMaxSize: 150
+    EmojiSizeRatio: 0.5
+    EmojiMinSize: 90
+    EmojiMaxSize: 160
+    LineMinSize: 28
+    LineMaxSize: 40
+    FrameThickness: 8
+    StampPop: 0.18
+    ResultHold: 0.6
+    ResultFade: 0.25
+    BannerSize: 56
+    LetterSize: 260
+    WordSize: 140
+    MeaningSize: 44
+    DimAlpha: 0.35
+    IntroPop: 0.25
+    IntroHold: 0.35
+    IntroFly: 0.2
+    CounterSize: 48
+    PraiseSize: 120
+    PraiseDelay: 0.3
+    PraiseHold: 1.1
+    CoinPiecesMin: 3
+    CoinPiecesMax: 12
+    ExpPerPiece: 5
+    ExpPiecesMin: 3
+    ExpPiecesMax: 10
+    PieceSize: 56
+    PieceBurst: 0.25
+    PieceStagger: 0.04
+    PieceFly: 0.55
+    GainSize: 48
+    GainHold: 0.8
+    LevelUpSize: 130
+    LevelUpHold: 1.2
+    ChestZoom: 0.55
+    ChestFocus: 0.4
+    ChestShake: 0.35
+    ChestFrame: 0.06
+    PileJump: 0.6
+    PileSparkle: 0.4
+    ChestRelease: 0.4
+    PileWorldSize: 0.32
+    PileRadius: 0.9
+  Font: {fileID: 11400000, guid: 6a4910e21627feb4fa1fe1ef12c74399, type: 2}
+  FallbackFont: {fileID: 11400000, guid: 21815192d98b6964da0254b4881c6a2d, type: 2}
+  Emojis:
+  - Key: 0
+    Sprite: {fileID: 21300000, guid: 0e01c54174658d546b06b9af8cbde5a3, type: 3}
+  - Key: 1
+    Sprite: {fileID: 21300000, guid: b7b49dbddf73c2e4f91fb1692ac0ef8b, type: 3}
+  - Key: 2
+    Sprite: {fileID: 21300000, guid: 360a200abc885664db256b0302ea0dbe, type: 3}
+  - Key: 3
+    Sprite: {fileID: 21300000, guid: a8349475259b92d4a879e83582a9b549, type: 3}
+  - Key: 4
+    Sprite: {fileID: 21300000, guid: b9bb900c2a52c7e4e9971c480d4a55e9, type: 3}
+  - Key: 5
+    Sprite: {fileID: 21300000, guid: 87b3190e7a91dbf448cfa2c56353c64c, type: 3}
+  - Key: 6
+    Sprite: {fileID: 21300000, guid: 5c17b1f47e16be747818fc3c37cd4ddc, type: 3}
+  - Key: 7
+    Sprite: {fileID: 21300000, guid: 26a3cbe816263aa4d9127fd188b23a95, type: 3}
+  - Key: 8
+    Sprite: {fileID: 21300000, guid: 4272d96e057eb154fb3f4668232c19d0, type: 3}
+  - Key: 9
+    Sprite: {fileID: 21300000, guid: 3b96f02f7ef74cf4882b1293b7b2fd85, type: 3}
+  Star: {fileID: 21300000, guid: a638803f0b025384f8e17c22e4f9684b, type: 3}
+  Question: {fileID: 21300000, guid: ea029d13aac608d4caa79c41116852c9, type: 3}
+  Heart: {fileID: 21300000, guid: 2c8cdf34d5caa3f479fb6d368cdb2d2f, type: 3}
+  Pixel: {fileID: 21300000, guid: cbd99ea7afab29c4da31f272dd0f38d3, type: 3}
+  Coin: {fileID: 21300000, guid: aa4851c2b605c0144a1b4befebd2f5c7, type: 3}
+  Gems:
+  - {fileID: 21300000, guid: 553ae619384caa344af58dc8cff5cc7e, type: 3}
+  - {fileID: 21300000, guid: d87db2e0f86392b42a4a418fc9bbc597, type: 3}
+  - {fileID: 21300000, guid: e765170f31d45c24aa4a54e94f8ee59e, type: 3}
+  - {fileID: 21300000, guid: 44ddb5f20148ba542b446db5a0e2ee18, type: 3}
+  - {fileID: 21300000, guid: 7997c3242515afe4182371220eee8337, type: 3}

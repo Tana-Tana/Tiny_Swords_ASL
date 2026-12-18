@@ -180,6 +180,17 @@ namespace SignQuest.Game.Tests
         }
 
         [Test]
+        public void StepReward_RecordsStatsBefore()
+        {
+            _p.Exp = 95;
+            RewardStats before = default;
+            _log.StepRewarded += (step, up) => before = _log.RewardBefore;
+            _events.Raise("talk:ba-vu");
+            Assert.AreEqual(new RewardStats(1, 95, 100, 0), before);
+            Assert.AreEqual(2, _p.Level);
+        }
+
+        [Test]
         public void StepWhoseObjectIsAlreadyDone_CompletesWhenItStarts()
         {
             _p.Flags.Add("done:open:ruong"); // opened before M03 asked for it (an old save)

@@ -18,8 +18,9 @@ public static class CombatDemoBuilder
     private const string Etfx = "Assets/Epic Toon FX/Prefabs";
     private const string UiRoot = "Assets/_GAME/UI";
     private const string GoblinPrefab = "Assets/HeroEditor4D/FantasyHeroes/Prefabs/Goblin.prefab";
-    private const string PraiseFont = "Assets/TextMesh Pro/Examples & Extras/Resources/Fonts & Materials/Bangers SDF.asset";
-    private const string BodyFont = "Assets/_GAME/UI/Fonts/Body_LiberationSans SDF.asset";
+    // Bangers 2.100 with full Vietnamese, built by Tools/SignQuest/UI/Build Sign FX Library (same font as the sign FX).
+    private const string PraiseFont = "Assets/_GAME/UI/Fonts/FX_Bangers SDF.asset";
+    private const string BodyFont = PraiseFont;
     private const string VideoLibrary = "Assets/_GAME/Signs/SignVideoLibrary.asset";
 
     /// <summary>Key, ETFX prefab file name, scale in the 2D world.</summary>
@@ -96,6 +97,12 @@ public static class CombatDemoBuilder
         ("loot.coins", "GoldCoinBlast", 0.6f),
         ("loot.glow", "LevelupCylinderYellow", 0.45f),
         ("loot.spark", "GlitterExplosionYellow", 0.3f),
+        // Rewards: chest opening and level-up (spec 2026-12-18 reward FX).
+        ("chest.rays", "TreasureChestGlowRays", 0.5f),
+        ("chest.unbox", "UnboxExplosion", 0.5f),
+        ("chest.coins", "GoldCoinFountain", 0.5f),
+        ("chest.sparkle", "ItemSparkleYellow", 0.4f),
+        ("levelup.nova", "LevelupNovaYellow", 0.45f),
         // A beaten goblin coming back.
         ("respawn", "RespawnExplosion", 1f),
         ("respawn2", "MagicPillarBlastGreen", 0.7f),

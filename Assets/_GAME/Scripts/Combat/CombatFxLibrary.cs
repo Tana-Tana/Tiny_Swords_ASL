@@ -22,9 +22,9 @@ public sealed class CombatFxLibrary : ScriptableObject
     }
 
     public List<Entry> Entries = new List<Entry>();
-    [Tooltip("Praise text: a round comic font (Bangers).")]
+    [Tooltip("Praise text: a round comic font (FX_Bangers SDF, Bangers 2.100 with Vietnamese).")]
     public TMP_FontAsset PraiseFont;
-    [Tooltip("Vietnamese text (hints, boss name): the UI body font.")]
+    [Tooltip("Vietnamese text (score line + skill name, hints, boss name): FX_Bangers SDF too.")]
     public TMP_FontAsset BodyFont;
 
     private static CombatFxLibrary cached;

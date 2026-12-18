@@ -6,10 +6,10 @@ namespace SignQuest.Audio.Tests
     public sealed class SoundKeysTests
     {
         [Test]
-        public void All_Has55UniqueKeys()
+        public void All_Has60UniqueKeys()
         {
-            Assert.AreEqual(55, SoundKeys.All.Count);
-            Assert.AreEqual(55, SoundKeys.All.Select(k => k.Key).Distinct().Count());
+            Assert.AreEqual(60, SoundKeys.All.Count);
+            Assert.AreEqual(60, SoundKeys.All.Select(k => k.Key).Distinct().Count());
         }
 
         [Test]

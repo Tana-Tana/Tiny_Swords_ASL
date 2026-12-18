@@ -105,6 +105,9 @@ namespace SignQuest.Game
 
         // ---- rewards ----
 
+        /// <summary>The numbers the HUD shows (and the reward count-up runs between).</summary>
+        public RewardStats Stats() => new RewardStats(Level, Exp, ExpMax, Coins);
+
         /// <summary>Adds EXP (levelling up past <see cref="ExpMax"/>) and coins; true on a level-up.</summary>
         public bool Reward(int exp, int coins)
         {
