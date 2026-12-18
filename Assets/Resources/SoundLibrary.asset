@@ -113,5 +113,100 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 2dcd5da12751d034bb710af85ad18450, type: 3}
     Volume: 1
     PitchJitter: 0
+  - Key: music.explore
+    Clips:
+    - {fileID: 8300000, guid: cabd73193c8118b4e896761248bdcb7b, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: player.step
+    Clips:
+    - {fileID: 8300000, guid: 86550432060421a40b10c638b3581a96, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: player.attack
+    Clips:
+    - {fileID: 8300000, guid: 07ffd57928063874cad0c5a4102cdd6a, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: player.dash
+    Clips:
+    - {fileID: 8300000, guid: 0fed6eb2b14912f41b65a01a96cbc2ee, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: player.hurt
+    Clips:
+    - {fileID: 8300000, guid: da12199d4928ac540a8fd50a16c1d555, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: player.heal
+    Clips:
+    - {fileID: 8300000, guid: 15e76cb1dc7b51b45a6fa5c1f8d1ac94, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: goblin.notice
+    Clips:
+    - {fileID: 8300000, guid: 4c5b5e509ec3c494993bfc8c6c5c7eb7, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: goblin.swing
+    Clips:
+    - {fileID: 8300000, guid: 81ba9ac95f953154faf780a3dd79798c, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: combat.engage
+    Clips:
+    - {fileID: 8300000, guid: 4b9627a89b72fd944903d67291db7ba1, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: combat.victory
+    Clips:
+    - {fileID: 8300000, guid: 9de677a7373539f4dbf067aeb35c504a, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: sign.ok
+    Clips:
+    - {fileID: 8300000, guid: 67c6c333945a0f64f80127abcef0d210, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: sign.wrong
+    Clips:
+    - {fileID: 8300000, guid: 269a15e8ab4b5db4a910bbaf4b510929, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: sign.learned
+    Clips:
+    - {fileID: 8300000, guid: 273127382ad8295458202e11ea9ae1b7, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: world.chest
+    Clips:
+    - {fileID: 8300000, guid: bb86cebf0393c2e43b45e5ccaf3fde76, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: world.gate
+    Clips:
+    - {fileID: 8300000, guid: db5e90a19542112499b406434c513aee, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: world.shrine
+    Clips:
+    - {fileID: 8300000, guid: 73294f26d04c17442adf894e14ebe639, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: quest.complete
+    Clips:
+    - {fileID: 8300000, guid: 79ae8a2c3693bbc4db2ac277844b4652, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: quest.reward
+    Clips:
+    - {fileID: 8300000, guid: 3579a6a70cc2be343b336d61f93452cf, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: ui.click
+    Clips:
+    - {fileID: 8300000, guid: a288d02f472f49345be6aa8a0534f475, type: 3}
+    Volume: 1
+    PitchJitter: 0
   MusicVolume: 0.6
   SfxVolume: 1
