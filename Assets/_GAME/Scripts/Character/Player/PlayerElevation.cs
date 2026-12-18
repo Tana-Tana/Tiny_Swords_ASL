@@ -32,6 +32,9 @@ public class PlayerElevation : MonoBehaviour
     [SerializeField] private RuntimeAnimatorController landingDust;
     [SerializeField] private float dustScale = 0.6f;
 
+    /// <summary>Above every prop / character on the actor layer (they sort by Y around 0), below combat FX.</summary>
+    public const int TopOrder = 5000;
+
     private Player player;
     private Rigidbody2D rb;
     private SortingGroup group;
@@ -106,6 +109,9 @@ public class PlayerElevation : MonoBehaviour
         var (layer, order) = elevation && !player.Airborne
             ? elevation.SortingFor(transform.position, elevation.CurrentLevel)
             : (ElevationManager.ActorLayer, 0);
+        // Pim is always drawn on top of everything on his own level (props, soldiers, monsters); only the tilemap of a
+        // higher level in front of him (BehindOrder) still hides him.
+        if (layer == ElevationManager.ActorLayer) order = TopOrder;
         if (group.sortingLayerName != layer) group.sortingLayerName = layer;
         if (group.sortingOrder != order) group.sortingOrder = order;
     }

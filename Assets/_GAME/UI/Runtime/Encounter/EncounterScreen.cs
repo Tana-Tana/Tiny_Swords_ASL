@@ -1,4 +1,5 @@
 using System;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -84,7 +85,7 @@ namespace SignQuest.UI
             targetName.text = m.TargetName;
             targetSub.text = m.TargetSub;
             targetHpBar.SetActive(monster);
-            SetFill(targetHpFill, Ratio(m.TargetHp, m.TargetHpMax));
+            SetTargetHp(m, Ratio(m.TargetHp, m.TargetHpMax));
             targetPictureFrame.SetActive(!monster);
             targetPicture.sprite = m.TargetPicture != null ? m.TargetPicture : defaultTargetPicture;
             reward.text = EncounterFormat.Reward(m);
@@ -120,6 +121,61 @@ namespace SignQuest.UI
             cameraInfo.text = m.CameraFps > 0 ? $"mirror · {m.CameraFps} fps" : "mirror";
             recognized.text = string.IsNullOrEmpty(m.Recognized) ? "–" : m.Recognized;
             scoreMeter.Render(m.Score, m.Score != null ? EncounterFormat.ScoreLabel(m.Kind, m.Score.Score) : null);
+        }
+
+        // ---- target HP: drops at once, a white trail follows (the damage just dealt stays readable) ----
+
+        private EncounterModel _hpModel;
+        private float _hpShown = -1f;
+        private RectTransform _hpGhost;
+        private Tween _ghostTween;
+
+        private void SetTargetHp(EncounterModel m, float ratio)
+        {
+            bool sameFight = ReferenceEquals(m, _hpModel) && _hpShown >= 0f && isActiveAndEnabled;
+            _hpModel = m;
+            SetFill(targetHpFill, ratio);
+            var ghost = HpGhost();
+            if (ghost == null) return;
+            _ghostTween?.Kill();
+            if (!sameFight || ratio >= _hpShown)
+            {
+                SetFill(ghost, ratio);
+            }
+            else
+            {
+                float from = Mathf.Max(_hpShown, ghost.anchorMax.x);
+                SetFill(ghost, from);
+                _ghostTween = DOTween.To(() => ghost.anchorMax.x, x => SetFill(ghost, x), ratio, 0.6f)
+                    .SetDelay(0.45f).SetEase(Ease.InQuad).SetUpdate(true);
+                targetHpFill.DOKill(true);
+                targetHpFill.DOPunchScale(new Vector3(0.06f, 0.35f, 0f), 0.3f, 8).SetUpdate(true);
+            }
+            _hpShown = ratio;
+        }
+
+        /// <summary>A white copy of the fill, drawn under it; made the first time it is needed.</summary>
+        private RectTransform HpGhost()
+        {
+            if (_hpGhost != null || targetHpFill == null) return _hpGhost;
+            var copy = Instantiate(targetHpFill.gameObject, targetHpFill.parent, false);
+            copy.name = "Fill_DamageTrail";
+            foreach (var theme in copy.GetComponentsInChildren<ThemeColor>(true)) DestroyImmediate(theme);
+            foreach (var c in copy.GetComponentsInChildren<Graphic>(true))
+            {
+                c.color = new Color(1f, 0.95f, 0.85f, 0.9f);
+                c.raycastTarget = false;
+            }
+            copy.transform.SetSiblingIndex(targetHpFill.GetSiblingIndex());
+            _hpGhost = (RectTransform)copy.transform;
+            return _hpGhost;
+        }
+
+        protected override void OnClosed()
+        {
+            _ghostTween?.Kill();
+            _hpShown = -1f;
+            _hpModel = null;
         }
 
         private static float Ratio(int value, int max) => max > 0 ? Mathf.Clamp01((float)value / max) : 0f;

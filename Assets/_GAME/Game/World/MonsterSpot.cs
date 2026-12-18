@@ -29,8 +29,35 @@ namespace SignQuest.Game
 
         protected override string Source => "monster";
 
+        /// <summary>HP left from a fight its blow cut short (-1: full); the next fight goes on from there.</summary>
+        private int hpLeft = -1;
+
+        /// <summary>Set by the monster's world behaviour (GoblinBrain): true while it winds up or swings, so Pim cannot
+        /// start the sign fight in the middle of a blow he should dodge.</summary>
+        public Func<bool> EngageBlocked;
+
+        public override bool PromptBlocked => EngageBlocked != null && EngageBlocked();
+
         public override IEnumerable<SignRef> SignRefs() =>
             fixedSigns.Concat(newPool).Where(s => !string.IsNullOrEmpty(s)).Select(s => new SignRef(s, null, optional: true));
+
+        public int RewardExp => rewardExp;
+        public int RewardCoins => rewardCoins;
+
+        /// <summary>A beaten monster comes back (the world's respawn timer): its beaten flag is cleared and it shows
+        /// again if its quest step still wants it. Returns whether it is back in the world.</summary>
+        public bool Respawn(GameContext ctx)
+        {
+            hpLeft = -1;
+            if (ctx == null)
+            {
+                gameObject.SetActive(true);
+                return true;
+            }
+            ctx.Progress.Flags.Remove(DefeatedFlag(ctx.Progress));
+            UpdateVisibility(ctx);
+            return gameObject.activeSelf;
+        }
 
         public bool RespawnDaily
         {
@@ -76,14 +103,18 @@ namespace SignQuest.Game
                 Kind = EncounterKind.Monster,
                 Name = DisplayName,
                 Sub = $"Lv {level} · {sub}",
-                Hp = hp,
+                Hp = hpLeft > 0 ? hpLeft : hp,
+                HpMax = hp,
+                Interrupted = left => hpLeft = left,
                 AttackSeconds = attackSeconds,
                 AttackDamage = attackDamage,
                 Reward = $"{rewardCoins} coin · {rewardExp} EXP",
+                Target = transform,
                 NextSign = turn => NextSign(ctx, turn),
                 Done = won =>
                 {
                     if (!won) return;
+                    hpLeft = -1;
                     ctx.Progress.Flags.Add(DefeatedFlag(ctx.Progress));
                     ctx.Reward(rewardExp, rewardCoins, $"{DisplayName} bỏ chạy! +{rewardCoins} coin · +{rewardExp} EXP");
                     ctx.Events.Raise(EventId);

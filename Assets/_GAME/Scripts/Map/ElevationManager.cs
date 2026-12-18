@@ -178,6 +178,24 @@ public class ElevationManager : MonoBehaviour
         return TopLevel(land) == level && Landable(land, level);
     }
 
+    /// <summary>Tầng cao nhất có mặt cỏ tại điểm world (-1: nước / ngoài map). Quái dùng để biết mình đứng tầng nào.</summary>
+    public int LevelAt(Vector2 world) => ground == null || ground.Length == 0 || !ground[0] ? 0 : TopLevel(Cell(world));
+
+    /// <summary>
+    /// Điểm world đi bộ được trên tầng `level` mà không phải nhảy: mặt cỏ cao nhất ở đó đúng là tầng này, không bị
+    /// va chạm tầng này chặn (mép vách, nước), không có vách tầng cao hơn. Không xét prop (dùng physics).
+    /// </summary>
+    public bool IsWalkable(Vector2 world, int level)
+    {
+        if (ground == null || ground.Length == 0 || !ground[0]) return true;
+        if (level < 0 || level >= ground.Length) return false;
+        var c = Cell(world);
+        return TopLevel(c) == level && Landable(c, level);
+    }
+
+    /// <summary>Collider của một tầng va chạm (không phải prop).</summary>
+    public bool IsLevelCollider(Collider2D c) => c && collisionLevels != null && Array.IndexOf(collisionLevels, c.gameObject) >= 0;
+
     // ô vách (không phải dốc cầu thang) của tầng j
     private bool Wall(int j, Vector3Int c) => Has(cliff[j], c) && !IsStair(cliff[j], c);
 

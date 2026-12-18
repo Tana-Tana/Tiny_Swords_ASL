@@ -13,6 +13,10 @@ namespace SignQuest.Game
         public string Sub;
         public Sprite Picture;
         public int Hp = 20;
+        /// <summary>Monster: full HP for the bar (0 = <see cref="Hp"/>); Hp is less when a fight goes on.</summary>
+        public int HpMax;
+        /// <summary>Monster: its blow ended the fight before it was beaten; called with the HP it has left.</summary>
+        public Action<int> Interrupted;
         public float AttackSeconds = 12f;
         public int AttackDamage = 10;
         public string Reward;
@@ -24,6 +28,8 @@ namespace SignQuest.Game
         public int Locks = 1;
         /// <summary>Lesson text when the first sign is not learned yet; empty = a default by kind.</summary>
         public string TeachContext;
+        /// <summary>Monster: the character on the map, for the fight's world presentation (<see cref="CombatStage"/>).</summary>
+        public Transform Target;
     }
 
     /// <summary>
@@ -79,6 +85,26 @@ namespace SignQuest.Game
             _turn = 0;
             _finished = false;
             _runId++;
+            var presenter = Presenter;
+            if (presenter == null)
+            {
+                Begin(request);
+                return;
+            }
+            int run = _runId;
+            CombatStage.SetEngaged(request.Target);
+            presenter.Engage(request.Target, request.Name, request.Hp, Mathf.Max(request.Hp, request.HpMax), () =>
+            {
+                if (run == _runId) Begin(request);
+            });
+        }
+
+        /// <summary>The fight's world presenter, for a monster on the map; null otherwise (popup only).</summary>
+        private ISignStrikePresenter Presenter =>
+            _request != null && _request.Kind == EncounterKind.Monster && _request.Target != null ? CombatStage.Presenter : null;
+
+        private void Begin(EncounterRequest request)
+        {
             var pick = request.NextSign?.Invoke(0) ?? default;
             if (pick.Glyph == null)
             {
@@ -106,11 +132,29 @@ namespace SignQuest.Game
             if (_attackElapsed >= _request.AttackSeconds)
             {
                 _attackElapsed = 0f;
-                _ctx.Progress.Hp = Mathf.Max(10, _ctx.Progress.Hp - _request.AttackDamage);
+                int before = _ctx.Progress.Hp;
+                _ctx.Progress.Hp = Mathf.Max(CombatStage.MinPlayerHp, before - _request.AttackDamage);
                 _model.PlayerHp = _ctx.Progress.Hp;
+                _ctx.RefreshHud();
+                var presenter = Presenter;
+                if (presenter != null)
+                {
+                    // The blow plays in the world, then the fight stops: Pim presses E again to go on (the monster
+                    // keeps the HP it has left).
+                    _busy = true;
+                    int run = _runId;
+                    var request = _request;
+                    int left = _model.TargetHp;
+                    presenter.MonsterStrike(_request.AttackDamage, before, _ctx.Progress.Hp, _ctx.Progress.HpMax, _screen, () =>
+                    {
+                        if (run != _runId) return;
+                        request.Interrupted?.Invoke(left);
+                        End(false);
+                    });
+                    return;
+                }
                 Toast.Show($"{_request.Name} đánh trúng Pim · −{_request.AttackDamage} HP");
                 _screen.Refresh();
-                _ctx.RefreshHud();
             }
             _model.AttackProgress = _attackElapsed / _request.AttackSeconds;
             _model.AttackSecondsLeft = _request.AttackSeconds - _attackElapsed;
@@ -128,10 +172,26 @@ namespace SignQuest.Game
             Toast.Show($"Gợi ý {_hintLevel}: {hint.Text}");
         }
 
+        /// <summary>Demo: the monster's attack timer runs out on the next tick.</summary>
+        public void DebugTimeOut()
+        {
+            if (_request != null) _attackElapsed = _request.AttackSeconds;
+        }
+
         public bool TryForce(bool correct)
         {
             if (!LessonFlow.IsTop(_screen) || _model?.Sign == null || _busy) return false;
             OnAttempt(_ctx.ForcedAttempt(_model.Sign.Glyph, correct));
+            return true;
+        }
+
+        /// <summary>Demo: a made-up correct attempt with this score (0–100; under 60 is a wrong sign).</summary>
+        public bool TryForceScore(int score)
+        {
+            if (!LessonFlow.IsTop(_screen) || _model?.Sign == null || _busy) return false;
+            var a = _ctx.ForcedAttempt(_model.Sign.Glyph, score >= SignScoreTiers.Pass);
+            a.Score = new SignScoreResult { Score = score, Confidence = score / 100f, Stability = score / 100f, Speed = score / 100f };
+            OnAttempt(a);
             return true;
         }
 
@@ -151,7 +211,7 @@ namespace SignQuest.Game
                 TargetName = _request.Name,
                 TargetSub = _request.Sub,
                 TargetHp = monster ? _request.Hp : _request.Locks,
-                TargetHpMax = monster ? _request.Hp : _request.Locks,
+                TargetHpMax = monster ? Mathf.Max(_request.Hp, _request.HpMax) : _request.Locks,
                 TargetPicture = _request.Picture,
                 Reward = _request.Reward,
                 PlayerHp = _ctx.Progress.Hp,
@@ -208,6 +268,7 @@ namespace SignQuest.Game
                     _model.Hint = SignHints.For(_ctx.Catalog.Find(glyph), _hintLevel);
                     _model.Confusion = ConfusionText(glyph);
                     Toast.Show((monster ? "Tịt đòn! " : $"{_request.Name} vẫn khoá. ") + SignFeedback.For(a));
+                    if (monster) Presenter?.Fizzle(_screen);
                 }
                 else
                 {
@@ -221,17 +282,31 @@ namespace SignQuest.Game
             _link.Sync();
             int score = a.Score?.Score ?? 0;
             int damage = monster ? EncounterRules.Damage(score) : 1;
+            int hpBefore = _model.TargetHp;
             _model.TargetHp = Mathf.Max(0, _model.TargetHp - damage);
-            if (monster) Toast.Show($"{EncounterFormat.ScoreLabel(EncounterKind.Monster, score)}! {_request.Name} −{damage} HP");
+            var presenter = Presenter;
+            if (monster && presenter == null) Toast.Show($"{EncounterFormat.ScoreLabel(EncounterKind.Monster, score)}! {_request.Name} −{damage} HP");
             _screen.Refresh();
             int run = _runId;
             bool won = _model.TargetHp <= 0;
-            _ctx.After(CloseDelay, () =>
+
+            void Continue()
             {
                 if (run != _runId) return; // left, won by Esc, or another encounter started meanwhile
                 if (won) End(true);
                 else NextTurn();
-            });
+            }
+
+            if (presenter != null)
+            {
+                presenter.Strike(new StrikeInfo
+                {
+                    Tier = StrikeInfo.TierOf(score), Score = score, Damage = damage, HpBefore = hpBefore, HpAfter = _model.TargetHp,
+                    HpMax = _model.TargetHpMax, Glyph = glyph, ResumeTimeScale = _model.TimeScale,
+                }, _screen, Continue);
+                return;
+            }
+            _ctx.After(CloseDelay, Continue);
         }
 
         private void NextTurn()
@@ -268,10 +343,16 @@ namespace SignQuest.Game
             _finished = true;
             _runId++;
             var request = _request;
+            var presenter = Presenter;
             _request = null;
             _model = null;
             _busy = false;
             Time.timeScale = 1f;
+            if (presenter != null)
+            {
+                CombatStage.SetEngaged(null);
+                presenter.Disengage(won);
+            }
             if (_screen.IsOpen) _screen.Hide();
             request?.Done?.Invoke(won);
         }

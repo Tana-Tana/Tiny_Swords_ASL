@@ -136,6 +136,7 @@ namespace SignQuest.Game
                 After = (seconds, action) => StartCoroutine(After(seconds, action)),
             };
             _ctx.Log.Attach(progress, () => _ctx.Quests.Current?.Id ?? "", () => _ctx.Source);
+            CombatStage.Context = _ctx;
             Debug.Log("[Game] Save: " + _save.Path + " · learning log: " + _ctx.Log.Path);
 
             _flows = new GameFlows { Lessons = new LessonFlow(_ctx, learn), Practice = new PracticeFlow(_ctx, practice) };
@@ -242,6 +243,7 @@ namespace SignQuest.Game
         private void OnDestroy()
         {
             Time.timeScale = 1f;
+            if (CombatStage.Context == _ctx) CombatStage.Context = null;
             if (_onFreeSign != null && SignInputService.Instance != null) SignInputService.Instance.FreeSignRecognized -= _onFreeSign;
             _tutorial?.Dispose();
             _flows?.Dispose();

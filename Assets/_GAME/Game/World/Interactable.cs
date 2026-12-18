@@ -51,6 +51,9 @@ namespace SignQuest.Game
 
         public bool IsAvailable(GameContext ctx) => isActiveAndEnabled && QuestReady(ctx);
 
+        /// <summary>Available but not right now (a monster mid-swing): no E prompt, E does nothing, the quest arrow stays.</summary>
+        public virtual bool PromptBlocked => false;
+
         /// <summary>The quest has reached this object's step and no hiding flag is set (whether or not it is shown).</summary>
         public bool QuestReady(GameContext ctx) =>
             Available(activeFromQuest, activeFromStep, hiddenWhenFlag, ctx.Progress, ctx.Quests);

@@ -74,7 +74,7 @@ namespace SignQuest.Game
             float bestDistance = float.MaxValue;
             foreach (var spot in _everything)
             {
-                if (spot == null || !spot.IsAvailable(_ctx)) continue;
+                if (spot == null || !spot.IsAvailable(_ctx) || spot.PromptBlocked) continue;
                 float d = Vector2.Distance(spot.transform.position, _player.position);
                 if (d > spot.Radius || d >= bestDistance) continue;
                 best = spot;

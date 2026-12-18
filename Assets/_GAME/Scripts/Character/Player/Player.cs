@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using Assets.HeroEditor4D.Common.Scripts.CharacterScripts;
 using Assets.HeroEditor4D.Common.Scripts.Enums;
@@ -38,10 +39,31 @@ public class Player : MonoBehaviour
     [Tooltip("Thời gian chờ tối đa cho một đòn đánh, phòng khi Animator không tắt cờ Action.")]
     [SerializeField] private float attackTimeout = 2f;
 
+    [Header("Dash (Space)")]
+    [Tooltip("Quãng lướt (đơn vị world).")]
+    [SerializeField] private float dashDistance = 2.2f;
+    [SerializeField] private float dashDuration = 0.18f;
+    [SerializeField] private float dashCooldown = 0.7f;
+    [Tooltip("Thời gian bất tử tính từ lúc bắt đầu lướt: đòn quái trúng lúc này thì trượt.")]
+    [SerializeField] private float dashInvulnerable = 0.28f;
+
     public PlayerState State { get; private set; } = PlayerState.Idle;
+
+    /// <summary>Đang lướt (Space).</summary>
+    public bool Dashing => impulseTimer > 0f && impulseIsDash;
+    /// <summary>Đòn của quái không trúng (đang lướt).</summary>
+    public bool Invulnerable => invulnerableTimer > 0f;
+    /// <summary>Bắt đầu lướt theo hướng (đã chuẩn hoá).</summary>
+    public event Action<Vector2> Dashed;
+
+    public Character4D Character => character;
+    public AnimationManager Animations => animationManager;
 
     /// <summary>Đang nhảy khỏi mép vách (PlayerElevation tự dời vị trí): bỏ qua input, vận tốc và đòn đánh.</summary>
     public bool Airborne { get; set; }
+
+    /// <summary>Stands still (no walking) while set, e.g. while channelling a heal; dash still works.</summary>
+    public bool Rooted { get; set; }
 
     public bool IsMoving => State == PlayerState.Walk || State == PlayerState.Run;
     public Vector2 MoveDirection => moveDirection;
@@ -60,6 +82,11 @@ public class Player : MonoBehaviour
     private Vector2 lastDiagonal;
     private float turnTimer;
     private bool isAttacking;
+    private Vector2 impulse;
+    private float impulseTimer;
+    private bool impulseIsDash;
+    private float invulnerableTimer;
+    private float dashCooldownTimer;
 
     private void Awake()
     {
@@ -86,6 +113,8 @@ public class Player : MonoBehaviour
     {
         ReadInput();
         HandleActionKeys();
+        if (invulnerableTimer > 0f) invulnerableTimer -= Time.deltaTime;
+        if (dashCooldownTimer > 0f) dashCooldownTimer -= Time.deltaTime;
 
         if (!isAttacking && !Airborne) UpdateMovementState();
         UpdateStillTimer();
@@ -95,6 +124,19 @@ public class Player : MonoBehaviour
     private void FixedUpdate()
     {
         if (Airborne) return;
+
+        // Lướt / bị đánh bật: vận tốc cố định trong một khoảng ngắn, bỏ qua input; va vách thì dừng như đi bộ.
+        if (impulseTimer > 0f)
+        {
+            rb.linearVelocity = impulse;
+            impulseTimer -= Time.fixedDeltaTime;
+            if (impulseTimer <= 0f)
+            {
+                rb.linearVelocity = Vector2.zero;
+                currentSpeed = Mathf.Min(currentSpeed, walkSpeed);
+            }
+            return;
+        }
 
         var targetSpeed = State switch
         {
@@ -174,7 +216,7 @@ public class Player : MonoBehaviour
         var keyboard = Keyboard.current;
 
         // Popup đang mở (GameplayInput bị khoá) thì đứng yên.
-        if (keyboard == null || GameplayInput.Blocked)
+        if (keyboard == null || GameplayInput.Blocked || Rooted)
         {
             input = Vector2.zero;
             return;
@@ -197,7 +239,11 @@ public class Player : MonoBehaviour
 
         if (keyboard == null || isAttacking || Airborne || GameplayInput.Blocked) return;
 
-        if (keyboard.oKey.wasPressedThisFrame)
+        if (keyboard.spaceKey.wasPressedThisFrame)
+        {
+            TryDash();
+        }
+        else if (keyboard.oKey.wasPressedThisFrame)
         {
             StartCoroutine(AttackRoutine());
         }
@@ -209,6 +255,38 @@ public class Player : MonoBehaviour
         {
             SetState(PlayerState.Idle);
         }
+    }
+
+    /// <summary>Lướt theo hướng đang đi (đứng yên: hướng đang nhìn). False khi đang hồi chiêu / đang bị đánh bật.</summary>
+    public bool TryDash()
+    {
+        if (dashCooldownTimer > 0f || impulseTimer > 0f || Airborne || isAttacking) return false;
+        var dir = input != Vector2.zero ? input : (character && character.Direction != Vector2.zero ? character.Direction : Vector2.down);
+        dir.Normalize();
+        impulse = dir * (dashDistance / Mathf.Max(0.01f, dashDuration));
+        impulseTimer = dashDuration;
+        impulseIsDash = true;
+        invulnerableTimer = dashInvulnerable;
+        dashCooldownTimer = dashCooldown;
+        if (dir.x != 0f || dir.y != 0f) Face(ToCardinal(dir));
+        Dashed?.Invoke(dir);
+        return true;
+    }
+
+    /// <summary>Bị đánh bật lùi `distance` theo `direction` trong `duration` giây (không bất tử).</summary>
+    public void Knockback(Vector2 direction, float distance, float duration = 0.15f)
+    {
+        if (Airborne || direction == Vector2.zero) return;
+        impulse = direction.normalized * (distance / Mathf.Max(0.01f, duration));
+        impulseTimer = duration;
+        impulseIsDash = false;
+    }
+
+    /// <summary>Quay mặt về phía `direction` (4 hướng), cho cinematic / khi vào trận.</summary>
+    public void FaceTowards(Vector2 direction)
+    {
+        if (direction.sqrMagnitude < 1e-4f) return;
+        Face(ToCardinal(Mathf.Abs(direction.x) >= Mathf.Abs(direction.y) ? new Vector2(direction.x, 0f) : new Vector2(0f, direction.y)));
     }
 
     private void UpdateMovementState()
