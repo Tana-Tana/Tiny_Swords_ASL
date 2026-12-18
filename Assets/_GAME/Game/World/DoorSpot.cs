@@ -3,6 +3,7 @@ using System.Linq;
 using System;
 using SignQuest.UI;
 using UnityEngine;
+using SignQuest.Audio;
 
 namespace SignQuest.Game
 {
@@ -64,6 +65,7 @@ namespace SignQuest.Game
             Action open = () =>
             {
                 ctx.Progress.Flags.Add(DoneFlag(EventId));
+                Sound.Play(SoundKeys.WorldDoor);
                 Toast.Show(DisplayName + " mở!");
                 ctx.Events.Raise(EventId);
                 Blocker.SetActive(false);

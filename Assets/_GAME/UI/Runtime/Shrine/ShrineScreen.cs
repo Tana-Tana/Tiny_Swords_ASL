@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using SignQuest.Audio;
 
 namespace SignQuest.UI
 {
@@ -14,6 +15,14 @@ namespace SignQuest.UI
     /// </summary>
     public sealed class ShrineScreen : UIScreen<ShrineModel>
     {
+        protected override void OnOpened()
+        {
+            Sound.Play(SoundKeys.WorldShrine);
+            Sound.PushMusic(SoundKeys.MusicShrine);
+        }
+
+        protected override void OnClosed() => Sound.PopMusic(SoundKeys.MusicShrine);
+
         [Header("Header")]
         [SerializeField] private TMP_Text header;
         [SerializeField] private GameObject activation;

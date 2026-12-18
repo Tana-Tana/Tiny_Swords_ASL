@@ -5,6 +5,7 @@ using DG.Tweening;
 using SignQuest;
 using SignQuest.Game;
 using SignQuest.UI;
+using SignQuest.Audio;
 using UnityEngine;
 
 /// <summary>
@@ -173,6 +174,7 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
         FaceOff();
         player.Animations.SetState(CharacterState.Ready);
         CombatFx.Spawn("engage", monster.position + Chest, 0.8f);
+        Sound.Play(SoundKeys.CombatEngage);
         Hud.Banner("SIGN STANCE!", CombatHud.StrongTop, CombatHud.StrongBottom, 92f, 0.3f);
         Hud.FrameFlash(CombatHud.StrongTop, 1, 0.6f);
         seq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject)
@@ -228,8 +230,13 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
             player.Animations.SetState(CharacterState.Ready);
             cam.Focus(Vector3.Lerp(StepTarget, monster.position, 0.4f) + Chest, zoom, 0.35f);
             Loop(CombatFx.Spawn($"s.{skill.Id}.charge", player.transform.position + Chest, size, 0f));
+            Sound.Play(SoundKeys.SkillCharge);
             TargetZone(monster.position, skill.Tint, size, charge + skill.Travel);
-            if (t == 3) Loop(CombatFx.Spawn("aura.perfect", player.transform.position, 1f, 0f));
+            if (t == 3)
+            {
+                Loop(CombatFx.Spawn("aura.perfect", player.transform.position, 1f, 0f));
+                Sound.Play(SoundKeys.SkillPerfect);
+            }
         });
         seq.AppendInterval(charge);
         // 2. Release: attack animation, the missile flies, the camera follows it.
@@ -302,6 +309,7 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
     /// <summary>Sends the skill toward the goblin; returns the travelling effect (stopped on impact) or null.</summary>
     private GameObject Deliver(Skill skill, float size)
     {
+        Sound.Play(SoundKeys.SkillCast(skill.Id));
         var target = monster.position + Chest;
         var from = player.transform.position + Chest;
         GameObject fly;
@@ -418,6 +426,7 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
         if (skill.How == Delivery.Bolt) LightningBolt(monster.position + Vector3.up * 7f, at, skill.Tint, size);
         // The headline blast rises from the goblin's feet; the element's own bursts pile on top of it.
         CombatFx.Spawn($"s.{skill.Id}.big", monster.position, size);
+        Sound.Play(SoundKeys.SkillImpact(skill.Id));
         CombatFx.Spawn($"s.{skill.Id}.hit", skill.How == Delivery.Bolt ? monster.position : at, size);
         CombatFx.Spawn($"s.{skill.Id}.hit2", at, size);
         CombatFx.Spawn($"s.{skill.Id}.after", monster.position, size);
@@ -426,7 +435,11 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
         WorldBurst(at, skill.Tint, tierTop, 1.9f * size * (t == 3 ? 1.2f : 1f));
         Hud.ImpactLines(skill.Tint, t == 3 ? 0.34f : t == 2 ? 0.26f : 0.2f);
         if (t >= 2) CombatFx.Spawn(Key("word", t), at + Vector3.up * 0.8f, 1f);
-        if (t == 3) CombatFx.Spawn("stun", monster.position + Vector3.up * 1.05f, 1f, 1.6f);
+        if (t == 3)
+        {
+            CombatFx.Spawn("stun", monster.position + Vector3.up * 1.05f, 1f, 1.6f);
+            Sound.Play(SoundKeys.CombatStun);
+        }
         HitStop(0.18f);
         // Screen shake: a hard jolt, then a rumble while the blast is still rolling.
         float jolt = 0.55f * skill.Shake;
@@ -450,6 +463,8 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
         float big = size * 1.2f;
         HitStop(0.22f);
         CombatFx.Spawn($"s.{skill.Id}.big", feet, big);
+        Sound.Play(SoundKeys.SkillImpact(skill.Id));
+        Sound.Play(SoundKeys.CombatKo);
         CombatFx.Spawn($"s.{skill.Id}.hit", at, big);
         CombatFx.Spawn("ko.nova", at, 1f);
         CombatFx.Spawn("ko.pillar", feet, 1f);
@@ -473,6 +488,7 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
     private void Loot(int exp, int coins)
     {
         if (player == null || monster == null) return;
+        Sound.Play(SoundKeys.CombatLoot);
         var from = monster.position + Chest;
         var target = player.transform;
         int coinBits = Mathf.Clamp(coins + 3, 5, 10), expBits = 6;
@@ -613,6 +629,7 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
 
     public void Fizzle(UIScreen screen)
     {
+        Sound.Play(SoundKeys.SkillFizzle);
         Hud.Praise(StrikeTier.Miss);
         Hud.FrameFlash(CombatHud.MissBottom, 1, 0.7f);
         if (screen != null && screen.transform is RectTransform rt) rt.ShakeUI(0.35f, 14f, 24);
@@ -685,6 +702,7 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
             var at = player.transform.position;
             if (brain != null) brain.CinematicSwing(at);
             CombatFx.Spawn("player.hurt", at + Chest, 1.3f);
+            Sound.Play(SoundKeys.PlayerHurt);
             CombatFx.Spawn("impact.strong", at + Chest, 0.8f);
             player.Animations.Hit();
             Vector2 away = ((Vector2)(at - lungeTo)).normalized;
@@ -717,6 +735,7 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
     {
         // The goblin's blow ended the fight: it rests, so Pim has time to press E and go on.
         if (struckOut && !won && brain != null) brain.Rest(RestAfterStrike);
+        if (won) Sound.Play(SoundKeys.CombatVictory);
         struckOut = false;
         KillAll();
         RestorePopup();
@@ -740,6 +759,7 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
         target.Knockback(away == Vector2.zero ? Vector2.down : away, 0.55f);
         target.Animations.Hit();
         CombatFx.Spawn("player.hurt", target.transform.position + Chest, 0.8f);
+        Sound.Play(SoundKeys.PlayerHurt);
         Hud.FrameFlash(new Color(1f, 0.15f, 0.15f), 1);
         Hud.DamageNumber(target.transform.position + Vector3.up * 1.2f, damage, StrikeTier.Miss);
     }
@@ -747,6 +767,7 @@ public sealed class SignStrikeDirector : MonoBehaviour, ISignStrikePresenter
     public void OnWorldDodge(Player target)
     {
         if (target == null) return;
+        Sound.Play(SoundKeys.PlayerDodge);
         Hud.WorldHint(target.transform, Vector3.up * 1.4f, "NÉ ĐẸP!", CombatHud.NormalBottom, 0.9f);
     }
 

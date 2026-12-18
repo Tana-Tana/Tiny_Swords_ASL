@@ -44,6 +44,12 @@ public static class CombatFx
             mb.enabled = false;
             Object.Destroy(mb);
         }
+        // Their own AudioSources (Play On Awake) are muted: the fight plays one sound per moment through Sound instead.
+        foreach (var a in go.GetComponentsInChildren<AudioSource>(true))
+        {
+            a.Stop();
+            a.enabled = false;
+        }
         foreach (var rb in go.GetComponentsInChildren<Rigidbody>(true)) Object.Destroy(rb);
         foreach (var c in go.GetComponentsInChildren<Collider>(true)) Object.Destroy(c);
         foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true))

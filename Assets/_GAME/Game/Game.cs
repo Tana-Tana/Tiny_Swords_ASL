@@ -7,6 +7,7 @@ using SignQuest.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using SignQuest.Audio;
 
 namespace SignQuest.Game
 {
@@ -49,6 +50,7 @@ namespace SignQuest.Game
 
         private GameContext _ctx;
         private GameFlows _flows;
+        private SoundHooks _sound;
         private Tutorial _tutorial;
         private SaveService _save;
         private ExploreHudModel _hudModel;
@@ -147,6 +149,8 @@ namespace SignQuest.Game
             if (academy != null) _flows.Academy = new AcademyFlow(_ctx, academy, _flows.Lessons, _flows.Practice);
             if (dungeon != null) _flows.DungeonGate = new DungeonGateFlow(_ctx, dungeon);
             _flows.CameraCheck = new CameraCheckFlow(_ctx, cameraCheck);
+            _sound = new SoundHooks(_ctx, SoundOut.Instance);
+            if (regions != null) _sound.Attach(regions);
 
             _ctx.Quests.Changed += RefreshHud;
             _ctx.Quests.StepStarted += step =>
@@ -246,6 +250,7 @@ namespace SignQuest.Game
             if (CombatStage.Context == _ctx) CombatStage.Context = null;
             if (_onFreeSign != null && SignInputService.Instance != null) SignInputService.Instance.FreeSignRecognized -= _onFreeSign;
             _tutorial?.Dispose();
+            _sound?.Dispose();
             _flows?.Dispose();
         }
 

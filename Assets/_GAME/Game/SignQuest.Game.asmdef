@@ -3,6 +3,7 @@
     "rootNamespace": "SignQuest.Game",
     "references": [
         "SignQuest.UI",
+        "SignQuest.Audio",
         "SignQuest.Gameplay",
         "ASL.Runtime",
         "UnityEngine.UI",

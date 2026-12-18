@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using SignQuest.Audio;
 
 namespace SignQuest.UI
 {
@@ -14,6 +15,9 @@ namespace SignQuest.UI
     /// </summary>
     public sealed class AcademyScreen : UIScreen<AcademyModel>
     {
+        protected override void OnOpened() => Sound.PushMusic(SoundKeys.MusicAcademy);
+        protected override void OnClosed() => Sound.PopMusic(SoundKeys.MusicAcademy);
+
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text teacher;
         [SerializeField] private TMP_Text newCaption;

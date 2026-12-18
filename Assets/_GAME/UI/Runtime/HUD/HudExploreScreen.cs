@@ -25,6 +25,8 @@ namespace SignQuest.UI
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class HudExploreScreen : UIScreen<ExploreHudModel>
     {
+        protected override bool PlaysOpenSound => false;
+
         [Header("Player")]
         [SerializeField] private Image portrait;
         [SerializeField] private TMP_Text level;

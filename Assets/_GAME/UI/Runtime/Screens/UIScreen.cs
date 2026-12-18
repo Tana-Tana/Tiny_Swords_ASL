@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using SignQuest.Audio;
+using UnityEngine.UI;
 
 namespace SignQuest.UI
 {
@@ -58,6 +60,21 @@ namespace SignQuest.UI
         protected virtual void OnOpened() { }
         protected virtual void OnClosed() { }
 
+        /// <summary>Popups play ui.open / ui.close; the HUD and other always-there screens opt out.</summary>
+        protected virtual bool PlaysOpenSound => UsesStack;
+
+        private bool _clickHooked;
+
+        // Every button already in the screen clicks (hooked once, at the first open; no prefab changes).
+        private void HookClicks()
+        {
+            if (_clickHooked) return;
+            _clickHooked = true;
+            foreach (var button in GetComponentsInChildren<Button>(true)) button.onClick.AddListener(PlayClick);
+        }
+
+        private static void PlayClick() => Sound.Play(SoundKeys.UiClick);
+
         // Deactivated from outside (not through Hide): still counts as closed, so the stack lets go of it.
         // Subclasses use OnClosed instead of declaring their own OnDisable.
         private void OnDisable()
@@ -65,6 +82,7 @@ namespace SignQuest.UI
             if (!IsOpen) return;
             IsOpen = false;
             OnClosed();
+            if (PlaysOpenSound) Sound.Play(SoundKeys.UiClose);
             Closed?.Invoke(this);
         }
 
@@ -84,7 +102,10 @@ namespace SignQuest.UI
             transform.SetAsLastSibling();
             if (IsOpen) return;
             IsOpen = true;
+            HookClicks();
             OnOpened();
+            // After OnOpened: a screen's own sound (Đền, cảnh báo hầm) plays first and the generic one yields to it.
+            if (PlaysOpenSound) Sound.Play(SoundKeys.UiOpen);
             Opened?.Invoke(this);
         }
 
@@ -93,6 +114,7 @@ namespace SignQuest.UI
             if (!IsOpen) return;
             IsOpen = false;
             OnClosed();
+            if (PlaysOpenSound) Sound.Play(SoundKeys.UiClose);
             gameObject.SetActive(false);
             Closed?.Invoke(this);
         }

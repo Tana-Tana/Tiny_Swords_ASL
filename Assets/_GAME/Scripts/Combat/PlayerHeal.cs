@@ -1,6 +1,7 @@
 using DG.Tweening;
 using SignQuest;
 using SignQuest.Game;
+using SignQuest.Audio;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -63,6 +64,7 @@ public sealed class PlayerHeal : MonoBehaviour
         healed += got;
         CombatFx.Spawn("heal.tick", transform.position + Chest, 1f, 1.2f);
         Hud?.HealNumber(transform.position + Vector3.up * 1.1f, got);
+        Sound.Play(SoundKeys.PlayerHeal);
         if (CombatStage.PlayerHpFull) End(true);
     }
 

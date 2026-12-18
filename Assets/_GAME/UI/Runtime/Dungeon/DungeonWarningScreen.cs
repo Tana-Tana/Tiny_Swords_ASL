@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using SignQuest.Audio;
 
 namespace SignQuest.UI
 {
@@ -14,6 +15,8 @@ namespace SignQuest.UI
     /// </summary>
     public sealed class DungeonWarningScreen : UIScreen<DungeonWarningModel>
     {
+        protected override void OnOpened() => Sound.Play(SoundKeys.WorldWarning);
+
         [Header("Band")]
         [SerializeField] private Image bandRibbon;
         [SerializeField] private Sprite redRibbon;

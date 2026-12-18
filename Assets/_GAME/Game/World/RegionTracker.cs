@@ -23,6 +23,9 @@ namespace SignQuest.Game
 
         public RegionData Current => _current;
 
+        /// <summary>Pim moved into another region (null = outside every region).</summary>
+        public event Action<RegionData> Changed;
+
         public void Init(GameContext ctx, Transform player, NewAreaBanner banner, Action<string> setAreaName)
         {
             _ctx = ctx;
@@ -49,6 +52,7 @@ namespace SignQuest.Game
                 if (_outside) return;
                 _outside = true;
                 _current = null;
+                Changed?.Invoke(null);
                 _setAreaName?.Invoke(RegionRules.OutsideName);
                 if (RegionRules.ShowOutsideBanner(Time.unscaledTime, _outsideShownAt))
                 {
@@ -60,6 +64,7 @@ namespace SignQuest.Game
             _outside = false;
             if (region == _current) return;
             _current = region;
+            Changed?.Invoke(region);
             _setAreaName?.Invoke(region.Name);
             if (_ctx.Progress.Flags.Add("visited:" + region.Id))
             {

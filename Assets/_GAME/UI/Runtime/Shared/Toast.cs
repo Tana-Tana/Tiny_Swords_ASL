@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using SignQuest.Audio;
 
 namespace SignQuest.UI
 {
@@ -72,6 +73,7 @@ namespace SignQuest.UI
         {
             _group.alpha = 0f;
             if (message == null) return;
+            Sound.Play(SoundKeys.UiToast);
             SetPart(text, message.Text);
             SetPart(glyph, message.Glyph);
             SetPart(meaning, string.IsNullOrEmpty(message.Meaning) ? null : "“" + message.Meaning + "”");

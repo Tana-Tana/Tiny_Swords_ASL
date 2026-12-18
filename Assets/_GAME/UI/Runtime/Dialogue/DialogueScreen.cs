@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using SignQuest.Audio;
 
 namespace SignQuest.UI
 {
@@ -15,6 +16,10 @@ namespace SignQuest.UI
     /// </summary>
     public sealed class DialogueScreen : UIScreen<DialogueModel>
     {
+        private string _lastLine;
+
+        protected override void OnClosed() => _lastLine = null;
+
         [Header("First meeting")]
         [SerializeField] private GameObject introCard;
         [SerializeField] private TMP_Text introChapter;
@@ -71,6 +76,11 @@ namespace SignQuest.UI
             quest.text = m.Quest;
             step.text = m.Step;
             line.text = m.Line;
+            if (m.Line != _lastLine)
+            {
+                _lastLine = m.Line;
+                Sound.Play(SoundKeys.UiDialogue);
+            }
             for (int i = 0; i < choices.Count; i++)
             {
                 bool used = i < m.Choices.Count;

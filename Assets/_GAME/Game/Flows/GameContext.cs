@@ -1,6 +1,7 @@
 using System;
 using AslRecognition;
 using SignQuest.UI;
+using SignQuest.Audio;
 
 namespace SignQuest.Game
 {
@@ -26,6 +27,8 @@ namespace SignQuest.Game
         public void Reward(int exp, int coins, string toast)
         {
             bool levelled = Progress.Reward(exp, coins);
+            Sound.Play(SoundKeys.QuestReward);
+            if (levelled) Sound.Play(SoundKeys.SignLevelup);
             RefreshHud();
             if (!string.IsNullOrEmpty(toast)) Toast.Show(toast);
             if (levelled) Toast.Show($"Lên cấp {Progress.Level}!");

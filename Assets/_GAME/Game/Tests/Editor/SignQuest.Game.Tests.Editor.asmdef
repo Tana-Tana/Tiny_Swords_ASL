@@ -3,6 +3,7 @@
     "rootNamespace": "SignQuest.Game.Tests",
     "references": [
         "SignQuest.Game",
+        "SignQuest.Audio",
         "SignQuest.Game.Editor",
         "SignQuest.UI",
         "SignQuest.Gameplay",

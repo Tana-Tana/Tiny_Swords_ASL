@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SignQuest.UI;
 using UnityEngine;
+using SignQuest.Audio;
 
 namespace SignQuest.Game
 {
@@ -68,6 +69,7 @@ namespace SignQuest.Game
             }
             DoorSpot.OpenBySequence(ctx, flows, signs, DisplayName, sub, picture, () =>
             {
+                Sound.Play(SoundKeys.WorldGate);
                 ctx.Progress.Flags.Add(DoneFlag(EventId));
                 ctx.Events.Raise(EventId);
                 Blocker.SetActive(false);

@@ -1,4 +1,5 @@
 using DG.Tweening;
+using SignQuest.Audio;
 using UnityEngine;
 
 /// <summary>
@@ -45,6 +46,7 @@ public sealed class AttackTelegraph : MonoBehaviour
 
     public void Play(Vector3 center, float reach, float windUp)
     {
+        Sound.Play(SoundKeys.GoblinWindup);
         transform.DOKill();
         center.z = 0f;
         transform.position = center;

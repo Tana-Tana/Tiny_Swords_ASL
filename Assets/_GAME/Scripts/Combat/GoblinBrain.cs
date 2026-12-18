@@ -4,6 +4,7 @@ using Assets.HeroEditor4D.Common.Scripts.Enums;
 using DG.Tweening;
 using SignQuest;
 using SignQuest.Game;
+using SignQuest.Audio;
 using UnityEngine;
 
 /// <summary>
@@ -132,6 +133,7 @@ public sealed class GoblinBrain : MonoBehaviour
     /// <summary>A sign blow lands: hit animation, red flash, squash and a push away from <paramref name="from"/>.</summary>
     public void TakeHit(Vector3 from, float knockback, float flashSeconds = 0.3f)
     {
+        Sound.Play(SoundKeys.GoblinHurt);
         if (anim != null) anim.Hit();
         Flash(new Color(1f, 0.32f, 0.32f, 1f), flashSeconds);
         var visual = character != null ? character.transform : transform;
@@ -147,6 +149,7 @@ public sealed class GoblinBrain : MonoBehaviour
     public void Die()
     {
         CancelAttack();
+        Sound.Play(SoundKeys.GoblinDie);
         Enter(Mode.Dead, 0f);
         if (anim != null) anim.Die();
         animState = CharacterState.Death;
@@ -157,6 +160,7 @@ public sealed class GoblinBrain : MonoBehaviour
     {
         transform.DOKill();
         transform.position = new Vector3(home.x, home.y, transform.position.z);
+        Sound.Play(SoundKeys.GoblinRespawn);
         Enter(Mode.Idle, Random.Range(idleSeconds.x, idleSeconds.y));
         animState = (CharacterState)(-1);
         SetAnim(CharacterState.Idle);
@@ -178,6 +182,7 @@ public sealed class GoblinBrain : MonoBehaviour
     {
         FaceTowards(at);
         if (anim != null) anim.Attack();
+        Sound.Play(SoundKeys.GoblinSwing);
         CombatFx.Spawn("goblin.slam", at, 1.2f);
         CombatFx.Spawn("goblin.dust", at, 1.2f);
     }
@@ -295,6 +300,8 @@ public sealed class GoblinBrain : MonoBehaviour
 
     private void Enter(Mode next, float seconds)
     {
+        if (next != mode && next == Mode.Notice) Sound.Play(SoundKeys.GoblinNotice);
+        else if (next != mode && next == Mode.Swing) Sound.Play(SoundKeys.GoblinSwing);
         mode = next;
         timer = seconds;
         blockedTime = 0f;

@@ -3,6 +3,7 @@ using System.Collections;
 using Assets.HeroEditor4D.Common.Scripts.CharacterScripts;
 using Assets.HeroEditor4D.Common.Scripts.Enums;
 using SignQuest;
+using SignQuest.Audio;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -87,6 +88,7 @@ public class Player : MonoBehaviour
     private bool impulseIsDash;
     private float invulnerableTimer;
     private float dashCooldownTimer;
+    private float stepTimer;
 
     private void Awake()
     {
@@ -119,6 +121,21 @@ public class Player : MonoBehaviour
         if (!isAttacking && !Airborne) UpdateMovementState();
         UpdateStillTimer();
         UpdateAnimationSpeed();
+        UpdateFootsteps();
+    }
+
+    /// <summary>A footstep sound on a fixed beat while walking or running (no animation events needed).</summary>
+    private void UpdateFootsteps()
+    {
+        if (!IsMoving || Airborne)
+        {
+            stepTimer = 0f;
+            return;
+        }
+        stepTimer -= Time.deltaTime;
+        if (stepTimer > 0f) return;
+        Sound.Play(SoundKeys.PlayerStep);
+        stepTimer = State == PlayerState.Run ? 0.28f : 0.38f;
     }
 
     private void FixedUpdate()
@@ -269,6 +286,7 @@ public class Player : MonoBehaviour
         invulnerableTimer = dashInvulnerable;
         dashCooldownTimer = dashCooldown;
         if (dir.x != 0f || dir.y != 0f) Face(ToCardinal(dir));
+        Sound.Play(SoundKeys.PlayerDash);
         Dashed?.Invoke(dir);
         return true;
     }
@@ -352,6 +370,7 @@ public class Player : MonoBehaviour
     private IEnumerator AttackRoutine()
     {
         isAttacking = true;
+        Sound.Play(SoundKeys.PlayerAttack);
         moveTimer = 0f;
 
         if (State != PlayerState.Ready)

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SignQuest.UI;
 using UnityEngine;
+using SignQuest.Audio;
 
 namespace SignQuest.Game
 {
@@ -104,6 +105,7 @@ namespace SignQuest.Game
 
         private void Opened(GameContext ctx, GameFlows flows)
         {
+            Sound.Play(SoundKeys.WorldChest);
             ctx.Progress.Flags.Add(OpenedFlag(ctx.Progress));
             Tint(true);
             ctx.Reward(rewardExp, rewardCoins, $"{DisplayName} mở! +{rewardCoins} coin · +{rewardExp} EXP");
