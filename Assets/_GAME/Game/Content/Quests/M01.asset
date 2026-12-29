@@ -23,7 +23,7 @@ MonoBehaviour:
     StartToast: 
     RewardExp: 0
     RewardCoins: 0
-  - Text: "Ch\xE0o B\xE0 V\xFA (HELLO, YES)"
+  - Text: "Ch\xE0o B\xE0 V\xFA (HELLO)"
     CompleteOn: talk:ba-vu
     StartToast: "B\xE0 V\xFA: \u201CPim d\u1EADy r\u1ED3i \xE0? L\u1EA1i \u0111\xE2y
       v\u1EDBi b\xE0.\u201D"

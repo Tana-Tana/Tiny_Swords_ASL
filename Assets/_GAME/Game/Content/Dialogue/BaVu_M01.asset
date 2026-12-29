@@ -28,26 +28,11 @@ MonoBehaviour:
     - Sign: HELLO
       FallbackSign: 
       Meaning: "\u201CCh\xE1u ch\xE0o b\xE0 \u1EA1\u201D"
-      NextLine: 1
-      RaiseEvent: 
-      RewardExp: 0
-      RewardCoins: 0
-      RewardToast: 
-      HintSign: 
-      HintLevel: 3
-  - Text: "\u201CNgoan l\u1EAFm! \u0110\xF3i kh\xF4ng con?\u201D"
-    TeachContext: "B\xE0 V\xFA h\u1ECFi \u201C\u0110\xF3i kh\xF4ng con?\u201D. H\u1ECDc
-      YES \u0111\u1EC3 tr\u1EA3 l\u1EDDi b\xE0."
-    Choices:
-    - Sign: HUNGRY
-      FallbackSign: YES
-      Meaning: "\u201CC\xF3 \u1EA1, ch\xE1u \u0111\xF3i\u201D"
       NextLine: -1
       RaiseEvent: 
       RewardExp: 0
       RewardCoins: 0
-      RewardToast: "B\xE0 V\xFA: \u201CV\u1EADy \u0103n s\xE1ng th\xF4i! \u0102n
-        xong ra l\xE0ng ch\xE0o m\u1ECDi ng\u01B0\u1EDDi nh\xE9.\u201D"
+      RewardToast: "Bà Vú: “Ngoan lắm! Giờ ra làng chào mọi người nhé.”"
       HintSign: 
       HintLevel: 3
   AfterFirstTime: {fileID: 11400000, guid: 85c9c5bc9c524da4b89a5f62616f6fb5, type: 2}

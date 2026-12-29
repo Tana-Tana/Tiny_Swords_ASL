@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
   Base: {fileID: 11400000, guid: 1c52c7c0a6a3e84489765aa54669bc87, type: 2}
   Data:
-    Title: "C\u1EA3nh 2 \xB7 Sau M01: HELLO, YES"
+    Title: "C\u1EA3nh 2 \xB7 Sau M01: HELLO"
     Level: 1
     Exp: 20
     Coins: 10
@@ -30,15 +30,6 @@ MonoBehaviour:
     Signs:
     - Glyph: HELLO
       Fallback: 
-      Recent: oooo
-      OlderCorrect: 0
-      OlderWrong: 0
-      ConfusedWith: 
-      LastScore: 85
-      LastDay: 0
-      LearnedAt: "B\xE0 V\xFA"
-    - Glyph: HUNGRY
-      Fallback: YES
       Recent: oooo
       OlderCorrect: 0
       OlderWrong: 0

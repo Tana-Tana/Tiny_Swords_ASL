@@ -26,8 +26,8 @@ namespace SignQuest.Game.DemoTools.Editor
             });
             var m02 = Preset("C2_M02", s0, new PresetData
             {
-                Title = "Cảnh 2 · Sau M01: HELLO, YES", Level = 1, Exp = 20, Coins = 10, QuestId = "M02",
-                Signs = { S("HELLO", "oooo", at: "Bà Vú"), new PresetSign { Glyph = "HUNGRY", Fallback = "YES", Recent = "oooo", LearnedAt = "Bà Vú" } },
+                Title = "Cảnh 2 · Sau M01: HELLO", Level = 1, Exp = 20, Coins = 10, QuestId = "M02",
+                Signs = { S("HELLO", "oooo", at: "Bà Vú") },
                 Flags = { "done:camera:ok", "met:talk:ba-vu", "visited:lang-khoi-dau" },
                 HasPosition = true, Position = L.Villager1 + new Vector3(-1.2f, 0f), ElevationLevel = 0,
             });

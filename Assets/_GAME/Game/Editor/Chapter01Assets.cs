@@ -68,7 +68,7 @@ namespace SignQuest.Game.Editor
                 Step("Gặp ông lão bên hồ", "talk:ong-lao", 40, 20));
             var m01 = Quest("M01", "CHƯƠNG 0", "Buổi sáng ở làng", m02,
                 Step("Kiểm tra camera", CameraCheckFlow.EventId),
-                Step("Chào Bà Vú (HELLO, YES)", "talk:ba-vu", 20, 10, "Bà Vú: “Pim dậy rồi à? Lại đây với bà.”"));
+                Step("Chào Bà Vú (HELLO)", "talk:ba-vu", 20, 10, "Bà Vú: “Pim dậy rồi à? Lại đây với bà.”"));
             AssetDatabase.SaveAssets();
             return new[] { m01, m02, m03, m04, m05, m06, m07, m09, m10 };
         }
@@ -116,11 +116,9 @@ namespace SignQuest.Game.Editor
             var nanny = Dialogue("BaVu_M01", "Bà Vú", "M01 · Buổi sáng ở làng", again,
                 Line("“Pim dậy rồi à? Chào bà trước đã nào.”",
                     "Bà Vú: “Chào bà trước đã nào.” Ký đúng 3 lần để thêm HELLO vào Sổ.",
-                    Card("HELLO", "“Cháu chào bà ạ”", next: 1)),
-                Line("“Ngoan lắm! Đói không con?”",
-                    "Bà Vú hỏi “Đói không con?”. Học YES để trả lời bà.",
-                    Card("HUNGRY", "“Có ạ, cháu đói”", fallback: "YES",
-                        toast: "Bà Vú: “Vậy ăn sáng thôi! Ăn xong ra làng chào mọi người nhé.”")));
+                    // HUNGRY/YES is taught later: going straight from HELLO to a second sign made HELLO look unused.
+                    Card("HELLO", "“Cháu chào bà ạ”",
+                        toast: "Bà Vú: “Ngoan lắm! Giờ ra làng chào mọi người nhé.”")));
             Intro(nanny, "CHƯƠNG 0", "Người nuôi Pim từ nhỏ, hiểu Pim hơn ai hết.", "Nhà Bà Vú · Làng Khởi Đầu");
 
             var villager1 = Dialogue("DanLang1", "Dân làng", "M02 · Không ai hiểu", null,

@@ -208,5 +208,5 @@ MonoBehaviour:
     - {fileID: 8300000, guid: a288d02f472f49345be6aa8a0534f475, type: 3}
     Volume: 1
     PitchJitter: 0
-  MusicVolume: 0.6
-  SfxVolume: 1
+  MusicVolume: 0.45
+  SfxVolume: 0.5

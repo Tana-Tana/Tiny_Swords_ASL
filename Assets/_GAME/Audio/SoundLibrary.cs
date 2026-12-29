@@ -35,8 +35,8 @@ namespace SignQuest.Audio
         public const string ResourcePath = "SoundLibrary";
 
         public List<SoundEntry> Entries = new List<SoundEntry>();
-        [Range(0f, 1f)] public float MusicVolume = 0.6f;
-        [Range(0f, 1f)] public float SfxVolume = 1f;
+        [Range(0f, 1f)] public float MusicVolume = 0.45f;
+        [Range(0f, 1f)] public float SfxVolume = 0.5f;
 
         private static SoundLibrary cached;
 
