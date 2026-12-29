@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7627a0634eb2de243afd0da1ebd01505, type: 3}
+  m_Name: M07
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.QuestDefinition
+  Id: M07
+  Type: 0
+  Chapter: "CH\u01AF\u01A0NG 1"
+  Title: "Ng\xF4n Tay \u0111\u1EA7u ti\xEAn"
+  Next: {fileID: 11400000, guid: d0be99c2ebf41ea46a41022abe9b50d6, type: 2}
+  Steps:
+  - Text: "G\u1EB7p Ph\xE1p s\u01B0 Lam \u1EDF H\u1ECDc Vi\u1EC7n"
+    CompleteOn: talk:phap-su-lam
+    StartToast: 
+    RewardExp: 0
+    RewardCoins: 0
+  - Text: "H\u1ECDc ch\u1EEF O, F, H, P \u1EDF H\u1ECDc Vi\u1EC7n"
+    CompleteOn: academy:hoc-vien
+    StartToast: 
+    RewardExp: 120
+    RewardCoins: 50

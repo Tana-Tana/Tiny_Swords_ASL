@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7a2f315bd37ac04aaf3b77510ea0c75, type: 3}
+  m_Name: C7_S3
+  m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
+  Base: {fileID: 11400000, guid: a409a57ca66e33c4b909c23754eacc82, type: 2}
+  Data:
+    Title: "C\u1EA3nh 7 \xB7 Khu 2: l\xE2u \u0111\xE0i, tr\u01B0\u1EDBc H\u1ECDc
+      Vi\u1EC7n (M07)"
+    Level: 3
+    Exp: 90
+    Coins: 190
+    Day: 1
+    QuestId: M07
+    QuestStep: 0
+    RespawnId: save:den-ghi-nho
+    SkipTutorials: 1
+    Flags:
+    - done:save:den-ghi-nho
+    - done:open:cong-lau-dai
+    - met:talk:le-chon-ke-vi
+    - visited:lau-dai
+    Signs: []
+    HasPosition: 1
+    Position: {x: 18.5, y: 3, z: 0}
+    ElevationLevel: 1

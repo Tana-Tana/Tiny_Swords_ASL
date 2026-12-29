@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67ec7027fae883941b82f2e4d9138306, type: 3}
+  m_Name: lau-dai
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.RegionDefinition
+  Id: lau-dai
+  Name: "L\xE2u \u0110\xE0i B\xECnh Minh"
+  Subtitle: "Ch\u01B0\u01A1ng 1"
+  Chapter: "CH\u01AF\u01A0NG 1"
+  RecommendedLevel: 2
+  Points:
+  - Kind: 0
+    Name: "H\u1ECDc Vi\u1EC7n"
+    Detail: "D\u1EA1y ch\u1EEF O, F, H, P"
+    Hidden: 0
+  - Kind: 1
+    Name: "Ph\xE1p s\u01B0 Lam"
+    Detail: "Th\u1EA7y d\u1EA1y ch\u1EEF c\xE1i"
+    Hidden: 0
+  - Kind: 1
+    Name: "Quan ch\u1EE7 l\u1EC5"
+    Detail: "L\u1EC5 Ch\u1ECDn K\u1EBF V\u1ECB"
+    Hidden: 0

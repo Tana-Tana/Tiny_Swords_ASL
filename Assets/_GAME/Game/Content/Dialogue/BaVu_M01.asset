@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b26d336925ce2e4eb30aba7f8b58be3, type: 3}
+  m_Name: BaVu_M01
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.DialogueAsset
+  NpcName: "B\xE0 V\xFA"
+  Portrait: {fileID: 0}
+  IntroChapter: "CH\u01AF\u01A0NG 0"
+  IntroDescription: "Ng\u01B0\u1EDDi nu\xF4i Pim t\u1EEB nh\u1ECF, hi\u1EC3u Pim
+    h\u01A1n ai h\u1EBFt."
+  IntroLocation: "Nh\xE0 B\xE0 V\xFA \xB7 L\xE0ng Kh\u1EDFi \u0110\u1EA7u"
+  QuestLabel: "M01 \xB7 Bu\u1ED5i s\xE1ng \u1EDF l\xE0ng"
+  Lines:
+  - Text: "\u201CPim d\u1EADy r\u1ED3i \xE0? Ch\xE0o b\xE0 tr\u01B0\u1EDBc \u0111\xE3
+      n\xE0o.\u201D"
+    TeachContext: "B\xE0 V\xFA: \u201CCh\xE0o b\xE0 tr\u01B0\u1EDBc \u0111\xE3 n\xE0o.\u201D
+      K\xFD \u0111\xFAng 3 l\u1EA7n \u0111\u1EC3 th\xEAm HELLO v\xE0o S\u1ED5."
+    Choices:
+    - Sign: HELLO
+      FallbackSign: 
+      Meaning: "\u201CCh\xE1u ch\xE0o b\xE0 \u1EA1\u201D"
+      NextLine: -1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: "Bà Vú: “Ngoan lắm! Giờ ra làng chào mọi người nhé.”"
+      HintSign: 
+      HintLevel: 3
+  AfterFirstTime: {fileID: 11400000, guid: 85c9c5bc9c524da4b89a5f62616f6fb5, type: 2}

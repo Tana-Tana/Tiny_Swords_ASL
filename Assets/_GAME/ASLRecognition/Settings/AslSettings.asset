@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2fc66c7a5f827f45a627060022bbde4, type: 3}
+  m_Name: AslSettings
+  m_EditorClassIdentifier: ASL.Runtime::AslRecognition.AslSettings
+  editorLaunchMode: 1
+  playerLaunchMode: 0
+  pythonExecutable: python
+  pythonServerDir: ASLServer~
+  editorBundledExePath: ASLServer~/dist/asl_server/asl_server.exe
+  bundledExeRelativePath: ASLServer/asl_server.exe
+  externalPort: 8765
+  startupTimeoutSec: 180
+  responseTimeoutSec: 5
+  cameraDeviceName: 
+  requestedWidth: 640
+  requestedHeight: 480
+  requestedFps: 30
+  targetSendFps: 30
+  maxFramesInFlight: 2
+  jpegQuality: 75
+  alphabet:
+    minConfidence: 0.8
+    stableFrames: 8
+    ignoredLabels:
+    - nothing
+  wordsMinConfidence: 0.5
+  wordsEarlyMinConfidence: 0.9
+  wordsEarlyAcceptProbability: 0.8

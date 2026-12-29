@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b26d336925ce2e4eb30aba7f8b58be3, type: 3}
+  m_Name: BaVu_Again
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.DialogueAsset
+  NpcName: "B\xE0 V\xFA"
+  Portrait: {fileID: 0}
+  IntroChapter: 
+  IntroDescription: 
+  IntroLocation: 
+  QuestLabel: 
+  Lines:
+  - Text: "\u201C\u0110i c\u1EA9n th\u1EADn nh\xE9 ch\xE1u! Vi\u1EC7c ti\u1EBFp theo
+      \u1EDF g\xF3c ph\u1EA3i m\xE0n h\xECnh \u0111\u1EA5y.\u201D"
+    TeachContext: 
+    Choices:
+    - Sign: HELLO
+      FallbackSign: 
+      Meaning: "\u201CV\xE2ng, ch\xE0o b\xE0\u201D"
+      NextLine: -1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: "B\xE0 V\xFA c\u01B0\u1EDDi hi\u1EC1n."
+      HintSign: 
+      HintLevel: 3
+    - Sign: THANK-YOU
+      FallbackSign: 
+      Meaning: "\u201CC\u1EA3m \u01A1n b\xE0\u201D"
+      NextLine: -1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: "B\xE0 V\xFA: \u201CNgoan l\u1EAFm!\u201D"
+      HintSign: 
+      HintLevel: 3
+  AfterFirstTime: {fileID: 0}

@@ -1,0 +1,257 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c02dbd2107784e4ab6df29933fa6a44, type: 3}
+  m_Name: CombatFxLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::CombatFxLibrary
+  Entries:
+  - Key: notice
+    Prefab: {fileID: 1501396549107500, guid: 05541640f4492734a88f2b15963e15d2, type: 3}
+    Scale: 1.1
+  - Key: engage
+    Prefab: {fileID: 102696, guid: 185035e4680c4b344b62bf5ace4674b8, type: 3}
+    Scale: 0.45
+  - Key: charge.normal
+    Prefab: {fileID: 147226, guid: 4d496338295339f4ab150256f9d9f4b7, type: 3}
+    Scale: 0.35
+  - Key: charge.strong
+    Prefab: {fileID: 162722, guid: 1fc71432c1bd537489e1be6246b56973, type: 3}
+    Scale: 0.4
+  - Key: charge.perfect
+    Prefab: {fileID: 162722, guid: 1fc71432c1bd537489e1be6246b56973, type: 3}
+    Scale: 0.5
+  - Key: aura.perfect
+    Prefab: {fileID: 9158635742410941698, guid: 0767fdb081295684aa29dc66fa58825d, type: 3}
+    Scale: 0.35
+  - Key: missile.normal
+    Prefab: {fileID: 151808, guid: 5d6f0dd615584fe4a813ab93edc17b31, type: 3}
+    Scale: 0.35
+  - Key: missile.strong
+    Prefab: {fileID: 147436, guid: 3b671081e44be1c4aa4355e8ba6e8a5e, type: 3}
+    Scale: 0.55
+  - Key: missile.perfect
+    Prefab: {fileID: 109530, guid: 8a30595d8f5ffe244b5b70512f0dc5fc, type: 3}
+    Scale: 0.65
+  - Key: impact.normal
+    Prefab: {fileID: 163420, guid: acee4f4e191fea8479aad0b4b8e1dc18, type: 3}
+    Scale: 0.55
+  - Key: impact2.normal
+    Prefab: {fileID: 127072, guid: 7f45705f5f30d8a45af0fc2eb8c8998a, type: 3}
+    Scale: 0.6
+  - Key: impact.strong
+    Prefab: {fileID: 183892, guid: 77aff4f1c9d07704bafd856e02a46ac9, type: 3}
+    Scale: 0.7
+  - Key: impact2.strong
+    Prefab: {fileID: 113576, guid: 471088445f741e64c82f447ba7849c30, type: 3}
+    Scale: 0.7
+  - Key: word.strong
+    Prefab: {fileID: 107418, guid: ea6edc3a0a047a243a9ec62ca1655977, type: 3}
+    Scale: 0.55
+  - Key: impact.perfect
+    Prefab: {fileID: 1584072632792008, guid: 1051d24fbeade004b822fcf10b6251de, type: 3}
+    Scale: 0.85
+  - Key: impact2.perfect
+    Prefab: {fileID: 1573447895519926, guid: f2bb6fbe63bfed24f8ee027776bfed73, type: 3}
+    Scale: 0.85
+  - Key: word.perfect
+    Prefab: {fileID: 189656, guid: 30a1ca85182ce3e439e8d6cb843ab9ad, type: 3}
+    Scale: 0.65
+  - Key: pillar.perfect
+    Prefab: {fileID: 183926, guid: 96d8221c1bb8b404fb8cd7080f372017, type: 3}
+    Scale: 0.55
+  - Key: stun
+    Prefab: {fileID: 109542, guid: 2ed06ab528b7c474eb9246421cd7c791, type: 3}
+    Scale: 0.3
+  - Key: death
+    Prefab: {fileID: 1952401866494552, guid: 3b29510e1c74e434b9ae0a1cf2087d84, type: 3}
+    Scale: 0.45
+  - Key: death2
+    Prefab: {fileID: 1503414589296656, guid: 505f0a9187a0d514ca9afdc34c51a984, type: 3}
+    Scale: 0.45
+  - Key: victory
+    Prefab: {fileID: 5986565895683014295, guid: 01da1ea694d5825418e940e2029741ed, type: 3}
+    Scale: 0.35
+  - Key: player.hurt
+    Prefab: {fileID: 107336, guid: 3547e5e490f502041ae6e8a59042e4bd, type: 3}
+    Scale: 0.4
+  - Key: dash
+    Prefab: {fileID: 147324, guid: c51e34914bd18ff4880b11005334182e, type: 3}
+    Scale: 0.25
+  - Key: s.fire.charge
+    Prefab: {fileID: 162722, guid: 1fc71432c1bd537489e1be6246b56973, type: 3}
+    Scale: 0.45
+  - Key: s.fire.fly
+    Prefab: {fileID: 147436, guid: 3b671081e44be1c4aa4355e8ba6e8a5e, type: 3}
+    Scale: 0.8
+  - Key: s.fire.big
+    Prefab: {fileID: 150222, guid: 9f03f372adf02874cb666857a9f97abd, type: 3}
+    Scale: 0.8
+  - Key: s.fire.hit
+    Prefab: {fileID: 130848, guid: d16221e794fe16e4e8994a7f8c770561, type: 3}
+    Scale: 1
+  - Key: s.fire.hit2
+    Prefab: {fileID: 184608, guid: 9edc33f62cf3ae849badc4cc12fe5f8a, type: 3}
+    Scale: 0.8
+  - Key: s.meteor.charge
+    Prefab: {fileID: 171722, guid: 8f3db2ef4b3fd674eafb97a117b99408, type: 3}
+    Scale: 0.45
+  - Key: s.meteor.fly
+    Prefab: {fileID: 1692925882083106, guid: d2e12f11e1f9a8f41a018e2f56fd9589, type: 3}
+    Scale: 1.3
+  - Key: s.meteor.big
+    Prefab: {fileID: 130346, guid: 07bf9ced87963e24299c2c2a22bfeeb6, type: 3}
+    Scale: 0.8
+  - Key: s.meteor.hit
+    Prefab: {fileID: 1636806931387756, guid: 448e8d4f82f29da4298ec7ad31825184, type: 3}
+    Scale: 1.1
+  - Key: s.meteor.hit2
+    Prefab: {fileID: 195466, guid: 56c3274d2f9ec214ab584a80b5ce2d6d, type: 3}
+    Scale: 0.9
+  - Key: s.meteor.after
+    Prefab: {fileID: 187952, guid: c05e92eaee7a00844867e5edc8e0dde1, type: 3}
+    Scale: 1.1
+  - Key: s.poison.charge
+    Prefab: {fileID: 119634, guid: 8d2980ba5e59f33419a0275c1ec29e38, type: 3}
+    Scale: 0.45
+  - Key: s.poison.fly
+    Prefab: {fileID: 189946, guid: 08fba7ace305c404da9c77c309850d22, type: 3}
+    Scale: 0.8
+  - Key: s.poison.big
+    Prefab: {fileID: 136800, guid: 50c0d8c73dfeed248826c384c274984d, type: 3}
+    Scale: 0.8
+  - Key: s.poison.hit
+    Prefab: {fileID: 1498603475414312, guid: d2c389d721b3e97408fddc78db6e4cc0, type: 3}
+    Scale: 0.8
+  - Key: s.poison.hit2
+    Prefab: {fileID: 160890, guid: 81a6215dbf618d84cae2c6907f947094, type: 3}
+    Scale: 0.9
+  - Key: s.poison.after
+    Prefab: {fileID: 167252, guid: e7c3a9353c0302b4cb1fab702e1db14f, type: 3}
+    Scale: 0.8
+  - Key: s.thunder.charge
+    Prefab: {fileID: 147226, guid: 4d496338295339f4ab150256f9d9f4b7, type: 3}
+    Scale: 0.45
+  - Key: s.thunder.fly
+    Prefab: {fileID: 190666, guid: 992c31aa5088a9649851c996f2a08b7e, type: 3}
+    Scale: 0.7
+  - Key: s.thunder.big
+    Prefab: {fileID: 134878, guid: 6d8229e80027fc54195fba9200a99df5, type: 3}
+    Scale: 0.6
+  - Key: s.thunder.hit
+    Prefab: {fileID: 138478, guid: ca22a39cb3cd5934eb44c379371b2cbb, type: 3}
+    Scale: 1
+  - Key: s.thunder.hit2
+    Prefab: {fileID: 121496, guid: 5e8a137808d7d374487f34e236c723db, type: 3}
+    Scale: 1
+  - Key: s.thunder.after
+    Prefab: {fileID: 189236, guid: 8b80f8497c25823439546e7fbb1d81a9, type: 3}
+    Scale: 0.8
+  - Key: s.dark.charge
+    Prefab: {fileID: 147226, guid: 4d496338295339f4ab150256f9d9f4b7, type: 3}
+    Scale: 0.45
+  - Key: s.dark.fly
+    Prefab: {fileID: 121954, guid: c849c99816049e5458f41c3e3ccf118c, type: 3}
+    Scale: 0.9
+  - Key: s.dark.big
+    Prefab: {fileID: 160086, guid: c217f262fea9e90468154f70d667707c, type: 3}
+    Scale: 0.8
+  - Key: s.dark.hit
+    Prefab: {fileID: 1678425991723802, guid: bdda79c7e5a594b4a87b7dc93cd73e99, type: 3}
+    Scale: 1.1
+  - Key: s.dark.hit2
+    Prefab: {fileID: 150606, guid: 625165fb93553b14f8ed057807ed752a, type: 3}
+    Scale: 1
+  - Key: s.dark.after
+    Prefab: {fileID: 1219628413666864, guid: 603b7f589d2adc446ae6f20ac3b637b5, type: 3}
+    Scale: 0.7
+  - Key: s.frost.charge
+    Prefab: {fileID: 147226, guid: 4d496338295339f4ab150256f9d9f4b7, type: 3}
+    Scale: 0.45
+  - Key: s.frost.fly
+    Prefab: {fileID: 160792, guid: 7e9a3591984cda1499dc675622a57b0b, type: 3}
+    Scale: 0.8
+  - Key: s.frost.big
+    Prefab: {fileID: 122924, guid: 02602c03e3a632f44a268976f34add18, type: 3}
+    Scale: 0.8
+  - Key: s.frost.hit
+    Prefab: {fileID: 153912, guid: 932046b7eaf3b554f8d74c81e2f00558, type: 3}
+    Scale: 1.1
+  - Key: s.frost.hit2
+    Prefab: {fileID: 196790, guid: c4687addc3c65b24aab69e2c9efa22c5, type: 3}
+    Scale: 0.8
+  - Key: s.frost.after
+    Prefab: {fileID: 1664354186237286, guid: d24d32ae7abae424080a26044bf04ea0, type: 3}
+    Scale: 1
+  - Key: ko.nova
+    Prefab: {fileID: 115286, guid: ec1c5863f61e8ff4a84dbdb8a282a7ac, type: 3}
+    Scale: 0.9
+  - Key: ko.pillar
+    Prefab: {fileID: 183926, guid: 96d8221c1bb8b404fb8cd7080f372017, type: 3}
+    Scale: 0.9
+  - Key: ko.ring
+    Prefab: {fileID: 5986565895683014295, guid: 01da1ea694d5825418e940e2029741ed, type: 3}
+    Scale: 0.8
+  - Key: ko.confetti
+    Prefab: {fileID: 129898, guid: 36bdc02b23d9ca94d93bd715c0cca5c0, type: 3}
+    Scale: 0.7
+  - Key: ko.word
+    Prefab: {fileID: 1198724786340194, guid: 0898b572f28fb32439fbe4be9a9beb52, type: 3}
+    Scale: 0.8
+  - Key: loot.coins
+    Prefab: {fileID: 143964, guid: 09d9de58ef3bf5444ac94afa0e6013cb, type: 3}
+    Scale: 0.6
+  - Key: loot.glow
+    Prefab: {fileID: 9158635742410941698, guid: 0767fdb081295684aa29dc66fa58825d, type: 3}
+    Scale: 0.45
+  - Key: loot.spark
+    Prefab: {fileID: 1503414589296656, guid: 505f0a9187a0d514ca9afdc34c51a984, type: 3}
+    Scale: 0.3
+  - Key: chest.rays
+    Prefab: {fileID: 194664, guid: f4ee46380c4b7d04fa62d89e6d9d310c, type: 3}
+    Scale: 0.5
+  - Key: chest.unbox
+    Prefab: {fileID: 1878065821641386, guid: 4bea99a565142254d9c238e986b159a1, type: 3}
+    Scale: 0.5
+  - Key: chest.coins
+    Prefab: {fileID: 173868, guid: 5a3799b600abe864c951d14b93a92752, type: 3}
+    Scale: 0.5
+  - Key: chest.sparkle
+    Prefab: {fileID: 177676, guid: 460ec3e3d006c254b831a1a92d30ed3e, type: 3}
+    Scale: 0.4
+  - Key: levelup.nova
+    Prefab: {fileID: 5986565895683014295, guid: 01da1ea694d5825418e940e2029741ed, type: 3}
+    Scale: 0.45
+  - Key: respawn
+    Prefab: {fileID: 1250201152801508, guid: dd46de4320f3d1b4087b5f9c0a24ab36, type: 3}
+    Scale: 1
+  - Key: respawn2
+    Prefab: {fileID: 161470, guid: ef2fdb9a8a7d35c448dae6d056e9b1e7, type: 3}
+    Scale: 0.7
+  - Key: heal.field
+    Prefab: {fileID: 108808, guid: 5128d0fb523fca6439fa131a1063c074, type: 3}
+    Scale: 0.5
+  - Key: heal.tick
+    Prefab: {fileID: 105942, guid: ff672eaca96d32c419d7a1f1b0346e8d, type: 3}
+    Scale: 0.45
+  - Key: heal.burst
+    Prefab: {fileID: 185744, guid: b88a52d0de3924c4db6011de30ecccd0, type: 3}
+    Scale: 0.5
+  - Key: goblin.slam
+    Prefab: {fileID: 195466, guid: 56c3274d2f9ec214ab584a80b5ce2d6d, type: 3}
+    Scale: 0.4
+  - Key: goblin.dust
+    Prefab: {fileID: 107336, guid: 3547e5e490f502041ae6e8a59042e4bd, type: 3}
+    Scale: 0.5
+  - Key: impact.flash
+    Prefab: {fileID: 1765137710588814, guid: 6bea1543e5b3fca40a6c415bb1ecabe3, type: 3}
+    Scale: 0.4
+  PraiseFont: {fileID: 11400000, guid: 6a4910e21627feb4fa1fe1ef12c74399, type: 2}
+  BodyFont: {fileID: 11400000, guid: 6a4910e21627feb4fa1fe1ef12c74399, type: 2}

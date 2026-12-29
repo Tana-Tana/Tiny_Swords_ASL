@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b203070ff1451ea4d9aaeb763359e0f5, type: 3}
+  m_Name: NO
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.SignDefinition
+  Glyph: NO
+  Kind: 1
+  Meaning: "\u201Ckh\xF4ng\u201D"
+  Handshape: "Ng\xF3n tr\u1ECF v\xE0 ng\xF3n gi\u1EEFa du\u1ED7i, ng\xF3n c\xE1i
+    \u0111\u1ED1i di\u1EC7n"
+  Location: "Tr\u01B0\u1EDBc ng\u1EF1c"
+  Movement: "Ch\u1EADp hai ng\xF3n v\xE0o ng\xF3n c\xE1i m\u1ED9t hai l\u1EA7n, nh\u01B0
+    c\xE1i m\u1ECF kh\xE9p l\u1EA1i"
+  Hints: []
+  Confusables: []
+  Tier: 0
+  EnabledInGame: 1
+  ModelSupported: 1
+  SeenAt: "B\xE0 V\xFA"

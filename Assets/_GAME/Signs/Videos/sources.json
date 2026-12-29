@@ -1,0 +1,514 @@
+{
+  "A": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "AIRPLANE": {
+    "kind": "word",
+    "source": "jwpiemwE5Qs"
+  },
+  "ALLIGATOR": {
+    "kind": "word",
+    "source": "fe8_PKtzrvU"
+  },
+  "ANOTHER": {
+    "kind": "word",
+    "source": "1LOt-sU8c60"
+  },
+  "APPLE": {
+    "kind": "word",
+    "source": "3wIiujOP6Ag"
+  },
+  "B": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "BALLOON": {
+    "kind": "word",
+    "source": "ymtzU09GfmU"
+  },
+  "BATH": {
+    "kind": "word",
+    "source": "r8wxFtDjU5Y"
+  },
+  "BED": {
+    "kind": "word",
+    "source": "RnbIsdsBc5Y"
+  },
+  "BIRD": {
+    "kind": "word",
+    "source": "o9GSFqvikro"
+  },
+  "BLOW": {
+    "kind": "word",
+    "source": "l03QZUK3EAA"
+  },
+  "BOAT": {
+    "kind": "word",
+    "source": "n6-cBztjHb0"
+  },
+  "BROTHER": {
+    "kind": "word",
+    "source": "G0fzmn3pQng"
+  },
+  "C": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "CALL": {
+    "kind": "word",
+    "source": "-lVDTbAkh84"
+  },
+  "CAR": {
+    "kind": "word",
+    "source": "mw7FVp7872k"
+  },
+  "CAT": {
+    "kind": "word",
+    "source": "Pb0K73Dx7uM"
+  },
+  "CHAIR": {
+    "kind": "word",
+    "source": "xNrwgoCz9SU"
+  },
+  "CHILD": {
+    "kind": "word",
+    "source": "32hgy9NSs7k"
+  },
+  "CHOCOLATE": {
+    "kind": "word",
+    "source": "pxyi6YW8gOE"
+  },
+  "CLEAN": {
+    "kind": "word",
+    "source": "2PeTh4Ym048"
+  },
+  "CLOUD": {
+    "kind": "word",
+    "source": "FT17b-fyP4o"
+  },
+  "D": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "DOG": {
+    "kind": "word",
+    "source": "IbpJtH_QssM"
+  },
+  "DRINK": {
+    "kind": "word",
+    "source": "LqJM7wcUixQ"
+  },
+  "E": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "ELEPHANT": {
+    "kind": "word",
+    "source": "0EYc8pG0F8s"
+  },
+  "EMPTY": {
+    "kind": "word",
+    "source": "HaB-QtL36VY"
+  },
+  "F": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "FAST": {
+    "kind": "word",
+    "source": "Zkp9QaiusDA"
+  },
+  "FATHER": {
+    "kind": "word",
+    "source": "UnAiMqWCzNs"
+  },
+  "FIND": {
+    "kind": "word",
+    "source": "VSIslS_vN5w"
+  },
+  "FINE": {
+    "kind": "word",
+    "source": "vRnh4Gtg-Lk"
+  },
+  "FINISH": {
+    "kind": "word",
+    "source": "gYB8ji01BLo"
+  },
+  "FIRST": {
+    "kind": "word",
+    "source": "tZ04_s30aXY"
+  },
+  "FISH": {
+    "kind": "word",
+    "source": "3xKLhk4NgCs"
+  },
+  "FLAG": {
+    "kind": "word",
+    "source": "3weRyM3RjHY"
+  },
+  "FLOWER": {
+    "kind": "word",
+    "source": "33DHyOmJN1Y"
+  },
+  "FRENCH-FRIES": {
+    "kind": "word",
+    "source": "ggo7f9YBkwY"
+  },
+  "G": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "GIRAFFE": {
+    "kind": "word",
+    "source": "EfB-Nk1GjDQ"
+  },
+  "GIVE": {
+    "kind": "word",
+    "source": "U5p42-d-buw"
+  },
+  "GO": {
+    "kind": "word",
+    "source": "UFGkxpLmFyE"
+  },
+  "GOODBYE": {
+    "kind": "word",
+    "source": "4e14uNAn2Ao"
+  },
+  "H": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "HAT": {
+    "kind": "word",
+    "source": "3xNKnBbX6aA"
+  },
+  "HELICOPTER": {
+    "kind": "word",
+    "source": "hdiSoTueeN0"
+  },
+  "HELLO": {
+    "kind": "word",
+    "source": "FVjpLa8GqeM"
+  },
+  "HIDE": {
+    "kind": "word",
+    "source": "yZ8Uwt2-21o"
+  },
+  "HIGH": {
+    "kind": "word",
+    "source": "GwOuxP6lSuE"
+  },
+  "HOME": {
+    "kind": "word",
+    "source": "WSHD1XX7kWk"
+  },
+  "HORSE": {
+    "kind": "word",
+    "source": "rPRHSWtuCyg"
+  },
+  "HOT": {
+    "kind": "word",
+    "source": "00cPyUsrC6M"
+  },
+  "HUNGRY": {
+    "kind": "word",
+    "source": "8ZOUoDZkAoQ"
+  },
+  "I": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "J": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "JACKET": {
+    "kind": "word",
+    "source": "RhHvcp1K0-g"
+  },
+  "JUMP": {
+    "kind": "word",
+    "source": "yCL4l8WBMVo"
+  },
+  "K": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "L": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "LAMP": {
+    "kind": "word",
+    "source": "KOKG7jy8Loo"
+  },
+  "LATER": {
+    "kind": "word",
+    "source": "X4003aEoiWo"
+  },
+  "LION": {
+    "kind": "word",
+    "source": "XE7nYK91cBY"
+  },
+  "LOUD": {
+    "kind": "word",
+    "source": "oJXUGrQFYGY"
+  },
+  "M": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "MAKE": {
+    "kind": "word",
+    "source": "p6rl9JZSYXw"
+  },
+  "MANY": {
+    "kind": "word",
+    "source": "cQ1qzHFN5Oo"
+  },
+  "MILK": {
+    "kind": "word",
+    "source": "PRtOyut96Ps"
+  },
+  "MOON": {
+    "kind": "word",
+    "source": "vtl8Wc8XCbk"
+  },
+  "MORNING": {
+    "kind": "word",
+    "source": "iH8N44QMh7c"
+  },
+  "MOTHER": {
+    "kind": "word",
+    "source": "qUkCg3rtEws"
+  },
+  "N": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "NO": {
+    "kind": "word",
+    "source": "QJXKaOSyl4o"
+  },
+  "Nothing": {
+    "kind": "letter",
+    "source": "zhCTyufusjs"
+  },
+  "O": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "OPEN": {
+    "kind": "word",
+    "source": "LEWPXaskrJk"
+  },
+  "OUTSIDE": {
+    "kind": "word",
+    "source": "Usx2lHs8rM8"
+  },
+  "OWL": {
+    "kind": "word",
+    "source": "uNMrZeLfl6M"
+  },
+  "P": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "PERSON": {
+    "kind": "word",
+    "source": "RXX7T4-saPs"
+  },
+  "PIG": {
+    "kind": "word",
+    "source": "WaW7OJUi_nc"
+  },
+  "PIZZA": {
+    "kind": "word",
+    "source": "SKvUSPcLhO0"
+  },
+  "PLEASE": {
+    "kind": "word",
+    "source": "rnb9FxPO7is"
+  },
+  "POLICE": {
+    "kind": "word",
+    "source": "aPcjl3P94xc"
+  },
+  "PUZZLE": {
+    "kind": "word",
+    "source": "_bnjRuWKWmg"
+  },
+  "Q": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "R": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "RAIN": {
+    "kind": "word",
+    "source": "Bk4w3wvvehE"
+  },
+  "READ": {
+    "kind": "word",
+    "source": "Ae98aQIiVZo"
+  },
+  "REFRIGERATOR": {
+    "kind": "word",
+    "source": "LOW8ZIaAJ-c"
+  },
+  "S": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "SCISSORS": {
+    "kind": "word",
+    "source": "NntEm9lv8jw"
+  },
+  "SHHH": {
+    "kind": "word",
+    "source": "fRs8c1JCans"
+  },
+  "SHIRT": {
+    "kind": "word",
+    "source": "4ln_5SQd__w"
+  },
+  "SHOE": {
+    "kind": "word",
+    "source": "m3GGRM0ZTBY"
+  },
+  "SICK": {
+    "kind": "word",
+    "source": "NBqpHJiufXU"
+  },
+  "SLEEP": {
+    "kind": "word",
+    "source": "dXEqaWSEztY"
+  },
+  "STAIRS": {
+    "kind": "word",
+    "source": "9DqCkM3lwmE"
+  },
+  "STAY": {
+    "kind": "word",
+    "source": "QmbOr-8K_Kw"
+  },
+  "STORE": {
+    "kind": "word",
+    "source": "CPp1UOM-olA"
+  },
+  "STORY": {
+    "kind": "word",
+    "source": "Jh5b7ZN3r9U"
+  },
+  "STUCK": {
+    "kind": "word",
+    "source": "XqpsPBnD-Qg"
+  },
+  "SUN": {
+    "kind": "word",
+    "source": "AjJTLUhIHww"
+  },
+  "Space": {
+    "kind": "letter",
+    "source": "hggKBaHjBL8"
+  },
+  "T": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "THANK-YOU": {
+    "kind": "word",
+    "source": "2W0BDFUjsG0"
+  },
+  "TIGER": {
+    "kind": "word",
+    "source": "lycddffIYVc"
+  },
+  "TIME": {
+    "kind": "word",
+    "source": "RG-pD4onuDE"
+  },
+  "TOMORROW": {
+    "kind": "word",
+    "source": "xqKpafvUdZw"
+  },
+  "TOUCH": {
+    "kind": "word",
+    "source": "ZF9qBf02iE0"
+  },
+  "TOY": {
+    "kind": "word",
+    "source": "ptXKQP3089c"
+  },
+  "TREE": {
+    "kind": "word",
+    "source": "DMdPpkiUJso"
+  },
+  "TV": {
+    "kind": "word",
+    "source": "XH8-L7NjeNY"
+  },
+  "U": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "V": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "VACUUM": {
+    "kind": "word",
+    "source": "YvYI4AftJPo"
+  },
+  "W": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "WAIT": {
+    "kind": "word",
+    "source": "D-zw_kLwYzI"
+  },
+  "WAKE": {
+    "kind": "word",
+    "source": "0n0eQSCS3Ow"
+  },
+  "WATER": {
+    "kind": "word",
+    "source": "QDlDLqvdApI"
+  },
+  "WE": {
+    "kind": "word",
+    "source": "DJU9Vnthfqk"
+  },
+  "WHERE": {
+    "kind": "word",
+    "source": "p476xgjJAZE"
+  },
+  "X": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "Y": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "YES": {
+    "kind": "word",
+    "source": "0usayvOXzHo"
+  },
+  "Z": {
+    "kind": "letter",
+    "source": "DBQINq0SsAw"
+  },
+  "ZEBRA": {
+    "kind": "word",
+    "source": "7V2SHSazYN8"
+  },
+  "ZIPPER": {
+    "kind": "word",
+    "source": "1Pa-ysrttic"
+  }
+}

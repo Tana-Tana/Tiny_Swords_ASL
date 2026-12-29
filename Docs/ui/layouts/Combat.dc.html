@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đánh quái / Mở rương</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&amp;family=Pixelify+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; font-family: 'Be Vietnam Pro', sans-serif; color: #2B1D12; background: #5E8A50">
+
+<div style="position: absolute; left: 140px; top: 120px; width: 70px; height: 70px; border-radius: 50%; background: #3F7A3A"></div>
+<div style="position: absolute; left: 980px; top: 90px; width: 60px; height: 60px; border-radius: 50%; background: #356B31"></div>
+<div style="position: absolute; left: 260px; top: 520px; width: 54px; height: 54px; border-radius: 50%; background: #3F7A3A"></div>
+<div style="position: absolute; left: 470px; top: 400px; width: 40px; height: 52px; background: #F4E7C9; border: 3px solid #3B2A1E; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px">Pim</div>
+
+<sc-if value="{{isMonster}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 590px; top: 300px; width: 52px; height: 60px; background: #6E5A4A; border: 3px solid #1A1410; border-radius: 6px; color: #F4E7C9; font-size: 10px; display: flex; align-items: center; justify-content: center">goblin</div>
+<div style="position: absolute; left: 690px; top: 360px; width: 48px; height: 56px; background: #6E5A4A; border: 3px solid #1A1410; border-radius: 6px; color: #F4E7C9; font-size: 10px; display: flex; align-items: center; justify-content: center">goblin</div>
+</sc-if>
+<sc-if value="{{isChest}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 580px; top: 300px; width: 84px; height: 62px; background: #A06A3C; border: 4px solid #4E3520; border-radius: 8px 8px 4px 4px; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><div style="width: 34px; height: 24px; background: #F4E7C9; border: 2px solid #4E3520; border-radius: 4px; font-size: 8px; display: flex; align-items: center; justify-content: center">[icon]</div></div>
+</sc-if>
+
+<sc-if value="{{idle}}" hint-placeholder-val="{{true}}">
+<button onClick="{{engage}}" style="position: absolute; left: 556px; top: 236px; background: #F4E7C9; border: 3px solid #3B2A1E; border-radius: 10px; box-shadow: 0 4px 0 #3B2A1E; padding: 8px 14px; display: flex; align-items: center; gap: 8px; font-family: inherit; color: #2B1D12">
+<span style="font-size: 13px; font-weight: 800; background: #3B2A1E; color: #F4E7C9; border-radius: 4px; padding: 2px 8px">F</span>
+<span style="font-size: 14px; font-weight: 600">{{idleLabel}}</span>
+</button>
+<div style="position: absolute; left: 20px; top: 20px; display: flex; flex-direction: column; gap: 6px">
+<div style="width: 240px; height: 18px; background: #2A1F18; border-radius: 4px; position: relative; overflow: hidden"><div style="width: 78%; height: 100%; background: #B3261E"></div><div style="position: absolute; inset: 0; padding-left: 8px; font-size: 11px; font-weight: 800; color: #FFFFFF; display: flex; align-items: center">HP 78 / 100</div></div>
+<div style="font-size: 12px; color: #FFFFFF; font-weight: 600">Bảng ký hiệu chỉ hiện khi bấm F</div>
+</div>
+<div style="position: absolute; right: 20px; bottom: 20px; width: 288px; height: 216px; background: #11161F; border: 3px solid #3B2A1E; border-radius: 12px; box-sizing: border-box; overflow: hidden">
+<svg width="282" height="210" viewBox="0 0 320 238" style="display: block"><ellipse cx="160" cy="96" rx="40" ry="48" fill="#262E3F"></ellipse><path d="M60 238 C70 170 120 150 160 150 C200 150 250 170 260 238 Z" fill="#262E3F"></path></svg>
+<div style="position: absolute; left: 8px; top: 8px; font-size: 10px; font-weight: 800; color: #8FD3DC">CAM</div>
+</div>
+</sc-if>
+
+<sc-if value="{{engaged}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; background: rgba(12, 16, 26, 0.62)"></div>
+
+<div style="position: absolute; left: 24px; top: 20px; display: flex; gap: 12px; align-items: center">
+<div style="font-family: 'Pixelify Sans', monospace; font-size: 26px; font-weight: 700; color: #F2C25B; letter-spacing: 0.04em">{{modeTitle}}</div>
+<div style="font-size: 12px; background: #23707A; color: #FFFFFF; padding: 4px 10px; border-radius: 999px; font-weight: 600">{{modeTag}}</div>
+</div>
+<button onClick="{{leave}}" style="position: absolute; right: 24px; top: 20px; height: 36px; padding: 0 12px; background: #1E2840; border: 2px solid #F4E7C9; border-radius: 8px; color: #F4E7C9; font-family: inherit; font-size: 12px; font-weight: 600">Esc · thoát</button>
+<sc-if value="{{isMonster}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 24px; top: 62px; width: 520px; height: 10px; background: #1A1F2B; border-radius: 4px; overflow: hidden"><div style="width: 64%; height: 100%; background: #F2C25B"></div></div>
+<div style="position: absolute; left: 24px; top: 78px; font-size: 11px; color: #C9D2DE">Thời gian ×0,25 · quái ra đòn sau 3,2 s</div>
+</sc-if>
+
+<div style="position: absolute; left: 24px; top: 108px; width: 330px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #1E2433; color: #F4E7C9; border: 3px solid #0B0E15; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 11px; color: #C9D2DE; font-weight: 600">MỤC TIÊU</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-weight: 800; font-size: 16px">{{targetName}}</span><span style="font-size: 12px">{{targetSub}}</span></div>
+<sc-if value="{{isMonster}}" hint-placeholder-val="{{true}}">
+<div style="height: 10px; background: #0B0E15; border-radius: 3px; overflow: hidden"><div style="width: 55%; height: 100%; background: #D9483F"></div></div>
+</sc-if>
+<sc-if value="{{isChest}}" hint-placeholder-val="{{false}}">
+<div style="width: 100%; height: 96px; background: #E0CBA0; border: 2px solid #4E3520; border-radius: 8px; color: #2B1D12; font-size: 11px; display: flex; align-items: center; justify-content: center; box-sizing: border-box">[Sprite rương · đóng]</div>
+</sc-if>
+<div style="font-size: 12px; color: #C9D2DE">Thưởng {{reward}}</div>
+</div>
+<div style="background: #1E2433; color: #F4E7C9; border: 3px solid #0B0E15; border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: 11px; font-weight: 600">
+<sc-for list="{{tiers}}" as="t" hint-placeholder-count="4">
+<div style="background: {{t.bg}}; padding: 6px 8px; border-radius: 6px; outline: {{t.outline}}">{{t.label}}</div>
+</sc-for>
+</div>
+<div style="width: 330px; height: 16px; background: #0B0E15; border-radius: 4px; position: relative; overflow: hidden"><div style="width: 62%; height: 100%; background: #B3261E"></div><div style="position: absolute; inset: 0; padding-left: 8px; font-size: 10px; font-weight: 800; color: #F4E7C9; display: flex; align-items: center">HP Pim 62 / 100</div></div>
+</div>
+
+<div style="position: absolute; left: 380px; top: 108px; width: 520px; height: 390px; background: #0B0E15; border: 4px solid #F2C25B; border-radius: 14px; overflow: hidden; box-sizing: border-box">
+<svg width="512" height="382" viewBox="0 0 320 240" style="display: block">
+<ellipse cx="150" cy="96" rx="40" ry="48" fill="#1E2535"></ellipse>
+<path d="M50 240 C60 170 110 150 150 150 C190 150 240 170 250 240 Z" fill="#1E2535"></path>
+<g transform="translate(150,90) scale(0.6)" fill="none" stroke="#8FD3DC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="100,180 80,160 84,128 96,112"></polyline>
+<polyline points="100,180 90,130 72,118 80,104"></polyline>
+<polyline points="100,180 104,128 90,116 94,104"></polyline>
+<polyline points="100,180 118,132 108,120 110,110"></polyline>
+<polyline points="100,180 128,140 122,130 124,122"></polyline>
+</g>
+</svg>
+<div style="position: absolute; left: 12px; top: 10px; display: flex; gap: 8px; align-items: center">
+<div style="width: 10px; height: 10px; border-radius: 50%; background: #D9483F"></div>
+<div style="font-size: 11px; font-weight: 800; color: #F4E7C9">ĐANG NHẬN DIỆN</div>
+</div>
+<div style="position: absolute; right: 12px; top: 10px; font-size: 11px; font-weight: 600; color: #8FD3DC">mirror · 30 fps</div>
+<div style="position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center">
+<div style="background: rgba(244, 231, 201, 0.95); color: #2B1D12; padding: 6px 12px; border-radius: 8px; display: flex; gap: 10px; align-items: center">
+<span style="font-size: 11px; font-weight: 600">Nhận được</span>
+<span style="font-family: 'Pixelify Sans', monospace; font-size: 20px; font-weight: 700">{{sign}}</span>
+</div>
+<div style="font-size: 11px; color: #C9D2DE">Giữ tay yên 0,4 s để chốt</div>
+</div>
+</div>
+
+<div style="position: absolute; left: 380px; top: 512px; width: 520px; background: #1E2433; color: #F4E7C9; border: 3px solid #0B0E15; border-radius: 10px; padding: 12px 16px; box-sizing: border-box; display: flex; gap: 18px; align-items: center">
+<div style="display: flex; flex-direction: column; align-items: center; width: 86px">
+<div style="font-size: 11px; color: #C9D2DE; font-weight: 600">SIGN SCORE</div>
+<div style="font-family: 'Pixelify Sans', monospace; font-size: 44px; font-weight: 700; color: #F2C25B; line-height: 1">84</div>
+<div style="font-size: 12px; font-weight: 800; color: #8FD3DC">{{scoreLabel}}</div>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 11px">
+<div style="display: flex; gap: 8px; align-items: center"><span style="width: 90px; color: #C9D2DE">Độ tin cậy c</span><div style="flex: 1; height: 8px; background: #0B0E15; border-radius: 3px; overflow: hidden"><div style="width: 88%; height: 100%; background: #8FD3DC"></div></div><span style="width: 28px; text-align: right">0,88</span></div>
+<div style="display: flex; gap: 8px; align-items: center"><span style="width: 90px; color: #C9D2DE">Độ ổn định s</span><div style="flex: 1; height: 8px; background: #0B0E15; border-radius: 3px; overflow: hidden"><div style="width: 86%; height: 100%; background: #8FD3DC"></div></div><span style="width: 28px; text-align: right">0,86</span></div>
+<div style="display: flex; gap: 8px; align-items: center"><span style="width: 90px; color: #C9D2DE">Tốc độ v</span><div style="flex: 1; height: 8px; background: #0B0E15; border-radius: 3px; overflow: hidden"><div style="width: 70%; height: 100%; background: #8FD3DC"></div></div><span style="width: 28px; text-align: right">0,70</span></div>
+</div>
+</div>
+<div style="position: absolute; left: 380px; top: 628px; width: 520px; font-size: 11px; color: #C9D2DE; text-align: center">Ký hiệu chưa có trong Sổ → mở popup Học ký hiệu mới trước, học xong quay lại đây</div>
+
+<div style="position: absolute; right: 24px; top: 108px; width: 330px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 11px; color: #C9D2DE; font-weight: 600">KÝ HIỆU CẦN KÝ</div>
+<div style="background: #F4E7C9; border: 4px solid #F2C25B; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; gap: 8px; align-items: center">
+<span style="font-size: 11px; font-weight: 800; background: #2B1D12; color: #F4E7C9; padding: 2px 8px; border-radius: 4px">{{kindBadge}}</span>
+<span style="font-size: 11px; font-weight: 800; color: #7A4F00">{{reason}}</span>
+</div>
+<div style="display: flex; gap: 14px; align-items: center">
+<div style="font-family: 'Pixelify Sans', monospace; font-size: {{glyphSize}}; font-weight: 700; line-height: 1">{{sign}}</div>
+<sc-if value="{{showPicture}}" hint-placeholder-val="{{false}}">
+<div style="width: 76px; height: 76px; background: #FFFFFF; border: 2px solid #3B2A1E; border-radius: 8px; font-size: 10px; display: flex; align-items: center; justify-content: center; text-align: center">[icon quả táo]</div>
+</sc-if>
+</div>
+<div style="font-size: 13px">{{meaning}}</div>
+</div>
+<div style="background: #FFF4DC; border: 2px dashed #B07A12; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.45"><b>Gợi ý mức 1:</b> {{hint}}</div>
+<div style="background: #23707A; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #FFFFFF; line-height: 1.45"><b>Hay nhầm:</b> {{confuse}}</div>
+<div style="display: flex; gap: 8px">
+<button style="flex: 1; height: 44px; background: #1E2840; border: 2px solid #F4E7C9; border-radius: 10px; color: #F4E7C9; font-family: inherit; font-size: 12px; font-weight: 600">Tab · video mẫu</button>
+<button style="flex: 1; height: 44px; background: #1E2840; border: 2px solid #F4E7C9; border-radius: 10px; color: #F4E7C9; font-family: inherit; font-size: 12px; font-weight: 600">Model nhận sai?</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"target":{"editor":"enum","options":["quai","ruong"],"default":"quai"},"startEngaged":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { engaged: null }; }
+  renderVals() {
+    const monster = (this.props.target ?? 'quai') === 'quai';
+    const engaged = this.state.engaged ?? (this.props.startEngaged ?? true);
+    const common = {
+      isMonster: monster, isChest: !monster, engaged, idle: !engaged,
+      engage: () => this.setState({ engaged: true }),
+      leave: () => this.setState({ engaged: false })
+    };
+    const on = '3px solid #F2C25B', off = 'none';
+    if (monster) return { ...common,
+      idleLabel: 'Đánh goblin',
+      modeTitle: 'SIGN STANCE', modeTag: 'Ký để ra đòn',
+      targetName: 'Goblin Torch', targetSub: 'Lv 3', reward: '5 coin · 20 EXP',
+      kindBadge: 'CHỮ CÁI', reason: 'ÔN ĐIỂM YẾU',
+      sign: 'T', glyphSize: '84px', showPicture: false, meaning: 'Chữ T',
+      hint: 'Nắm tay, ngón cái kẹp giữa ngón trỏ và ngón giữa.',
+      confuse: 'S (2 lần). Với S, ngón cái vắt ngang trước các ngón.',
+      scoreLabel: 'Đòn mạnh',
+      tiers: [
+        { label: '<60 · Tịt đòn', bg: '#4A2A2A', outline: off },
+        { label: '60–74 · Thường', bg: '#3A3F4F', outline: off },
+        { label: '75–89 · Mạnh', bg: '#23707A', outline: on },
+        { label: '90+ · Perfect', bg: '#7A5A12', outline: off }
+      ]
+    };
+    return { ...common,
+      idleLabel: 'Mở rương',
+      modeTitle: 'MỞ RƯƠNG', modeTag: 'Ký để giải khoá',
+      targetName: 'Rương Từ', targetSub: 'cạnh hồ (28, 36)', reward: '25 coin · 50 EXP',
+      kindBadge: 'TỪ', reason: 'ÔN ĐẾN HẠN · 8 ngày chưa dùng',
+      sign: 'APPLE', glyphSize: '48px', showPicture: true, meaning: '“quả táo”',
+      hint: 'Ngón trỏ cong, khớp ngón xoay trên má.',
+      confuse: 'Chưa ghi nhận cặp nhầm nào với từ này.',
+      scoreLabel: 'Mở',
+      tiers: [
+        { label: '<60 · Vẫn khoá', bg: '#4A2A2A', outline: off },
+        { label: '60–74 · Mở', bg: '#3A3F4F', outline: off },
+        { label: '75–89 · Mở', bg: '#23707A', outline: on },
+        { label: '90+ · Perfect', bg: '#7A5A12', outline: off }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+    "name": "SignQuest.UI.TestScenes",
+    "rootNamespace": "SignQuest.UI.TestScenes",
+    "references": [
+        "SignQuest.UI",
+        "SignQuest.Gameplay",
+        "ASL.Runtime",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

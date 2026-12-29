@@ -1,0 +1,212 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f561838d9aa59841a9a9803659ebc22, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: SignQuest.Audio::SignQuest.Audio.SoundLibrary
+  Entries:
+  - Key: goblin.hurt
+    Clips:
+    - {fileID: 8300000, guid: b68fb8a8662027c49a4aaf5a77b35ad6, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: goblin.die
+    Clips:
+    - {fileID: 8300000, guid: 96bbf34d7aee725449bb8a5f1a46bfbb, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: goblin.respawn
+    Clips:
+    - {fileID: 8300000, guid: 5052682f23f19384da5d743dc76ed64b, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.charge
+    Clips:
+    - {fileID: 8300000, guid: 379861d1be890dc43b0fca641f1a7591, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.perfect
+    Clips:
+    - {fileID: 8300000, guid: 38fa730ebc563864098b9c9eafe0d34b, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.fizzle
+    Clips:
+    - {fileID: 8300000, guid: 96bbf34d7aee725449bb8a5f1a46bfbb, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.fire.cast
+    Clips:
+    - {fileID: 8300000, guid: 561b6a4e69f38a745939dfa7fd2befab, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.fire.impact
+    Clips:
+    - {fileID: 8300000, guid: 5cd691c7632755d499fbbb55bc1f0fac, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.meteor.impact
+    Clips:
+    - {fileID: 8300000, guid: 92d3259b6a9732e4ba3fb95331b2c95d, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.poison.cast
+    Clips:
+    - {fileID: 8300000, guid: ab7f421ad803a894fb4f2fae8fa250a4, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.poison.impact
+    Clips:
+    - {fileID: 8300000, guid: ce4eab13c40dd5c46983f3e002a4f869, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.thunder.cast
+    Clips:
+    - {fileID: 8300000, guid: 715780c44280b5a478739a8d5c7221ce, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.thunder.impact
+    Clips:
+    - {fileID: 8300000, guid: b1acecdf352627048b995eca86c0f8ec, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.dark.cast
+    Clips:
+    - {fileID: 8300000, guid: 9c62c93deb5774144a661cff013c5171, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.dark.impact
+    Clips:
+    - {fileID: 8300000, guid: e0f8074327731a947b02c18d90cc7085, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.frost.cast
+    Clips:
+    - {fileID: 8300000, guid: 07532e25ab2bf0e4e9520610dfe2e0ce, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: skill.frost.impact
+    Clips:
+    - {fileID: 8300000, guid: df0ec39bb7429284fb2f1c3413e68098, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: combat.stun
+    Clips:
+    - {fileID: 8300000, guid: fcfa53ce54acaae4eb2ad143f4e308e2, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: combat.ko
+    Clips:
+    - {fileID: 8300000, guid: 4e9bff56ee93c6f42b214141e44e763d, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: combat.loot
+    Clips:
+    - {fileID: 8300000, guid: 2dcd5da12751d034bb710af85ad18450, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: music.explore
+    Clips:
+    - {fileID: 8300000, guid: cabd73193c8118b4e896761248bdcb7b, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: player.step
+    Clips:
+    - {fileID: 8300000, guid: 86550432060421a40b10c638b3581a96, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: player.attack
+    Clips:
+    - {fileID: 8300000, guid: 07ffd57928063874cad0c5a4102cdd6a, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: player.dash
+    Clips:
+    - {fileID: 8300000, guid: 0fed6eb2b14912f41b65a01a96cbc2ee, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: player.hurt
+    Clips:
+    - {fileID: 8300000, guid: da12199d4928ac540a8fd50a16c1d555, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: player.heal
+    Clips:
+    - {fileID: 8300000, guid: 15e76cb1dc7b51b45a6fa5c1f8d1ac94, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: goblin.notice
+    Clips:
+    - {fileID: 8300000, guid: 4c5b5e509ec3c494993bfc8c6c5c7eb7, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: goblin.swing
+    Clips:
+    - {fileID: 8300000, guid: 81ba9ac95f953154faf780a3dd79798c, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: combat.engage
+    Clips:
+    - {fileID: 8300000, guid: 4b9627a89b72fd944903d67291db7ba1, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: combat.victory
+    Clips:
+    - {fileID: 8300000, guid: 9de677a7373539f4dbf067aeb35c504a, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: sign.ok
+    Clips:
+    - {fileID: 8300000, guid: 67c6c333945a0f64f80127abcef0d210, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: sign.wrong
+    Clips:
+    - {fileID: 8300000, guid: 269a15e8ab4b5db4a910bbaf4b510929, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: sign.learned
+    Clips:
+    - {fileID: 8300000, guid: 273127382ad8295458202e11ea9ae1b7, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: world.chest
+    Clips:
+    - {fileID: 8300000, guid: bb86cebf0393c2e43b45e5ccaf3fde76, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: world.gate
+    Clips:
+    - {fileID: 8300000, guid: db5e90a19542112499b406434c513aee, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: world.shrine
+    Clips:
+    - {fileID: 8300000, guid: 73294f26d04c17442adf894e14ebe639, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: quest.complete
+    Clips:
+    - {fileID: 8300000, guid: 79ae8a2c3693bbc4db2ac277844b4652, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: quest.reward
+    Clips:
+    - {fileID: 8300000, guid: 3579a6a70cc2be343b336d61f93452cf, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  - Key: ui.click
+    Clips:
+    - {fileID: 8300000, guid: a288d02f472f49345be6aa8a0534f475, type: 3}
+    Volume: 1
+    PitchJitter: 0
+  MusicVolume: 0.45
+  SfxVolume: 0.5

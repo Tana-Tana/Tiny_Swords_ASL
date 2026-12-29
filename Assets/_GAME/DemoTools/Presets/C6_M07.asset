@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7a2f315bd37ac04aaf3b77510ea0c75, type: 3}
+  m_Name: C6_M07
+  m_EditorClassIdentifier: SignQuest.Game.DemoTools::SignQuest.Game.DemoTools.SavePreset
+  Base: {fileID: 11400000, guid: 1755373c602e75b408a1da70d0b26d4d, type: 2}
+  Data:
+    Title: "C\u1EA3nh 6 \xB7 Tr\u01B0\u1EDBc \u0110\u1EC1n l\xE0ng: goblin l\u1EA1c,
+      c\u1EEDa rune I"
+    Level: 3
+    Exp: 10
+    Coins: 120
+    Day: 0
+    QuestId: M05
+    QuestStep: 3
+    RespawnId: 
+    SkipTutorials: 1
+    Flags:
+    - met:talk:truong-lang
+    - done:defeat:goblin-lac
+    - done:open:cua-rune-tien-sanh
+    Signs:
+    - Glyph: STUCK
+      Fallback: PLEASE
+      Recent: oooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 0
+      LearnedAt: "Tr\u01B0\u1EDFng l\xE0ng"
+    - Glyph: B
+      Fallback: 
+      Recent: oooooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 0
+      LearnedAt: "B\u1EA3ng ch\u1EEF c\u1EE7a B\xE0 V\xFA"
+    - Glyph: I
+      Fallback: 
+      Recent: oooo
+      OlderCorrect: 0
+      OlderWrong: 0
+      ConfusedWith: 
+      LastScore: 85
+      LastDay: 0
+      LearnedAt: "Ti\u1EC1n s\u1EA3nh H\u1EA7m R\u1EC5 C\xE2y"
+    HasPosition: 1
+    Position: {x: 28.5, y: 1, z: 0}
+    ElevationLevel: 0

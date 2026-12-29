@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b26d336925ce2e4eb30aba7f8b58be3, type: 3}
+  m_Name: TruongLang_Again
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.DialogueAsset
+  NpcName: "Tr\u01B0\u1EDFng l\xE0ng"
+  Portrait: {fileID: 0}
+  IntroChapter: 
+  IntroDescription: 
+  IntroLocation: 
+  QuestLabel: 
+  Lines:
+  - Text: "\u201CGoblin ch\u1EA1y v\u1EC1 ph\xEDa t\xE2y l\xE0ng. B\xED qu\xE1 th\xEC
+      c\u1EE9 k\xFD xin gi\xFAp nh\xE9.\u201D"
+    TeachContext: 
+    Choices:
+    - Sign: HELLO
+      FallbackSign: 
+      Meaning: "\u201CV\xE2ng \u1EA1\u201D"
+      NextLine: -1
+      RaiseEvent: 
+      RewardExp: 0
+      RewardCoins: 0
+      RewardToast: "Tr\u01B0\u1EDFng l\xE0ng g\u1EADt \u0111\u1EA7u."
+      HintSign: 
+      HintLevel: 3
+  AfterFirstTime: {fileID: 0}

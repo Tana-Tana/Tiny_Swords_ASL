@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7627a0634eb2de243afd0da1ebd01505, type: 3}
+  m_Name: M03
+  m_EditorClassIdentifier: SignQuest.Game::SignQuest.Game.QuestDefinition
+  Id: M03
+  Type: 0
+  Chapter: "CH\u01AF\u01A0NG 0"
+  Title: "B\u1EA3ng ch\u1EEF v\xE0 chi\u1EBFc r\u01B0\u01A1ng"
+  Next: {fileID: 11400000, guid: 3c5e4b907d72484499ece4ac9b8a9c19, type: 2}
+  Steps:
+  - Text: "H\u1ECDc B, C \u1EDF b\u1EA3ng ch\u1EEF tr\u01B0\u1EDBc nh\xE0 B\xE0 V\xFA"
+    CompleteOn: academy:bang-chu
+    StartToast: "B\xE0 V\xFA: \u201CM\u1EB9 con d\u1EA1y b\xE0 m\u1EA5y ch\u1EEF
+      n\xE0y \u0111\u1EA5y.\u201D"
+    RewardExp: 0
+    RewardCoins: 0
+  - Text: "M\u1EDF R\u01B0\u01A1ng T\u1EADp S\u1EF1 b\xEAn h\u1ED3 (OPEN)"
+    CompleteOn: open:ruong-tap-su
+    StartToast: "B\xE0 V\xFA: \u201CR\u01B0\u01A1ng n\xE0y ch\u1EC9 m\u1EDF khi con
+      k\xFD \u2018m\u1EDF\u2019.\u201D"
+    RewardExp: 0
+    RewardCoins: 0
+  - Text: "M\u1EDF R\u01B0\u01A1ng Ch\u1EEF ph\xEDa t\xE2y l\xE0ng"
+    CompleteOn: open:ruong-chu
+    StartToast: "B\xE0 V\xFA: \u201CR\u01B0\u01A1ng sau h\xE0ng r\xE0o kh\u1EAFc
+      ch\u1EEF l\u1EA1 l\u1EAFm.\u201D"
+    RewardExp: 50
+    RewardCoins: 20
